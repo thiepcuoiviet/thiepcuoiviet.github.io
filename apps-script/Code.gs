@@ -10,7 +10,8 @@
  *   QuanLy : id | khoa | ten_thiep | ngay_tao | du_lieu | ngay_sua | sheet
  *            (khoa = mã sửa thiệp, cũng là mã xem danh sách xác nhận; du_lieu = nội dung thiệp dạng JSON;
  *             sheet = mã Google Sheet riêng của thiệp)
- *   MaKhach: ma | ghi_chu | gmail | ngay_cap | id_thiep | ngay_dung  (mã kích hoạt cấp riêng cho từng khách)
+ *   MaKhach: ma | ghi_chu | gmail | ngay_cap | id_thiep | ngay_dung  (mã kích hoạt cấp riêng cho từng khách;
+ *            điền sẵn id_thiep, ví dụ khang-han, để thiệp tạo bằng mã đó có đúng mã thiệp này)
  *   RSVP, LuuBut: chỉ dùng cho thiệp cũ chưa có Google Sheet riêng.
  *
  * Mỗi thiệp có một Google Sheet riêng (thư mục Drive "Thiep cuoi online/<mã thiệp>"), gồm 2 trang tính
@@ -218,7 +219,8 @@ function khachTaoThiep(d) {
     Utilities.sleep(800);
     return { ok: false, loi: 'Mã tạo thiệp không đúng.' };
   }
-  if (mk && mk.id) return { ok: false, loi: 'Mã này đã dùng để tạo thiệp ' + mk.id + '. Vui lòng mở thiệp bằng link sửa thiệp đã lưu.' };
+  // cột id_thiep: thiệp đã tạo bằng mã này, hoặc mã thiệp người bán điền sẵn cho khách (chưa có thiệp)
+  if (mk && mk.id && dsThiep().hasOwnProperty(mk.id)) return { ok: false, loi: 'Mã này đã dùng để tạo thiệp ' + mk.id + '. Vui lòng mở thiệp bằng link sửa thiệp đã lưu.' };
   var gmail = mk && mk.gmail ? mk.gmail : String(d.gmail || '').trim();
   if (gmail && !laEmail(gmail)) return { ok: false, loi: 'Gmail không hợp lệ.' };
   var soTao = parseInt(bo.get('so-tao') || '0', 10);
@@ -227,8 +229,13 @@ function khachTaoThiep(d) {
   if (!chuRe || !coDau) return { ok: false, loi: 'Cần nhập tên chú rể và cô dâu.' };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (mk) { mk = dsMaKhach()[nhap.toUpperCase()]; if (mk.id) return { ok: false, loi: 'Mã này đã dùng để tạo thiệp ' + mk.id + '.' }; }
-    var t = taoThiep(chuRe, coDau, cat(d.mau, 20), '', gmail);
+    var maDat = '';
+    if (mk) {
+      mk = dsMaKhach()[nhap.toUpperCase()];
+      if (mk.id && dsThiep().hasOwnProperty(mk.id)) return { ok: false, loi: 'Mã này đã dùng để tạo thiệp ' + mk.id + '.' };
+      maDat = /^[a-z0-9][a-z0-9-]{2,39}$/.test(mk.id) ? mk.id : '';
+    }
+    var t = taoThiep(chuRe, coDau, cat(d.mau, 20), maDat, gmail);
     if (mk) trang(TAB.MK).getRange(mk.dong, 3, 1, 4).setValues([[gmail, trang(TAB.MK).getRange(mk.dong, 4).getValue(), t.id, new Date()]]);
   } finally { lock.releaseLock(); }
   bo.put('so-tao', String(soTao + 1), 3600);
