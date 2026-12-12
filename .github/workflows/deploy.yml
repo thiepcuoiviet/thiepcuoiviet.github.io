@@ -21,10 +21,12 @@ jobs:
         with:
           node-version: 22
       - name: Dựng trang
-        run: node scripts/build.mjs
-        env:
-          DUONG_DAN_GOC: /${{ github.event.repository.name }}
-          DIA_CHI_WEB: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        # kho tên <tài khoản>.github.io chạy ở gốc tên miền; kho khác chạy trong thư mục /<tên kho>
+        run: |
+          KHO="${{ github.event.repository.name }}"; CHU="${{ github.repository_owner }}"
+          if [ "$KHO" = "${CHU,,}.github.io" ]; then export DUONG_DAN_GOC=""; export DIA_CHI_WEB="https://$KHO";
+          else export DUONG_DAN_GOC="/$KHO"; export DIA_CHI_WEB="https://${CHU,,}.github.io/$KHO"; fi
+          node scripts/build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

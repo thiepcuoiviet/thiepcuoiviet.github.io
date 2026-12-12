@@ -21,7 +21,7 @@
  */
 
 // ĐỊA CHỈ TRANG WEB CỦA BẠN (không có dấu / ở cuối) — dùng để tạo link gửi khách
-var DIA_CHI_WEB = 'https://dangthanh2021.github.io/DangThanh2026';
+var DIA_CHI_WEB = 'https://thiepcuoiviet.github.io';
 
 var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach' };
 var COT = {

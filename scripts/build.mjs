@@ -12,7 +12,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 export function build({ imLang = false } = {}) {
   const canhBao = [];
   const chung = docJson(join(DL, 'cau-hinh.json'));
-  // Khi web chạy trong thư mục con (ví dụ GitHub Pages: /DangThanh2026), đặt DUONG_DAN_GOC=/DangThanh2026
+  // Khi web chạy trong thư mục con (ví dụ GitHub Pages của kho thường: /ten-kho), đặt DUONG_DAN_GOC=/ten-kho
   const GOC_WEB = (process.env.DUONG_DAN_GOC || '').replace(/\/$/, '');
   if (process.env.DIA_CHI_WEB) chung.diaChiWeb = process.env.DIA_CHI_WEB;
   if (process.env.API_URL) chung.apiUrl = process.env.API_URL; // dùng khi thử với máy chủ giả lập

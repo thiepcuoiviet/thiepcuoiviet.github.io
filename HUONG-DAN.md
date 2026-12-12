@@ -234,7 +234,7 @@ khoảng 10 phút, miễn phí, không cần thẻ thanh toán.
 
 1. Vào <https://sheets.new> bằng tài khoản Google của cửa hàng, đặt tên `Thiep cuoi - Du lieu`.
 2. **Tiện ích mở rộng → Apps Script**. Xoá nội dung có sẵn, dán toàn bộ `apps-script/Code.gs`, bấm **Lưu**.
-   Nếu địa chỉ trang web không phải `https://dangthanh2021.github.io/DangThanh2026`, sửa dòng `DIA_CHI_WEB` ở đầu file.
+   Nếu địa chỉ trang web không phải `https://thiepcuoiviet.github.io`, sửa dòng `DIA_CHI_WEB` ở đầu file.
 3. Chọn hàm `caiDat` ở thanh trên → **Chạy** → cấp quyền cho tài khoản của bạn (Google hỏi quyền Sheets và Drive;
    bấm **Nâng cao → Đi tới … (không an toàn)** vì đây là mã của chính bạn). Sheet có thêm 3 trang tính `QuanLy`, `RSVP`,
    `LuuBut`, Drive có thêm thư mục `Thiep cuoi online`. Tải lại trang Sheet để thấy menu **Thiệp cưới**.
