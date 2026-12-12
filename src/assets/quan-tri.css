@@ -131,6 +131,16 @@ dialog::backdrop { background: rgba(35,28,27,.55); }
 .dong-hop { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: #6b5e58; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .dong-hop:hover { background: #f2ece7; color: #231c1b; }
 .dong-hop:focus-visible { outline: 2px solid var(--toi); }
+#hop-luu-link .hop { padding-top: 46px; }
+/* biểu tượng đang tải */
+@keyframes xoay { to { transform: rotate(360deg); } }
+.dang-tai::before { content: ''; display: inline-block; width: .95em; height: .95em; margin-right: .5em; vertical-align: -.14em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xoay .7s linear infinite; }
+button.dang-tai { cursor: progress; opacity: .9; }
+.man-tai { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(255,255,255,.82); color: var(--toi); font-weight: 500; }
+.man-tai[hidden] { display: none; }
+.man-tai p { margin: 0; }
+.xoay-lon { width: 42px; height: 42px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xoay .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .dang-tai::before, .xoay-lon { animation-duration: 2.4s; } }
 .hop h2 { margin: 0 0 14px; font-family: 'Playfair Display', serif; }
 .loi { color: #b3261e; min-height: 1.2em; font-size: .88rem; margin: 4px 0 10px; }
 .tien-trinh { font-size: .82rem; color: var(--nhan); margin: 6px 0 0; min-height: 1.2em; }
@@ -176,3 +186,11 @@ dialog::backdrop { background: rgba(35,28,27,.55); }
 @media (max-width: 1180px) {
   .hang-cd:not(.hang-cong-tac) { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* trường bắt buộc */
+.sao { color: #c62828; font-weight: 600; }
+.sao[hidden] { display: none; }
+.o.o-loi input, .o.o-loi textarea, .o.o-loi select { border-color: #c62828; box-shadow: 0 0 0 3px rgba(198,40,40,.12); }
+.loi-truong { display: block; margin-top: 4px; color: #c62828; font-size: .82rem; font-weight: 400; }
+.loi-truong[hidden] { display: none; }
+.goi-y-nhom { margin: 2px 0 10px; font-size: .82rem; color: #8d817a; }

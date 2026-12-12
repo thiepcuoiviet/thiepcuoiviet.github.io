@@ -10,7 +10,8 @@
  *   QuanLy : id | khoa | ten_thiep | ngay_tao | du_lieu | ngay_sua | sheet
  *            (khoa = mã sửa thiệp, cũng là mã xem danh sách xác nhận; du_lieu = nội dung thiệp dạng JSON;
  *             sheet = mã Google Sheet riêng của thiệp)
- *   MaKhach: ma | ghi_chu | gmail | ngay_cap | id_thiep | ngay_dung  (mã kích hoạt cấp riêng cho từng khách;
+ *   MaKhach: ma | ghi_chu | gmail | ngay_cap | id_thiep | ngay_dung | chu_re | co_dau  (mã kích hoạt cấp riêng cho từng khách;
+ *            tên chú rể, cô dâu, Gmail ghi sẵn khi cấp mã thì khách chỉ cần nhập mã; khách điền thêm thì ghi ngược lại vào đây;
  *            điền sẵn id_thiep, ví dụ khang-han, để thiệp tạo bằng mã đó có đúng mã thiệp này)
  *   RSVP, LuuBut: chỉ dùng cho thiệp cũ chưa có Google Sheet riêng.
  *
@@ -27,7 +28,7 @@ var DIA_CHI_WEB = 'https://thiepcuoiviet.github.io';
 var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach' };
 var COT = {
   QuanLy: ['id', 'khoa', 'ten_thiep', 'ngay_tao', 'du_lieu', 'ngay_sua', 'sheet'],
-  MaKhach: ['ma', 'ghi_chu', 'gmail', 'ngay_cap', 'id_thiep', 'ngay_dung'],
+  MaKhach: ['ma', 'ghi_chu', 'gmail', 'ngay_cap', 'id_thiep', 'ngay_dung', 'chu_re', 'co_dau'],
   RSVP: ['thoi_gian', 'id', 'ten', 'sdt', 'tham_du', 'so_nguoi', 'ben', 'loi_nhan', 'khach_link'],
   LuuBut: ['thoi_gian', 'id', 'ten', 'loi_chuc', 'hien']
 };
@@ -99,17 +100,19 @@ function taoThiep(chuRe, coDau, mau, maMuon, gmail) {
 
 /* ---------- mã kích hoạt cấp riêng cho từng khách ---------- */
 function capMaChoKhach() {
-  var ui = SpreadsheetApp.getUi();
-  var r1 = ui.prompt('Cấp mã cho khách', 'Ghi chú để nhận ra khách (ví dụ: Khang Hân – Zalo 09xx).', ui.ButtonSet.OK_CANCEL);
-  if (r1.getSelectedButton() !== ui.Button.OK) return;
-  var r2 = ui.prompt('Cấp mã cho khách', 'Gmail của khách để chia sẻ Google Sheet riêng (để trống nếu chưa có;\n' +
-    'khách có thể tự nhập Gmail khi tạo thiệp).', ui.ButtonSet.OK_CANCEL);
-  if (r2.getSelectedButton() !== ui.Button.OK) return;
-  var gmail = String(r2.getResponseText() || '').trim();
+  var ui = SpreadsheetApp.getUi(), hoi = function (noiDung) {
+    var r = ui.prompt('Cấp mã cho khách', noiDung, ui.ButtonSet.OK_CANCEL);
+    return r.getSelectedButton() === ui.Button.OK ? String(r.getResponseText() || '').trim() : null;
+  };
+  var chuRe = hoi('Tên chú rể trên thiệp (ví dụ: Minh Khang). Để trống nếu khách tự nhập khi tạo thiệp.'); if (chuRe === null) return;
+  var coDau = hoi('Tên cô dâu trên thiệp (ví dụ: Ngọc Hân). Để trống nếu khách tự nhập khi tạo thiệp.'); if (coDau === null) return;
+  var gmail = hoi('Gmail của cô dâu hoặc chú rể để chia sẻ Google Sheet riêng. Để trống nếu chưa có.'); if (gmail === null) return;
   if (gmail && !laEmail(gmail)) { ui.alert('Gmail không hợp lệ.'); return; }
+  var ghiChu = hoi('Ghi chú để nhận ra khách (ví dụ: Zalo 09xx, gói Cao cấp). Có thể để trống.'); if (ghiChu === null) return;
   var ma, cu = dsMaKhach();
   do { ma = 'TC-' + maNgauNhien(8).toUpperCase(); } while (cu.hasOwnProperty(ma));
-  trang(TAB.MK).appendRow([ma, chongCongThuc(cat(r1.getResponseText(), 120)), gmail, new Date(), '', '']);
+  datTieuDeMaKhach();
+  trang(TAB.MK).appendRow([ma, chongCongThuc(cat(ghiChu, 120)), gmail, new Date(), '', '', chongCongThuc(cat(chuRe, 40)), chongCongThuc(cat(coDau, 40))]);
   var tin = 'Mã tạo thiệp của anh chị: ' + ma + '\nTạo thiệp tại: ' + DIA_CHI_WEB + '/tao-thiep/\n' +
     'Mỗi mã chỉ tạo được một thiệp. Sau khi tạo, anh chị lưu lại link sửa thiệp để sửa về sau.';
   var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p>Mã: <b>' + ma + '</b></p>' +
@@ -119,8 +122,13 @@ function capMaChoKhach() {
 }
 function dsMaKhach() {
   var v = trang(TAB.MK).getDataRange().getValues(), m = {};
-  for (var i = 1; i < v.length; i++) if (v[i][0]) m[String(v[i][0]).trim().toUpperCase()] = { dong: i + 1, gmail: String(v[i][2] || '').trim(), id: String(v[i][4] || '').trim() };
+  for (var i = 1; i < v.length; i++) if (v[i][0]) m[String(v[i][0]).trim().toUpperCase()] = { dong: i + 1, gmail: String(v[i][2] || '').trim(),
+    id: String(v[i][4] || '').trim(), chuRe: String(v[i][6] || '').trim(), coDau: String(v[i][7] || '').trim() };
   return m;
+}
+function datTieuDeMaKhach() { // sheet tạo từ bản cũ chưa có cột chu_re, co_dau
+  var sh = trang(TAB.MK), c = COT.MaKhach;
+  if (sh.getRange(1, c.length).getValue() !== c[c.length - 1]) sh.getRange(1, 1, 1, c.length).setValues([c]);
 }
 
 /* ---------- Google Sheet riêng của từng thiệp ---------- */
@@ -221,12 +229,13 @@ function khachTaoThiep(d) {
   }
   // cột id_thiep: thiệp đã tạo bằng mã này, hoặc mã thiệp người bán điền sẵn cho khách (chưa có thiệp)
   if (mk && mk.id && dsThiep().hasOwnProperty(mk.id)) return { ok: false, loi: 'Mã này đã dùng để tạo thiệp ' + mk.id + '. Vui lòng mở thiệp bằng link sửa thiệp đã lưu.' };
-  var gmail = mk && mk.gmail ? mk.gmail : String(d.gmail || '').trim();
+  // khách điền thì dùng thông tin khách điền, để trống thì lấy thông tin cửa hàng đã ghi khi cấp mã
+  var gmail = String(d.gmail || '').trim() || (mk ? mk.gmail : '');
   if (gmail && !laEmail(gmail)) return { ok: false, loi: 'Gmail không hợp lệ.' };
   var soTao = parseInt(bo.get('so-tao') || '0', 10);
   if (soTao >= 30) return { ok: false, loi: 'Đã tạo quá nhiều thiệp trong giờ này. Vui lòng thử lại sau.' };
-  var chuRe = cat(d.chuRe, 40), coDau = cat(d.coDau, 40);
-  if (!chuRe || !coDau) return { ok: false, loi: 'Cần nhập tên chú rể và cô dâu.' };
+  var chuRe = cat(d.chuRe, 40) || (mk ? cat(mk.chuRe, 40) : ''), coDau = cat(d.coDau, 40) || (mk ? cat(mk.coDau, 40) : '');
+  if (!chuRe || !coDau) return { ok: false, loi: 'Cửa hàng chưa ghi tên cô dâu chú rể cho mã này. Vui lòng nhập tên chú rể và tên cô dâu.', canTen: true };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var maDat = '';
@@ -236,7 +245,12 @@ function khachTaoThiep(d) {
       maDat = /^[a-z0-9][a-z0-9-]{2,39}$/.test(mk.id) ? mk.id : '';
     }
     var t = taoThiep(chuRe, coDau, cat(d.mau, 20), maDat, gmail);
-    if (mk) trang(TAB.MK).getRange(mk.dong, 3, 1, 4).setValues([[gmail, trang(TAB.MK).getRange(mk.dong, 4).getValue(), t.id, new Date()]]);
+    if (mk) { // ghi ngược lại vào MaKhach: Gmail, thiệp đã tạo, ngày dùng, tên chú rể, cô dâu
+      datTieuDeMaKhach();
+      var sh = trang(TAB.MK);
+      sh.getRange(mk.dong, 3).setValue(gmail);
+      sh.getRange(mk.dong, 5, 1, 4).setValues([[t.id, new Date(), chongCongThuc(chuRe), chongCongThuc(coDau)]]);
+    }
   } finally { lock.releaseLock(); }
   bo.put('so-tao', String(soTao + 1), 3600);
   return { ok: true, id: t.id, khoa: t.khoa, coSheet: !!gmail && !t.loiChiaSe };

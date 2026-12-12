@@ -1116,3 +1116,14 @@ html[data-mau=vong-hoa] body { background: linear-gradient(#efe5e9, #e4d5db) fix
   .ds-lc-cuoi .ds-loi-chuc { grid-template-columns: 1fr 1fr; max-width: 720px; align-items: stretch; }
 }
 [data-mau=hien-dai] .ds-lc-cuoi .loi-chuc, [data-mau=toi-gian] .ds-lc-cuoi .loi-chuc { border-radius: 0; }
+
+/* ---------- Biểu tượng đang tải ---------- */
+@keyframes xoay { to { transform: rotate(360deg); } }
+.dang-tai::before { content: ''; display: inline-block; width: .95em; height: .95em; margin-right: .5em; vertical-align: -.14em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xoay .7s linear infinite; }
+.bao-tai.dang-tai { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
+.bao-tai.dang-tai::before { width: 38px; height: 38px; margin: 0; border-width: 3px; color: var(--nhan); }
+button.dang-tai { cursor: progress; }
+
+/* ---------- Trường bắt buộc ---------- */
+.sao { color: #d32f2f; font-weight: 600; }
+.bieu-mau label.o-loi input, .bieu-mau label.o-loi textarea { border-color: #d32f2f; box-shadow: 0 0 0 3px rgba(211,47,47,.14); }

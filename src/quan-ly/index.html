@@ -30,6 +30,10 @@
   .goi-y { font-size: .82rem; color: #8d817a; margin: 6px 0 0; }
   .tb { color: #a8243a; margin: 8px 0 0; font-size: .9rem; }
   .tb:empty { display: none; }
+  .sao { color: #c62828; font-weight: 600; }
+  label.o-loi input { border-color: #c62828; box-shadow: 0 0 0 3px rgba(198,40,40,.12); }
+  @keyframes xoay { to { transform: rotate(360deg); } }
+  .dang-tai::before { content: ''; display: inline-block; width: .95em; height: .95em; margin-right: .5em; vertical-align: -.14em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: xoay .7s linear infinite; }
   .the > .hang + .hang, .the label + .hang { margin-top: 12px; }
   .tong { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .tong div { background: #fbf6f1; border-radius: 10px; padding: 10px 12px; }
@@ -55,8 +59,8 @@
 
   <section class="the">
     <div class="hang">
-      <label>Mã thiệp<input id="id" placeholder="ví dụ: khang-han" autocapitalize="off"></label>
-      <label>Mã quản lý (mã sửa thiệp)<input id="khoa" type="password" placeholder="nhận khi tạo thiệp" autocomplete="off"></label>
+      <label><span>Mã thiệp <span class="sao" aria-hidden="true">*</span></span><input id="id" placeholder="ví dụ: khang-han" autocapitalize="off"></label>
+      <label><span>Mã quản lý (mã sửa thiệp) <span class="sao" aria-hidden="true">*</span></span><input id="khoa" type="password" placeholder="nhận khi tạo thiệp" autocomplete="off"></label>
       <button id="xem" type="button">Xem danh sách</button>
     </div>
     <p class="tb" id="tb" role="status"></p>
@@ -136,8 +140,10 @@
   }
   $('xem').onclick = function () {
     var id = $('id').value.trim(), khoa = $('khoa').value;
-    if (!id) { $('tb').textContent = 'Vui lòng nhập mã thiệp.'; return; }
-    $('tb').textContent = 'Đang tải…';
+    var thieu = [['id', !id], ['khoa', !!API && !khoa]];
+    thieu.forEach(function (x) { $(x[0]).closest('label').classList.toggle('o-loi', x[1]); });
+    if (!id || (API && !khoa)) { $('tb').textContent = !id ? 'Vui lòng nhập mã thiệp.' : 'Vui lòng nhập mã quản lý.'; $(!id ? 'id' : 'khoa').focus(); return; }
+    $('tb').textContent = 'Đang tải…'; $('tb').classList.add('dang-tai'); $('xem').disabled = true;
     if (!API) { // chế độ thử
       var doc = function (l) { try { return JSON.parse(localStorage.getItem('thiep:' + id + ':' + l) || '[]'); } catch (e) { return []; } };
       hienThi(doc('rsvp').map(function (r) { return { thoi_gian: r.thoiGian, ten: r.ten, sdt: r.sdt, tham_du: r.thamDu === 'khong' ? 'Không' : 'Có', so_nguoi: r.soNguoi, ben: r.ben, loi_nhan: r.loiNhan, khach_link: r.khach }; }),
@@ -147,8 +153,10 @@
     fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + 'action=quanly&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa))
       .then(function (r) { return r.json(); })
       .then(function (j) { if (!j.ok) throw new Error(j.loi); hienThi(j.rsvp || [], j.luuBut || [], false, j.sheetUrl || ''); $('tb').textContent = ''; })
-      .catch(function (e) { $('tb').textContent = e.message && e.message.indexOf('Sai') === 0 ? e.message : 'Không tải được dữ liệu, vui lòng thử lại.'; });
+      .catch(function (e) { $('tb').textContent = e.message && e.message.indexOf('Sai') === 0 ? e.message : 'Không tải được dữ liệu, vui lòng thử lại.'; })
+      .then(function () { $('tb').classList.remove('dang-tai'); $('xem').disabled = false; });
   };
+  ['id', 'khoa'].forEach(function (k) { $(k).addEventListener('input', function () { $(k).closest('label').classList.remove('o-loi'); }); });
   $('csv').onclick = function () { // file Excel 2 trang tính: Xác nhận tham dự, Lời chúc
     var so = function (v) { var n = +v; return v !== '' && v != null && isFinite(n) ? n : v; };
     var ngay = function (t) { var d = new Date(t), h = function (n) { return (n < 10 ? '0' : '') + n; }; return isNaN(d) ? '' : h(d.getDate()) + '/' + h(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + h(d.getHours()) + ':' + h(d.getMinutes()); };

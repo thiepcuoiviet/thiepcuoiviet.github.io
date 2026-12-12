@@ -31,12 +31,15 @@ Khách tự chọn mẫu, tải ảnh, chọn nhạc, điền thông tin ngay tr
 Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheets--drive).
 
 **Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp (nên dùng):**
-1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập ghi chú
-   (tên khách, Zalo) và Gmail của khách nếu có. Hộp thoại hiện mã dạng `TC-XXXXXXXX` kèm tin nhắn mẫu, gửi qua Zalo.
-2. Khách vào **Tạo thiệp ngay** (`…/tao-thiep/`), nhập tên cô dâu chú rể, mã vừa nhận và Gmail (nếu bạn chưa nhập)
-   → trang hiện link sửa thiệp và link thiệp gửi khách mời.
+1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập lần lượt
+   tên chú rể, tên cô dâu, Gmail của khách, ghi chú (Zalo, gói). Ô nào chưa biết thì để trống. Hộp thoại hiện mã dạng
+   `TC-XXXXXXXX` kèm tin nhắn mẫu, gửi qua Zalo.
+2. Khách vào **Tạo thiệp ngay** (`…/tao-thiep/`), **chỉ cần nhập mã** → trang hiện link sửa thiệp và link thiệp gửi khách mời.
+   Tên cô dâu chú rể, Gmail lấy từ thông tin bạn đã ghi khi cấp mã; khách điền vào ô tương ứng nếu muốn đổi. Mã chưa có tên
+   thì trang yêu cầu khách nhập tên. Thông tin khách điền được ghi ngược lại vào dòng của mã trong `MaKhach`.
 3. **Mỗi mã chỉ tạo được một thiệp** và gắn cố định với thiệp đó: trang tính `MaKhach` ghi mã nào đã tạo thiệp nào,
-   lúc nào (cột `id_thiep`, `ngay_dung`). Khách nhập lại mã đã dùng sẽ được báo dùng link sửa thiệp.
+   lúc nào (cột `id_thiep`, `ngay_dung`, `chu_re`, `co_dau`). Khách nhập lại mã đã dùng sẽ được báo dùng link sửa thiệp.
+   Muốn link đẹp theo ý (`…/t/?id=khang-han`): điền `khang-han` vào cột `id_thiep` của mã trước khi khách tạo thiệp.
 4. Thiệp có ngay **Google Sheet riêng** (xem bên dưới), Google gửi email mời mở Sheet vào Gmail của khách.
 5. Chống dò mã: nhập sai 10 lần thì việc tạo thiệp tạm khoá 30 phút (với mọi người); tối đa 30 thiệp mới mỗi giờ.
    Mã cửa hàng dùng chung cũ (menu **Đặt mã cửa hàng**) vẫn dùng được; nên tắt (để trống) khi đã chuyển sang mã riêng.

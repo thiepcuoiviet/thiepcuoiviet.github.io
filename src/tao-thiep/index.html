@@ -57,29 +57,33 @@
       <button type="button" class="dang" data-vao="tao">Tạo thiệp mới</button>
       <button type="button" data-vao="mo">Sửa thiệp đã tạo</button>
     </div>
-    <form id="form-tao" class="phan-vao">
-      <p class="mo-ta-nhom">Nhập tên cô dâu chú rể và mã tạo thiệp (nhận qua Zalo sau khi thanh toán). Mỗi mã tạo được một thiệp.</p>
+    <form id="form-tao" class="phan-vao" novalidate>
+      <p class="mo-ta-nhom">Nhập mã tạo thiệp nhận qua Zalo sau khi thanh toán. Mỗi mã tạo được một thiệp.</p>
+      <label class="o"><span>Mã tạo thiệp <span class="sao" aria-hidden="true">*</span></span><input name="maCuaHang" required autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="TC-XXXXXXXX" data-ten-truong="mã tạo thiệp"></label>
+      <p class="goi-y-nhom" id="goi-y-ten">Tên cô dâu chú rể và Gmail: để trống nếu đã gửi cho cửa hàng; điền vào nếu muốn thay đổi.</p>
       <div class="luoi2">
-        <label class="o">Tên chú rể<input name="chuRe" required maxlength="40" placeholder="Minh Khang"></label>
-        <label class="o">Tên cô dâu<input name="coDau" required maxlength="40" placeholder="Ngọc Hân"></label>
+        <label class="o"><span>Tên chú rể <span class="sao" aria-hidden="true" hidden>*</span></span><input name="chuRe" maxlength="40" placeholder="Minh Khang" data-ten-truong="tên chú rể"></label>
+        <label class="o"><span>Tên cô dâu <span class="sao" aria-hidden="true" hidden>*</span></span><input name="coDau" maxlength="40" placeholder="Ngọc Hân" data-ten-truong="tên cô dâu"></label>
       </div>
-      <label class="o">Mã tạo thiệp<input name="maCuaHang" required autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="TC-XXXXXXXX"></label>
-      <label class="o">Gmail nhận Google Sheet xác nhận tham dự và lời chúc (không bắt buộc)<input name="gmail" type="email" autocomplete="email" maxlength="80" placeholder="tenban@gmail.com"></label>
+      <label class="o">Gmail nhận Google Sheet xác nhận tham dự và lời chúc<input name="gmail" type="email" autocomplete="email" maxlength="80" placeholder="tenban@gmail.com" data-ten-truong="Gmail"></label>
       <p class="loi" id="loi-tao" role="alert"></p>
       <div class="hang-nut"><a class="nut" id="lien-he" href="#" target="_blank" rel="noopener">Chưa có mã? Nhắn Zalo</a><button class="nut nut-chinh">Tạo thiệp</button></div>
     </form>
-    <form id="form-vao" class="phan-vao" hidden>
+    <form id="form-vao" class="phan-vao" hidden novalidate>
       <p class="mo-ta-nhom">Nhập mã thiệp và mã sửa đã nhận khi tạo thiệp. Mọi thay đổi được lưu tự động.</p>
-      <label class="o">Mã thiệp<input name="ma" required autocapitalize="off" autocomplete="username" placeholder="minh-khang-ngoc-han-1234"></label>
-      <label class="o">Mã sửa<input name="khoa" required type="password" autocomplete="current-password"></label>
+      <label class="o"><span>Mã thiệp <span class="sao" aria-hidden="true">*</span></span><input name="ma" data-ten-truong="mã thiệp" required autocapitalize="off" autocomplete="username" placeholder="minh-khang-ngoc-han-1234"></label>
+      <label class="o"><span>Mã sửa <span class="sao" aria-hidden="true">*</span></span><input name="khoa" data-ten-truong="mã sửa" required type="password" autocomplete="current-password"></label>
       <p class="loi" id="loi-vao" role="alert"></p>
       <div class="hang-nut"><button class="nut nut-chinh">Mở thiệp</button></div>
     </form>
   </div>
 </dialog>
 
+<div class="man-tai" id="man-tai" hidden role="status"><span class="xoay-lon" aria-hidden="true"></span><p>Đang mở thiệp…</p></div>
+
 <dialog id="hop-luu-link">
   <div class="hop">
+    <button type="button" class="dong-hop" id="dong-luu-link" aria-label="Đóng" title="Đóng">×</button>
     <h2>Đã tạo thiệp</h2>
     <p class="mo-ta-nhom"><b>Hãy lưu lại link sửa thiệp dưới đây</b> (gửi vào Zalo của chính bạn). Ai có link này đều sửa được thiệp, không chia sẻ cho khách mời.</p>
     <label class="o">Link sửa thiệp<input id="link-sua" readonly></label>

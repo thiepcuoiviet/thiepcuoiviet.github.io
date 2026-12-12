@@ -559,7 +559,7 @@
       '<p class="mo-ta">Để chuẩn bị chu đáo, gia đình mong nhận được phản hồi của quý khách' +
       (han ? ' trước ngày ' + hai(han.d) + '/' + hai(han.mo) + '/' + han.y : '') + '.</p>' +
       '<form class="bieu-mau" id="form-xn" novalidate>' +
-        '<label>Họ và tên<input name="ten" required maxlength="80" autocomplete="name" value="' + esc(khach) + '"></label>' +
+        '<label><span>Họ và tên <span class="sao" aria-hidden="true">*</span></span><input name="ten" required maxlength="80" autocomplete="name" value="' + esc(khach) + '"></label>' +
         '<label>Số điện thoại (không bắt buộc)<input name="sdt" maxlength="15" inputmode="tel" autocomplete="tel"></label>' +
         '<fieldset class="chon-the"><legend>Quý khách sẽ</legend><div class="cac-the">' +
           '<label><input type="radio" name="thamDu" value="co" checked><span>Tham dự</span></label>' +
@@ -582,8 +582,8 @@
     return '<section class="phan luu-but hien-dan"><h3 class="tieu-de">Sổ lưu bút</h3>' +
       '<p class="mo-ta">Gửi lời chúc tới cô dâu và chú rể.</p>' +
       '<form class="bieu-mau" id="form-lb" novalidate>' +
-        '<label>Họ và tên<input name="ten" required maxlength="80" value="' + esc(tenKhach()) + '"></label>' +
-        '<label>Lời chúc<textarea name="loiChuc" rows="3" required maxlength="500"></textarea></label>' +
+        '<label><span>Họ và tên <span class="sao" aria-hidden="true">*</span></span><input name="ten" required maxlength="80" value="' + esc(tenKhach()) + '"></label>' +
+        '<label><span>Lời chúc <span class="sao" aria-hidden="true">*</span></span><textarea name="loiChuc" rows="3" required maxlength="500"></textarea></label>' +
         '<input class="bay" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<button class="nut" type="submit">Gửi lời chúc</button><p class="tb" role="status"></p>' +
       '</form><a class="xem-lc" href="#loi-chuc-khach">Xem lời chúc của khách mời</a></section>';
@@ -592,7 +592,7 @@
   function phanDsLoiChuc(cfg) {
     if (cfg.luuBut && cfg.luuBut.bat === false) return '';
     return '<section class="phan ds-lc-cuoi hien-dan" id="loi-chuc-khach"><h3 class="tieu-de">Lời chúc từ khách mời</h3>' +
-      '<p class="mo-ta" id="lb-dem">Đang tải lời chúc…</p>' +
+      '<p class="mo-ta dang-tai" id="lb-dem">Đang tải lời chúc…</p>' +
       '<div class="ds-loi-chuc" id="ds-lb" aria-live="polite"></div>' +
       '<button class="nut nut-vien" type="button" id="lb-them" hidden>Xem thêm lời chúc</button></section>';
   }
@@ -950,7 +950,7 @@
     }
     if (fx) fx.addEventListener('submit', function (e) {
       e.preventDefault(); var d = layForm(fx);
-      if (!d.ten) return thongBao(fx, 'Vui lòng nhập họ và tên.', true);
+      if (!danhDauBatBuoc(fx)) return thongBao(fx, 'Vui lòng nhập họ và tên.', true);
       d.soNguoi = d.thamDu === 'co' ? d.soNguoi : '0';
       gui(cfg, 'rsvp', d, fx, d.thamDu === 'co' ? 'Cảm ơn quý khách đã xác nhận tham dự.' : 'Cảm ơn quý khách đã phản hồi.');
     });
@@ -958,7 +958,7 @@
     if (fl) {
       fl.addEventListener('submit', function (e) {
         e.preventDefault(); var d = layForm(fl);
-        if (!d.ten || !d.loiChuc) return thongBao(fl, 'Vui lòng nhập họ tên và lời chúc.', true);
+        if (!danhDauBatBuoc(fl)) return thongBao(fl, 'Vui lòng nhập họ tên và lời chúc.', true);
         gui(cfg, 'luubut', d, fl, 'Cảm ơn quý khách đã gửi lời chúc.', function () {
           themLoiChuc([{ ten: d.ten, loiChuc: d.loiChuc, thoiGian: new Date().toISOString() }], true);
         });
@@ -1099,12 +1099,25 @@
   function layForm(f) {
     var d = {}; new FormData(f).forEach(function (v, k) { d[k] = String(v).trim(); }); return d;
   }
+  // tô đỏ ô bắt buộc còn trống, đưa con trỏ tới ô đầu tiên; nhập lại thì bỏ tô đỏ
+  function danhDauBatBuoc(f) {
+    var dau = null;
+    f.querySelectorAll('[required]').forEach(function (i) {
+      var trong = !String(i.value || '').trim(), o = i.closest('label');
+      if (o) o.classList.toggle('o-loi', trong);
+      i.setAttribute('aria-invalid', trong ? 'true' : 'false');
+      if (trong && !dau) dau = i;
+      if (!i.dataset.coNghe) { i.dataset.coNghe = '1'; i.addEventListener('input', function () { if (o) o.classList.remove('o-loi'); i.setAttribute('aria-invalid', 'false'); }); }
+    });
+    if (dau) dau.focus();
+    return !dau;
+  }
   function thongBao(f, s, loi) { var p = f.querySelector('.tb'); p.textContent = s; p.classList.toggle('loi', !!loi); }
 
   function gui(cfg, loai, d, f, ok, xong) {
     if (d.website) return; // bẫy spam
     delete d.website;
-    var nut = f.querySelector('button[type=submit]'); nut.disabled = true;
+    var nut = f.querySelector('button[type=submit]'); nut.disabled = true; nut.classList.add('dang-tai');
     var goi = { loai: loai, id: cfg.id, khach: tenKhach() };
     Object.keys(d).forEach(function (k) { goi[k] = d[k]; });
     var url = apiUrl(cfg);
@@ -1121,7 +1134,7 @@
     }
     p.then(function () { thongBao(f, ok); f.reset(); if (xong) xong(); if (caiDat(cfg).banTim) banTim(nut); })
       .catch(function () { thongBao(f, 'Chưa gửi được, vui lòng thử lại sau.', true); })
-      .then(function () { nut.disabled = false; });
+      .then(function () { nut.disabled = false; nut.classList.remove('dang-tai'); });
   }
 
   function taiLuuBut(cfg) {
@@ -1159,6 +1172,7 @@
     }
     capNhat();
     if (nut) nut.onclick = function () { hien += LC_MOI_LAN * 2; capNhat(); };
+    if (dem) dem.classList.remove('dang-tai');
     if (dem) dem.textContent = n ? n + ' lời chúc gửi tới cô dâu và chú rể.' : 'Chưa có lời chúc. Quý khách có thể gửi lời chúc ở mục Sổ lưu bút.';
   }
 
@@ -1167,7 +1181,7 @@
   if (!nguon && !LA_XEM_TRUOC && qs.get('id')) taiOnline(qs.get('id'));
   function taiOnline(id) { // thiệp khách tự làm ở /tao-thiep/, đọc từ máy chủ Apps Script
     var app = document.getElementById('app'), url = apiUrl({});
-    function bao(s) { app.innerHTML = '<p class="bao-tai">' + esc(s) + '</p>'; }
+    function bao(s) { app.innerHTML = '<p class="bao-tai' + (/^Đang/.test(s) ? ' dang-tai' : '') + '">' + esc(s) + '</p>'; }
     if (!url) return bao('Trang thiệp chưa được kết nối máy chủ.');
     bao('Đang mở thiệp…');
     fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=thiep&id=' + encodeURIComponent(id))
