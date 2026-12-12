@@ -1,4 +1,4 @@
-# Tự dựng và đưa trang bán hàng + 13 mẫu thiệp lên GitHub Pages mỗi khi đẩy code lên nhánh main.
+# Tự dựng và đưa trang bán hàng, các mẫu thiệp và trang tạo thiệp lên GitHub Pages mỗi khi đẩy code lên nhánh main.
 # Bật một lần: repo → Settings → Pages → Build and deployment → Source: GitHub Actions.
 name: Deploy GitHub Pages
 on:

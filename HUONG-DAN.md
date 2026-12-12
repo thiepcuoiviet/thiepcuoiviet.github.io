@@ -11,6 +11,18 @@ Tài liệu cho người bán thiệp. Đọc một lần mục 1–4, sau đó 
 - [6. Vì sao chọn cách này](#6-vì-sao-chọn-cách-này)
 - [7. Lưu ý khi bán](#7-lưu-ý-khi-bán)
 
+**Hệ thống đang chạy (từ 13/12/2026):**
+
+| Phần | Ở đâu |
+|---|---|
+| Trang web | <https://thiepcuoiviet.github.io> — GitHub Pages, tổ chức `thiepcuoiviet` (chủ: tài khoản GitHub `ngheant206`), kho `thiepcuoiviet/thiepcuoiviet.github.io` |
+| Máy chủ | Apps Script **Thiệp cưới Việt - máy chủ**, gắn với Google Sheet **Thiệp Cưới Việt - Quản lý** của `ngheant206@gmail.com`; URL `/exec` nằm ở `apiUrl` trong `du-lieu/cau-hinh.json` |
+| Ảnh, nhạc, Sheet riêng từng thiệp | Google Drive của `ngheant206@gmail.com`, thư mục `Thiep cuoi online/<mã thiệp>` |
+| Cập nhật trang | `git push` (nhánh `main` theo dõi remote `thiepcuoiviet`), GitHub Actions tự dựng lại sau khoảng 1 phút |
+
+Trình duyệt dùng để quản lý nên chỉ đăng nhập **một** tài khoản Google (`ngheant206@gmail.com`). Khi đăng nhập nhiều tài khoản,
+Google hay báo "Rất tiếc, không thể mở tệp" lúc mở Apps Script từ Sheet.
+
 ---
 
 ## 0. Khách tự làm thiệp online (cách bán nhanh nhất)
@@ -175,9 +187,9 @@ Thiếu dòng này thì khách bấm gửi xác nhận sẽ nhận thông báo l
 Deploy theo mục 3, rồi gửi cô dâu chú rể:
 
 ```
-Thiệp của anh chị: https://<tên-miền>/t/khang-han-2701/
+Thiệp của anh chị: https://thiepcuoiviet.github.io/t/khang-han-2701/
 Trang quản lý (tạo link mời theo tên khách, xem danh sách xác nhận):
-https://<tên-miền>/quan-ly/?id=khang-han-2701&khoa=t8Qm2xKa
+https://thiepcuoiviet.github.io/quan-ly/?id=khang-han-2701&khoa=t8Qm2xKa
 Anh chị giữ riêng link quản lý, không gửi cho khách mời.
 ```
 
@@ -220,8 +232,14 @@ npm run build && npx wrangler pages deploy public --project-name thiep-hy
 
 <https://app.netlify.com/drop> → kéo thả `public/`. Gói miễn phí có giới hạn băng thông hằng tháng, đủ cho giai đoạn đầu.
 
-Không dùng: **Vercel gói Hobby** (điều khoản chỉ cho dự án phi thương mại), **GitHub Pages** (không dành cho
-website kinh doanh; ngoài ra địa chỉ dạng `/ten-repo/` làm sai đường dẫn ảnh).
+### Cách đang dùng: GitHub Pages (`https://thiepcuoiviet.github.io`)
+
+Kho tên `<tài khoản>.github.io` chạy ở gốc tên miền nên đường dẫn ảnh đúng; `.github/workflows/deploy.yml` tự dựng khi đẩy lên
+`main` (Settings → Pages → Source: **GitHub Actions**). Lưu ý: điều khoản GitHub Pages không cho dùng chủ yếu để vận hành
+kinh doanh trực tuyến. Khi bán nhiều, nên chuyển sang Cloudflare Pages (ở trên) với tên miền riêng; chỉ cần dựng `public/`
+và đổi `diaChiWeb` trong `du-lieu/cau-hinh.json`, `DIA_CHI_WEB` trong `apps-script/Code.gs`.
+
+Không dùng: **Vercel gói Hobby** (điều khoản chỉ cho dự án phi thương mại).
 
 Tên miền riêng (`thiephy.vn`, khoảng 300–750 nghìn đồng/năm) gắn được vào cả hai dịch vụ; chưa cần khi mới bán.
 
@@ -236,8 +254,9 @@ khoảng 10 phút, miễn phí, không cần thẻ thanh toán.
 2. **Tiện ích mở rộng → Apps Script**. Xoá nội dung có sẵn, dán toàn bộ `apps-script/Code.gs`, bấm **Lưu**.
    Nếu địa chỉ trang web không phải `https://thiepcuoiviet.github.io`, sửa dòng `DIA_CHI_WEB` ở đầu file.
 3. Chọn hàm `caiDat` ở thanh trên → **Chạy** → cấp quyền cho tài khoản của bạn (Google hỏi quyền Sheets và Drive;
-   bấm **Nâng cao → Đi tới … (không an toàn)** vì đây là mã của chính bạn). Sheet có thêm 3 trang tính `QuanLy`, `RSVP`,
-   `LuuBut`, Drive có thêm thư mục `Thiep cuoi online`. Tải lại trang Sheet để thấy menu **Thiệp cưới**.
+   bấm **Nâng cao → Đi tới … (không an toàn)** vì đây là mã của chính bạn). Sheet có thêm các trang tính `QuanLy`, `MaKhach`,
+   `RSVP`, `LuuBut`, Drive có thêm thư mục `Thiep cuoi online`. Tải lại trang Sheet để thấy menu **Thiệp cưới**.
+   Nếu mở Apps Script báo "không thể mở tệp": đăng xuất các tài khoản Google khác, chỉ giữ tài khoản của cửa hàng.
 4. **Triển khai → Tùy chọn triển khai mới** → biểu tượng bánh răng → **Ứng dụng web**:
    - Thực thi với tư cách: **Tôi**
    - Người có quyền truy cập: **Bất kỳ ai**
@@ -249,8 +268,8 @@ Khi sửa `Code.gs`: dán mã mới, chạy lại `caiDat` (để thêm cột, t
 
 Chưa có `apiUrl` thì thiệp chạy ở **chế độ thử**: xác nhận và lời chúc chỉ lưu trên trình duyệt đang mở, đủ để demo.
 
-Một thiệp cần sheet riêng (ví dụ khách muốn tự giữ dữ liệu): làm lại mục này với sheet mới và điền URL vào trường
-`apiUrl` của riêng thiệp đó (bảng điều khiển → **Nâng cao**).
+Mỗi thiệp đã có Google Sheet riêng tự tạo (mục 0). Trường `apiUrl` của riêng một thiệp (bảng điều khiển → **Nâng cao**)
+chỉ dùng khi thiệp đó chạy trên một máy chủ Apps Script khác hẳn.
 
 ---
 
