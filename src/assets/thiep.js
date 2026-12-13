@@ -95,13 +95,25 @@
   function apiUrl(cfg) { return (cfg.apiUrl || (window.CAU_HINH && CAU_HINH.apiUrl) || '').trim(); }
 
   /* ---------- trang trí theo mẫu ---------- */
-  var HOA = '<svg viewBox="0 0 120 120" aria-hidden="true"><g class="hoa">' +
-    [0, 72, 144, 216, 288].map(function (r) { return '<ellipse cx="60" cy="34" rx="17" ry="26" transform="rotate(' + r + ' 60 60)"/>'; }).join('') +
-    '</g><circle class="nhuy" cx="60" cy="60" r="11"/></svg>';
-  var LA = '<svg viewBox="0 0 120 60" aria-hidden="true"><path class="cuong" d="M4 56 C40 40 80 30 116 6"/>' +
-    [[22, 46, -30], [40, 38, 20], [58, 30, -35], [76, 24, 15], [94, 16, -40]].map(function (p) {
-      return '<ellipse class="la" cx="' + p[0] + '" cy="' + p[1] + '" rx="11" ry="5" transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"/>';
-    }).join('') + '</svg>';
+  // hoa 5 cánh có khía ở đầu cánh (như hoa đào), lớp cánh trong sáng hơn, nhuỵ sợi
+  var HOA = (function () {
+    var canh = 'M60 60C45 51 40 31 49 17C53 22 57 22 60 15C63 22 67 22 71 17C80 31 75 51 60 60Z', h = '<svg viewBox="0 0 120 120" aria-hidden="true"><g class="hoa">', i;
+    for (i = 0; i < 5; i++) h += '<path d="' + canh + '" transform="rotate(' + i * 72 + ' 60 60)"/>';
+    h += '</g><g class="hoa-sang">';
+    for (i = 0; i < 5; i++) h += '<path d="' + canh + '" transform="rotate(' + (i * 72 + 36) + ' 60 60) translate(60 60) scale(.5) translate(-60 -60)"/>';
+    h += '</g><g class="nhuy-soi">';
+    for (i = 0; i < 10; i++) { var g = i * 36 * Math.PI / 180, d = i % 2 ? 13 : 17; h += '<path d="M60 60L' + (60 + Math.sin(g) * d).toFixed(1) + ' ' + (60 - Math.cos(g) * d).toFixed(1) + '"/><circle cx="' + (60 + Math.sin(g) * d).toFixed(1) + '" cy="' + (60 - Math.cos(g) * d).toFixed(1) + '" r="1.8"/>'; }
+    return h + '</g><circle class="nhuy" cx="60" cy="60" r="6"/></svg>';
+  })();
+  // cành lá: lá nhọn có gân giữa, hai sắc xanh, lá nhỏ dần về ngọn
+  var LA = (function () {
+    var h = '<svg viewBox="0 0 120 60" aria-hidden="true"><path class="cuong" d="M4 56C40 40 80 30 116 6"/>';
+    [[20, 47, -150, 1, 'la'], [30, 43, -10, .95, 'la la-dam'], [46, 37, -160, .9, 'la la-dam'], [56, 32, -15, .9, 'la'], [72, 26, -165, .8, 'la'],
+     [82, 21, -20, .78, 'la la-dam'], [96, 14, -170, .66, 'la la-dam'], [104, 11, -25, .6, 'la'], [114, 6, -45, .55, 'la']].forEach(function (p) {
+      h += '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ') scale(' + p[3] + ')"><path class="' + p[4] + '" d="M0 0C6 -8 20 -9 28 0C20 8 6 8 0 0Z"/><path class="la-gan" d="M2 0C10 -1 18 -1 25 0"/></g>';
+    });
+    return h + '</svg>';
+  })();
   var HOA_VAN = '<svg viewBox="0 0 200 24" aria-hidden="true"><path d="M2 12 H76 M124 12 H198" class="net"/>' +
     '<path d="M100 2 L110 12 L100 22 L90 12 Z M80 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M112 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" class="khoi"/></svg>';
   var SAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/></svg>';
@@ -207,12 +219,14 @@
       vhMauDon(48, 30, .95) + vhHong(72, 30, .85, 'tim') + vhHong(60, 42, .55, 'dao') + '</svg>';
   }
   function cumHoaHong(lat) {
-    function hong(x, y, r, lop) {
-      return '<g transform="translate(' + x + ' ' + y + ')"><circle r="' + r + '" class="hh-' + lop + '"/>' +
-        '<path class="hh-xoan" d="M0 0m' + (-r * .22) + ' 0a' + r * .22 + ' ' + r * .22 + ' 0 1 1 ' + r * .44 + ' 0a' + r * .44 + ' ' + r * .44 + ' 0 1 1 ' + (-r * .82) + ' 0a' + r * .66 + ' ' + r * .66 + ' 0 1 1 ' + r * 1.25 + ' 0"/></g>';
+    function hong(x, y, r, lop) { // hoa hồng nhìn từ trên: cánh ngoài, cánh giữa sáng hơn, nụ xoắn ở tâm
+      var h = '<g transform="translate(' + x + ' ' + y + ')" class="hh-' + lop + '"><circle r="' + (r * .92) + '"/>', k;
+      for (k = 0; k < 6; k++) h += '<ellipse class="hh-canh" cx="0" cy="' + (-r * .48) + '" rx="' + (r * .56) + '" ry="' + (r * .5) + '" transform="rotate(' + (k * 60 + 15) + ')"/>';
+      for (k = 0; k < 4; k++) h += '<ellipse class="hh-canh hh-giua" cx="0" cy="' + (-r * .26) + '" rx="' + (r * .4) + '" ry="' + (r * .34) + '" transform="rotate(' + (k * 90 + 40) + ')"/>';
+      return h + '<path class="hh-xoan" d="M' + (r * .06) + ' ' + (-r * .02) + 'a' + r * .1 + ' ' + r * .1 + ' 0 1 1 ' + (-r * .14) + ' ' + (r * .06) + 'a' + r * .2 + ' ' + r * .2 + ' 0 1 1 ' + (r * .34) + ' ' + (-r * .05) + 'a' + r * .3 + ' ' + r * .3 + ' 0 1 1 ' + (-r * .5) + ' ' + (r * .16) + '"/></g>';
     }
     var la = [[34, 96, -40], [70, 120, 30], [22, 60, -70], [86, 74, 50], [52, 140, 10]].map(function (p) {
-      return '<ellipse class="hh-la" cx="' + p[0] + '" cy="' + p[1] + '" rx="16" ry="6" transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"/>';
+      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ')"><path class="hh-la" d="M-17 0C-9 -8 9 -8 17 0C9 8 -9 8 -17 0Z"/><path class="hh-gan" d="M-14 0H14"/></g>';
     }).join('');
     var qua = [[80, 20], [86, 30], [74, 30], [92, 14], [70, 12]].map(function (p) { return '<circle class="hh-qua" cx="' + p[0] + '" cy="' + p[1] + '" r="3.2"/>'; }).join('');
     return '<svg class="cum-hong" viewBox="0 0 120 160" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
@@ -812,12 +826,26 @@
       for (var i = 0; i < 5; i++) h += '<ellipse cy="-9" rx="5.5" ry="9" transform="rotate(' + i * 72 + ')"/>';
       return h + '<circle r="3"/>';
     },
-    may: function () {
-      return '<path d="M-34 10C-42 10 -42 -2 -34 -2C-36 -14 -20 -18 -14 -8C-10 -22 12 -22 14 -8C22 -16 36 -8 32 2C42 2 42 10 34 10Z"/>' +
-        '<path d="M-14 -8C-14 -2 -6 0 -4 -4C-2 -8 -8 -10 -10 -6M14 -8C12 -2 20 2 22 -3"/>';
+    may: function () { // mây cuộn: các vòng có vân xoắn, chân mây và đuôi mây
+      function xoan(cx, cy, r) {
+        return 'M' + (cx + r) + ' ' + cy + 'A' + r + ' ' + r + ' 0 0 0 ' + (cx - r) + ' ' + cy + 'A' + (r * .7) + ' ' + (r * .7) + ' 0 0 0 ' + (cx + r * .4) + ' ' + cy +
+          'A' + (r * .3) + ' ' + (r * .3) + ' 0 0 0 ' + (cx - r * .2) + ' ' + cy;
+      }
+      return '<path d="M-26 8A9 9 0 0 1 -12 -3A12 12 0 0 1 14 -6A9 9 0 0 1 28 8Z"/>' +
+        '<path d="' + xoan(-17, 2, 6) + xoan(1, -2, 8) + xoan(19, 3, 5.5) + '"/>' +
+        '<path d="M-26 8C-34 9 -40 4 -48 7C-52 9 -51 13 -47 13M28 8C36 9 42 5 50 8"/>';
+    },
+    gam: function () { // hoa văn gấm đối xứng (mẫu Cổ Điển)
+      return '<path d="M0 -20C7 -14 7 -5 0 0C-7 -5 -7 -14 0 -20Z"/>' +
+        '<path d="M0 0C9 2 16 -4 14 -11C12 -16 5 -14 7 -9M0 0C-9 2 -16 -4 -14 -11C-12 -16 -5 -14 -7 -9"/>' +
+        '<path d="M0 0V13M-7 13H7M0 13C5 17 5 22 0 25C-5 22 -5 17 0 13Z"/>' +
+        '<path d="M-14 4C-18 8 -18 13 -14 16M14 4C18 8 18 13 14 16"/><circle cy="-9" r="1.6" fill="currentColor"/>';
     },
     hy: function () { return '<text text-anchor="middle" dominant-baseline="central" font-size="30" font-family="serif" stroke="none" fill="currentColor">囍</text>'; },
-    sao: function () { return '<path d="M0 -9L2 -2L9 0L2 2L0 9L-2 2L-9 0L-2 -2Z" fill="currentColor"/><circle cx="22" cy="14" r="1.4" fill="currentColor"/><circle cx="-18" cy="20" r="1" fill="currentColor"/>'; },
+    sao: function () { // sao lấp lánh 4 cánh cong, kèm vài chấm sao nhỏ
+      var s4 = function (x, y, r) { return '<path transform="translate(' + x + ' ' + y + ')" stroke="none" fill="currentColor" d="M0 ' + (-r) + 'Q' + (r * .12) + ' ' + (-r * .12) + ' ' + r + ' 0Q' + (r * .12) + ' ' + (r * .12) + ' 0 ' + r + 'Q' + (-r * .12) + ' ' + (r * .12) + ' ' + (-r) + ' 0Q' + (-r * .12) + ' ' + (-r * .12) + ' 0 ' + (-r) + 'Z"/>'; };
+      return s4(0, 0, 6.5) + s4(24, -16, 3) + '<circle cx="22" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="-18" cy="18" r=".9" fill="currentColor" stroke="none"/><circle cx="-24" cy="-14" r=".7" fill="currentColor" stroke="none"/>';
+    },
     mai: function () {
       var h = '<path d="M-60 40C-30 30 -10 10 10 4S44 -10 60 -36M-20 22C-22 6 -16 -8 -4 -18M24 -2C34 6 44 8 56 6"/>';
       [[10, 4], [-4, -18], [56, 6], [-36, 30], [44, -22]].forEach(function (p, i) {
@@ -848,11 +876,11 @@
     'song-hy': { m: ['may', 'hy'], c: '#c9962f', o: .12, bia: ['#f2c25b', .1], cuoi: ['#f2c25b', .12] },
     'toi-gian': { m: ['la'], c: '#8c8c8c', o: .06 },
     'hoa-pastel': { m: ['hoa5', 'la'], c: '#e08aa8', o: .14 },
-    'co-dien': { m: ['luoi'], c: '#8a6a40', o: .09, bia: ['#8a6a40', .08] },
+    'co-dien': { m: ['gam'], c: '#8a6a40', o: .09, bia: ['#8a6a40', .08], deu: true },
     'hien-dai': { m: ['hinh-hoc'], c: '#c2522d', o: .07, bia: ['#ffffff', .05], cuoi: ['#ffffff', .06] },
     'han-quoc': { m: ['la', 'hoa5'], c: '#b0948a', o: .09, bia: ['#b0948a', .08] },
     'vuon-xanh': { m: ['la'], c: '#6f8a5f', o: .11, bia: ['#6f8a5f', .1] },
-    'dem-sao': { m: ['sao'], c: '#e8d9a8', o: .16, bia: ['#e8d9a8', .14] },
+    'dem-sao': { m: ['sao'], c: '#f0d28a', o: .2, bia: ['#f0d28a', .18] },
     'linh-lan': { m: ['chuong', 'la'], c: '#6f8a5f', o: .1, bia: ['#4f6b45', .09] },
     'do-do': { m: ['hong', 'la'], c: '#6e1423', o: .07, bia: ['#f6e7d8', .07] },
     'xanh-reu': { m: ['la'], c: '#35573f', o: .08, bia: ['#fdf6e8', .07], cuoi: ['#fdf6e8', .07] },
@@ -864,10 +892,14 @@
   };
   /* 6 vị trí rải đều trong ô 320×320, mỗi vị trí một hoạ tiết xoay khác nhau */
   var VI_TRI_NEN = [[70, 60, -15, 1.25], [230, 40, 30, 1], [160, 150, 70, 1.4], [40, 220, 160, 1.05], [270, 230, -60, 1.25], [150, 290, 20, .95]];
+  var GIU_THANG = { may: 1, hy: 1, sao: 1, gam: 1 }; // hoạ tiết có chiều (chữ, mây, sao, gấm) không xoay
+  // lưới đều so le cho hoa văn gấm (ô 320: 4 hàng, hàng lẻ dịch nửa ô)
+  var LUOI_DEU = (function () { var d = []; for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) d.push([c * 80 + (r % 2 ? 40 : 0), r * 80 + 40, 0, .95]); return d; })();
   function anhNen(mau, mauVe, doMo) {
     var cf = NEN_MAU[mau]; if (!cf) return '';
-    var nd = VI_TRI_NEN.map(function (p, i) {
-      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ') scale(' + p[3] + ')">' + HOA_TIET[cf.m[i % cf.m.length]]() + '</g>';
+    var nd = (cf.deu ? LUOI_DEU : VI_TRI_NEN).map(function (p, i) {
+      var m = cf.m[i % cf.m.length];
+      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + (GIU_THANG[m] ? 0 : p[2]) + ') scale(' + p[3] + ')">' + HOA_TIET[m]() + '</g>';
     }).join('');
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 320 320" color="' + mauVe + '"><g fill="none" stroke="' + mauVe + '" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" opacity="' + Math.min(doMo * 1.6, .3).toFixed(3) + '">' + nd + '</g></svg>';
     return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
