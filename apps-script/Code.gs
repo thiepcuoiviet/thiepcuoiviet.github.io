@@ -134,11 +134,16 @@ function capMa(o) {
   if (gmail && !laEmail(gmail)) return { ok: false, loi: 'Gmail không hợp lệ.' };
   if (idThiep && !/^[a-z0-9][a-z0-9-]{2,39}$/.test(idThiep)) return { ok: false, loi: 'Mã thiệp chỉ gồm chữ thường không dấu, số, dấu gạch ngang, dài 3–40 ký tự.' };
   if (idThiep && dsThiep().hasOwnProperty(idThiep)) return { ok: false, loi: 'Mã thiệp ' + idThiep + ' đã có thiệp. Vui lòng chọn mã khác.' };
+  if (idThiep && !o.boQuaTrungDatTruoc) {
+    var dsMk = dsMaKhach();
+    for (var k in dsMk) if (dsMk.hasOwnProperty(k) && dsMk[k].id === idThiep && loiKhoa(dsMk[k]) === '') return { ok: false, loi: 'Mã thiệp ' + idThiep + ' đã được đặt trước cho mã ' + k + '.' };
+  }
   var soThang = String(o.soThang == null ? '' : o.soThang).trim();
   soThang = soThang === '' ? 12 : parseInt(soThang, 10);
   if (isNaN(soThang) || soThang < 0 || soThang > 120) return { ok: false, loi: 'Thời hạn phải là số tháng từ 0 đến 120.' };
   var han = '';
   if (soThang > 0) { han = new Date(); han.setMonth(han.getMonth() + soThang); han.setHours(0, 0, 0, 0); }
+  if (o.hasOwnProperty('hanGiu')) han = docNgay(o.hanGiu) || ''; // cấp lại: giữ nguyên hạn của mã cũ
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var ma, cu = dsMaKhach();
@@ -189,6 +194,7 @@ function xuLyQuanTri(d) {
   if (viec === 'ds') return dsQuanTri();
   if (viec === 'capMa') return capMa(d.duLieu || {});
   if (viec === 'suaMa') return suaMa(String(d.ma || '').trim().toUpperCase(), d.duLieu || {});
+  if (viec === 'capLaiMa') return capLaiMa(String(d.ma || '').trim().toUpperCase());
   if (viec === 'chiaSe') {
     var id = cat(d.id, 60), gmail = String(d.gmail || '').trim(), dong = timDong(id);
     if (!dong) return { ok: false, loi: 'Không tìm thấy thiệp.' };
@@ -216,6 +222,20 @@ function dsQuanTri() {
       ngayTao: gio(a[j][3]), ngaySua: gio(b[j][0]), sheetUrl: b[j][1] ? 'https://docs.google.com/spreadsheets/d/' + String(b[j][1]).trim() + '/edit' : '' });
   }
   return { ok: true, ma: ma.reverse(), thiep: the.reverse(), diaChiWeb: DIA_CHI_WEB };
+}
+/* cấp lại mã cho khách (mất mã, lộ mã): mã mới giữ tên, Gmail, ghi chú, hạn, mã thiệp đặt trước; mã cũ bị khoá */
+function capLaiMa(ma) {
+  var mk = dsMaKhach()[ma];
+  if (!mk) return { ok: false, loi: 'Không tìm thấy mã.' };
+  if (mk.id && dsThiep().hasOwnProperty(mk.id)) return { ok: false, loi: 'Mã này đã tạo thiệp ' + mk.id + '. Gửi lại link thiệp cho khách thay vì cấp mã mới.' };
+  var sh = trang(TAB.MK), ghiChu = String(sh.getRange(mk.dong, 2).getValue() || '');
+  var kq = capMa({ chuRe: mk.chuRe, coDau: mk.coDau, gmail: mk.gmail, ghiChu: ghiChu, idThiep: mk.id, hanGiu: mk.han, boQuaTrungDatTruoc: true });
+  if (!kq.ok) return kq;
+  datTieuDeMaKhach();
+  sh.getRange(mk.dong, 10).insertCheckboxes(); sh.getRange(mk.dong, 10).setValue(false);
+  sh.getRange(mk.dong, 2).setValue(chongCongThuc(cat((ghiChu ? ghiChu + ' – ' : '') + 'Đã cấp lại: ' + kq.ma, 120)));
+  sh.getRange(mk.dong, 5).setValue('');
+  return kq;
 }
 function suaMa(ma, o) {
   var mk = dsMaKhach()[ma];
