@@ -220,20 +220,45 @@
       hong(48, 92, 20, 'dam') + hong(76, 110, 15, 'nhat') + hong(40, 128, 13, 'dam') + hong(70, 70, 11, 'kem') + '</svg>';
   }
   /* đôi hạc, mây lành, sợi chỉ đỏ, nút đồng tâm — tự vẽ */
+  /* hạc đang bay (hướng sang phải): cánh xoè từng lông vũ xếp lớp, đầu cánh và đuôi sẫm, mào đỏ */
   function hac(lat) {
-    return '<svg class="hac-svg" viewBox="0 0 120 120" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      '<path class="hac-than" d="M30 72C40 60 62 58 74 66C80 70 78 80 70 84C58 90 40 88 30 72Z"/>' +
-      '<path class="hac-than" d="M31 72C21 73 12 79 5 88C15 87 23 85 33 80ZM33 76C22 80 15 87 11 95C20 91 28 86 36 80Z"/>' +
-      '<path class="hac-canh" d="M44 66C38 44 48 22 72 10C64 28 62 42 62 62Z"/>' +
-      '<path class="hac-long" d="M50 60C47 45 54 31 66 20M55 61C54 49 58 38 66 30"/>' +
-      '<path class="hac-co" d="M72 66C80 56 83 45 81 35C79 27 84 20 91 20"/>' +
-      '<circle class="hac-than" cx="91" cy="20" r="4.2"/><circle class="hac-mao" cx="92" cy="16.5" r="2.2"/>' +
-      '<path class="hac-co" d="M95 20L110 24"/><path class="hac-chan" d="M54 86L50 112M61 86L63 112M50 112L45 114M63 112L68 114"/></svg>';
+    function long(x, y, goc, dai, rong, lop) { // một lông vũ, gốc tại (x, y), mũi hướng lên rồi xoay theo góc
+      var d = 'M0 0C' + rong + ' ' + (-dai * .28) + ' ' + (rong * .78) + ' ' + (-dai * .86) + ' 0 ' + (-dai) +
+        'C' + (-rong * .78) + ' ' + (-dai * .86) + ' ' + (-rong) + ' ' + (-dai * .28) + ' 0 0Z';
+      return '<path class="' + lop + '" transform="translate(' + x + ' ' + y + ') rotate(' + goc + ')" d="' + d + '"/>';
+    }
+    var sau = '', truoc = '', i;
+    // cánh xa (sau thân, nhạt hơn), dựng chếch về phía trước
+    for (i = 0; i < 7; i++) sau += long(88, 55, 22 - i * 7, 44 - i * 2.6, 4.6, i < 3 ? 'hac-mut hac-xa' : 'hac-long-vu hac-xa');
+    // cánh gần dựng lên: lông bay dài, mút sẫm ở đỉnh cánh; lông ngắn dần về phía sau
+    for (i = 0; i < 10; i++) truoc += long(82, 57, 6 - i * 7.5, 66 - i * 3.8, 5.2, i < 4 ? 'hac-mut' : 'hac-long-vu');
+    // lông phủ ở vai
+    for (i = 0; i < 6; i++) truoc += long(84, 58, -8 - i * 10, 27 - i * 1.6, 6.2, 'hac-phu');
+    return '<svg class="hac-svg" viewBox="0 -14 170 134" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
+      sau +
+      '<path class="hac-chan" d="M74 70L36 96M80 71L44 101M36 96l-6 1M36 96l-4 4M44 101l-6 1M44 101l-4 4"/>' +
+      '<path class="hac-mut" d="M60 66C50 64 40 68 33 76C44 74 52 72 63 70ZM62 68C53 70 46 76 42 84C51 80 58 76 66 71Z"/>' +
+      '<path class="hac-than" d="M58 66C66 54 92 51 106 57C111 59 110 66 103 68C90 74 70 74 58 66Z"/>' +
+      truoc +
+      '<path class="hac-co" d="M103 59C114 55 120 47 124 39C127 33 131 29 137 29"/>' +
+      '<ellipse class="hac-than" cx="139" cy="29.5" rx="5.2" ry="4.4"/>' +
+      '<path class="hac-mo" d="M143.5 28.2L166 33.5L143.6 31.8Z"/>' +
+      '<circle class="hac-mao" cx="139.5" cy="25.6" r="2.6"/><circle class="hac-mat" cx="141" cy="28.6" r=".9"/></svg>';
   }
+  /* mây lành: các đám tròn có vân xoắn, đuôi mây vắt ngang */
   function may(lat) {
-    return '<svg class="may-svg" viewBox="0 0 120 50" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      '<path d="M6 40H104C112 40 116 32 110 26C106 22 100 23 98 26C98 16 86 12 80 20C78 8 60 6 56 18C50 10 36 12 36 24C28 20 18 24 20 32C12 30 4 34 6 40Z"/>' +
-      '<path d="M60 28a6 6 0 1 1 8 -5M40 32a4 4 0 1 1 6 -4M86 30a5 5 0 1 1 7 -4"/></svg>';
+    function xoan(cx, cy, r) { // vân xoắn ốc trong đám mây
+      return 'M' + (cx + r) + ' ' + cy + 'A' + r + ' ' + r + ' 0 0 0 ' + (cx - r) + ' ' + cy +
+        'A' + (r * .7) + ' ' + (r * .7) + ' 0 0 0 ' + (cx + r * .4) + ' ' + cy +
+        'A' + (r * .3) + ' ' + (r * .3) + ' 0 0 0 ' + (cx - r * .2) + ' ' + cy;
+    }
+    var dam = [[52, 33, 13], [75, 24, 16], [100, 30, 13], [120, 37, 9.5]];
+    var nen = dam.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }).join('') +
+      '<rect x="40" y="33" width="88" height="13.5" rx="6.75"/>';
+    var van = dam.map(function (c) { return xoan(c[0], c[1], c[2] * .68); }).join('');
+    return '<svg class="may-svg" viewBox="0 0 170 56" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
+      '<path class="may-duoi" d="M42 44C30 46 22 40 12 43C6 45 4 50 9 51C13 52 15 48 12 46M126 43C138 45 148 39 158 42C163 43 165 47 161 48"/>' +
+      '<g class="may-nen">' + nen + '</g><path class="may-van" d="' + van + '"/></svg>';
   }
   function nutDongTam() {
     return '<g class="nut-dt"><g transform="rotate(45)"><rect x="-9" y="-9" width="18" height="18" rx="3"/><path d="M-9 -3H9M-9 3H9M-3 -9V9M3 -9V9"/></g>' +
