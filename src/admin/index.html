@@ -125,11 +125,14 @@
   td .trong-o { color: #b5a89f; }
   td input[type=date] { width: 148px; min-height: 36px; padding: 5px 9px; font-size: .85rem; }
   td a { color: var(--nhan); overflow-wrap: anywhere; font-weight: 500; }
-  td.gmail-o { overflow-wrap: anywhere; min-width: 150px; }
+  td.gmail-o { overflow-wrap: anywhere; min-width: 130px; }
   #tab-ma td:nth-child(2) { min-width: 140px; }
-  #tab-ma td:nth-child(4) { min-width: 150px; }
+  #tab-ma td:nth-child(4) { min-width: 130px; }
   td.thiep-o { min-width: 160px; }
   td.thao-tac { width: 1%; }
+  td.sua-o { width: 1%; white-space: nowrap; }
+  .nut-sua { min-height: 34px; gap: 6px; padding-left: 10px !important; padding-right: 10px !important; }
+  .nut-sua svg.ic { width: 15px !important; height: 15px !important; }
   .nhom-nut { display: flex; flex-wrap: wrap; gap: 6px; }
   .nhom-nut { flex-wrap: nowrap; }
   .nut-bt { width: 34px; min-height: 34px; padding: 0 !important; }
@@ -250,7 +253,7 @@
         </select>
       </div>
       <div class="cuon"><table>
-        <thead><tr><th>Mã</th><th>Cô dâu chú rể</th><th>Gmail</th><th>Ghi chú</th><th>Ngày cấp</th><th>Hạn dùng</th><th>Được dùng</th><th>Thiệp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Mã</th><th>Cô dâu chú rể</th><th>Gmail</th><th>Ghi chú</th><th>Ngày cấp</th><th>Hạn dùng</th><th>Được dùng</th><th>Thiệp</th><th>Link sửa thiệp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
         <tbody id="bang-ma"></tbody>
       </table></div>
     </section>
@@ -260,7 +263,7 @@
         <label class="o-tim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="tim-thiep" placeholder="Tìm theo tên thiệp, mã thiệp" aria-label="Tìm thiệp"></label>
       </div>
       <div class="cuon"><table>
-        <thead><tr><th>Thiệp</th><th>Ngày tạo</th><th>Sửa lần cuối</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Thiệp</th><th>Ngày tạo</th><th>Sửa lần cuối</th><th>Link sửa thiệp</th><th>Thao tác</th></tr></thead>
         <tbody id="bang-thiep"></tbody>
       </table></div>
     </section>
@@ -331,6 +334,7 @@
     xem: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     ql: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     sheet: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+    sua: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
     chiase: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'
   };
 
@@ -502,9 +506,10 @@
         '<td data-nhan="Hạn dùng"><input type="date" value="' + esc(m.han) + '" data-han aria-label="Hạn dùng của mã ' + esc(m.ma) + '"></td>' +
         '<td data-nhan="Được dùng"><label class="cong-tac" title="Bật: được dùng. Tắt: khoá mã và thiệp."><input type="checkbox" role="switch" data-dung' + (m.duocDung ? ' checked' : '') + ' aria-label="Được dùng mã ' + esc(m.ma) + '"><i></i></label></td>' +
         '<td class="thiep-o" data-nhan="Thiệp">' + thiep + '</td>' +
+        oSua(m.coThiep ? duLieu.thiep.find(function (x) { return x.id === m.idThiep; }) : null) +
         '<td data-nhan="Trạng thái"><span class="nhan ' + st[0] + '">' + st[1] + '</span></td>' +
         '<td class="thao-tac"><div class="nhom-nut">' + thaoTac + '</div></td></tr>';
-    }).join('') || '<tr><td colspan="10" class="trong">' + (duLieu.ma.length ? 'Không có mã phù hợp với bộ lọc.' : 'Chưa có mã nào. Bấm “Cấp mã mới” để bắt đầu.') + '</td></tr>';
+    }).join('') || '<tr><td colspan="11" class="trong">' + (duLieu.ma.length ? 'Không có mã phù hợp với bộ lọc.' : 'Chưa có mã nào. Bấm “Cấp mã mới” để bắt đầu.') + '</td></tr>';
     danhDauTong();
   }
   $('tim-ma').addEventListener('input', veMa);
@@ -513,11 +518,29 @@
     return 'Mã tạo thiệp của anh chị: ' + ma + '\nTạo thiệp tại: ' + GOC + 'tao-thiep/\n' +
       'Mỗi mã chỉ tạo được một thiệp. Sau khi tạo, anh chị lưu lại link sửa thiệp để sửa về sau.';
   }
+  function linkSua(t) { return GOC + 'tao-thiep/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa); }
+  function tinSua(t) {
+    return 'Link sửa thiệp của anh chị (giữ riêng, không gửi cho khách mời): ' + linkSua(t) +
+      '\nLink thiệp gửi khách mời: ' + GOC + 't/?id=' + encodeURIComponent(t.id) +
+      '\nTrang quản lý xác nhận tham dự và lời chúc: ' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) +
+      '\nSau khi sửa, bấm "Lưu thiệp" để cập nhật. Khách mời mở lại link thiệp sẽ thấy nội dung mới.';
+  }
+  /* cột Link sửa thiệp: nút chép link sửa (kèm hướng dẫn) để gửi cô dâu chú rể + nút mở trang sửa */
+  function oSua(t) {
+    if (!t) return '<td class="sua-o" data-nhan="Link sửa thiệp">' + TRONG + '</td>';
+    return '<td class="sua-o" data-nhan="Link sửa thiệp"><div class="nhom-nut">' +
+      '<button type="button" class="nut nho vien nut-sua" data-chep-sua data-id="' + esc(t.id) + '" data-goi-y="Chép link sửa kèm hướng dẫn để gửi cô dâu chú rể">' + IC.chep + 'Chép link sửa</button>' +
+      nutBt(IC.sua, 'Mở trang sửa thiệp', 'href="' + esc(linkSua(t)) + '" target="_blank" rel="noopener"', 'a') + '</div></td>';
+  }
   function linkThiep(t) {
     return 'Link sửa thiệp (giữ riêng): ' + GOC + 'tao-thiep/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) +
       '\nLink thiệp gửi khách mời: ' + GOC + 't/?id=' + encodeURIComponent(t.id) +
       '\nTrang quản lý: ' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) +
       (t.sheetUrl ? '\nGoogle Sheet riêng: ' + t.sheetUrl : '');
+  }
+  function chepSua(nut) {
+    var t = duLieu.thiep.find(function (x) { return x.id === nut.dataset.id; });
+    if (t) chep(tinSua(t), 'Đã sao chép link sửa thiệp ' + t.id + '. Dán vào tin nhắn gửi cô dâu chú rể.'); else thongBao('Không tìm thấy thiệp.', 'loi');
   }
   function moKetQua(tieuDe, j) {
     $('form-cap-ma').hidden = true; $('kq-cap-ma').hidden = false;
@@ -528,6 +551,7 @@
   $('bang-ma').addEventListener('click', function (e) {
     var nut = e.target.closest('button'), tr = e.target.closest('tr'); if (!nut || !tr) return;
     var ma = tr.dataset.ma, m = duLieu.ma.find(function (x) { return x.ma === ma; });
+    if (nut.matches('[data-chep-sua]')) return chepSua(nut);
     if (nut.matches('[data-chep-ma]')) chep(ma, 'Đã sao chép mã ' + ma + '.');
     if (nut.matches('[data-chep-tin-ma]')) chep(tinNhanMa(ma), 'Đã sao chép tin nhắn gửi khách.');
     if (nut.matches('[data-chep-link-ma]')) {
@@ -563,19 +587,20 @@
     $('bang-thiep').innerHTML = ds.map(function (t) {
       var xem = GOC + 't/?id=' + encodeURIComponent(t.id);
       return '<tr data-id="' + esc(t.id) + '"><td data-nhan="Thiệp"><b>' + esc(t.ten || t.id) + '</b><span class="phu">' + esc(t.id) + '</span></td>' +
-        '<td data-nhan="Ngày tạo">' + (ngay(t.ngayTao) || TRONG) + '</td><td data-nhan="Sửa lần cuối">' + (ngay(t.ngaySua) || TRONG) + '</td>' +
+        '<td data-nhan="Ngày tạo">' + (ngay(t.ngayTao) || TRONG) + '</td><td data-nhan="Sửa lần cuối">' + (ngay(t.ngaySua) || TRONG) + '</td>' + oSua(t) +
         '<td class="thao-tac"><div class="nhom-nut">' +
         nutBt(IC.xem, 'Xem thiệp', 'href="' + xem + '" target="_blank" rel="noopener"', 'a') +
         nutBt(IC.link, 'Chép các link (sửa thiệp, gửi khách mời, quản lý)', 'data-chep-link') +
         nutBt(IC.ql, 'Trang quản lý của cô dâu chú rể', 'href="' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) + '" target="_blank" rel="noopener"', 'a') +
         (t.sheetUrl ? nutBt(IC.sheet, 'Mở Google Sheet riêng', 'href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener"', 'a') : '') +
         nutBt(IC.chiase, 'Chia sẻ Google Sheet cho Gmail', 'data-chia-se') + '</div></td></tr>';
-    }).join('') || '<tr><td colspan="4" class="trong">' + (duLieu.thiep.length ? 'Không có thiệp phù hợp.' : 'Chưa có thiệp nào.') + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="trong">' + (duLieu.thiep.length ? 'Không có thiệp phù hợp.' : 'Chưa có thiệp nào.') + '</td></tr>';
   }
   $('tim-thiep').addEventListener('input', veThiep);
   var idChiaSe = '';
   $('bang-thiep').addEventListener('click', function (e) {
     var nut = e.target.closest('button'), tr = e.target.closest('tr'); if (!nut || !tr) return;
+    if (nut.matches('[data-chep-sua]')) return chepSua(nut);
     var t = duLieu.thiep.find(function (x) { return x.id === tr.dataset.id; }); if (!t) return;
     if (nut.matches('[data-chep-link]')) chep(linkThiep(t), 'Đã sao chép các link của thiệp.');
     if (nut.matches('[data-chia-se]')) {
