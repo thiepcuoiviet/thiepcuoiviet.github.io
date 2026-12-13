@@ -236,7 +236,8 @@ function ghiLoiChuc(id, dong, hang) { // hang: [thoi_gian, ten, loi_chuc]
   if (!ss) { trang(TAB.LB).appendRow([hang[0], id, hang[1], hang[2], true]); return; }
   var sh = ss.getSheetByName(RIENG.LB.ten);
   sh.appendRow(hang.concat([true]));
-  sh.getRange(sh.getLastRow(), 4).insertCheckboxes().setValue(true);
+  var cuoi = sh.getLastRow(), dau = Math.max(2, cuoi - 9); // các ô này đều là TRUE/FALSE, gắn ô tích không đổi giá trị
+  sh.getRange(dau, 4, cuoi - dau + 1, 1).insertCheckboxes();
 }
 function docRieng(ss, t) {
   var sh = ss.getSheetByName(t.ten), n = sh.getLastRow();
@@ -342,15 +343,16 @@ function maNgauNhien(n) {
   for (var i = 0; i < n; i++) s += k.charAt((b[i] + 256) % k.length);
   return s;
 }
-function dsThiep() {
-  var v = trang(TAB.QL).getDataRange().getValues(), m = {};
+function dsThiep() { // chỉ đọc cột id, khoa (không đọc cột nội dung thiệp)
+  var sh = trang(TAB.QL), n = sh.getLastRow(), v = n ? sh.getRange(1, 1, n, 2).getValues() : [], m = {};
   for (var i = 1; i < v.length; i++) if (v[i][0]) m[String(v[i][0]).trim()] = String(v[i][1]);
   return m;
 }
-function timDong(id) {
-  var sh = trang(TAB.QL), v = sh.getRange(1, 1, sh.getLastRow(), Math.max(C_SHEET, sh.getLastColumn())).getValues();
+function timDong(id) { // chỉ đọc cột id, khoa, sheet
+  var sh = trang(TAB.QL), n = sh.getLastRow(); if (n < 2) return null;
+  var v = sh.getRange(1, 1, n, 2).getValues(), g = sh.getRange(1, C_SHEET, n, 1).getValues();
   for (var i = 1; i < v.length; i++) if (String(v[i][0]).trim() === id)
-    return { dong: i + 1, khoa: String(v[i][1]), sheet: String(v[i][C_SHEET - 1] || '').trim() };
+    return { dong: i + 1, khoa: String(v[i][1]), sheet: String(g[i][0] || '').trim() };
   return null;
 }
 function dungKhoa(id, khoa) { var d = timDong(id); return d && khoa && d.khoa === String(khoa) ? d : null; }
@@ -373,8 +375,8 @@ function doPost(e) {
     var dong = timDong(id);
     if (!dong) return traVe({ ok: false, loi: 'Thiệp không tồn tại.' });
     var khoaT = loiKhoaThiep(id); if (khoaT) return traVe({ ok: false, loi: khoaT });
-    var lock = LockService.getScriptLock(); lock.waitLock(10000);
-    try {
+    // không dùng khoá chung: mỗi lượt chỉ thêm một dòng (appendRow là thao tác nguyên tử) vào Sheet riêng của thiệp
+    {
       var bay = new Date();
       if (d.loai === 'rsvp') {
         var ten = cat(d.ten, 80); if (!ten) return traVe({ ok: false, loi: 'Thiếu họ tên.' });
@@ -385,7 +387,7 @@ function doPost(e) {
         if (!t || !lc) return traVe({ ok: false, loi: 'Thiếu nội dung.' });
         ghiLoiChuc(id, dong, [bay, chongCongThuc(t), chongCongThuc(lc)]);
       } else return traVe({ ok: false, loi: 'Yêu cầu không hợp lệ.' });
-    } finally { lock.releaseLock(); }
+    }
     return traVe({ ok: true });
   } catch (err) { return traVe({ ok: false, loi: String(err) }); }
 }
@@ -397,13 +399,10 @@ function xuLyThiep(d, id) {
   if (d.loai === 'luuThiep') {
     var json = JSON.stringify(d.duLieu || {});
     if (json.length > TOI_DA_DU_LIEU) return { ok: false, loi: 'Nội dung thiệp quá dài.' };
-    var lock = LockService.getScriptLock(); lock.waitLock(10000);
-    try {
-      var sh = trang(TAB.QL);
-      sh.getRange(dong.dong, C_DU_LIEU, 1, 2).setValues([[json, new Date()]]);
-      var du = d.duLieu || {};
-      if (du.chuRe && du.coDau) sh.getRange(dong.dong, 3).setValue(chongCongThuc(cat((du.chuRe.ten || '') + ' & ' + (du.coDau.ten || ''), 90)));
-    } finally { lock.releaseLock(); }
+    // không dùng khoá chung: mỗi thiệp chỉ ghi vào dòng của chính nó trong QuanLy
+    var sh = trang(TAB.QL), du = d.duLieu || {};
+    var ten = du.chuRe && du.coDau ? chongCongThuc(cat((du.chuRe.ten || '') + ' & ' + (du.coDau.ten || ''), 90)) : sh.getRange(dong.dong, 3).getValue();
+    sh.getRange(dong.dong, 3, 1, 4).setValues([[ten, sh.getRange(dong.dong, 4).getValue(), json, new Date()]]);
     return { ok: true };
   }
   // taiFile: ảnh, nhạc dạng base64

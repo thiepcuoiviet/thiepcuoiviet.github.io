@@ -94,6 +94,23 @@
   // Chế độ online (trang /tao-thiep/): khách tự làm thiệp, dữ liệu lưu qua Google Apps Script + Google Drive
   var ONLINE = window.CHE_DO === 'online', API_WEB = ((window.CAU_HINH || {}).apiUrl || '').trim(), khoaSua = '';
   if (ONLINE) SCHEMA = SCHEMA.filter(function (g) { return g.ma !== 'nang-cao'; });
+  /* thử lại khi máy chủ Google tạm bận (quá nhiều yêu cầu cùng lúc, mất mạng); không thử lại lỗi do người dùng
+     (sai mã, thiệp khoá, hết hạn, file không hợp lệ) */
+  function loiTamThoi(e) {
+    var m = String((e && e.message) || e || '');
+    if (/sai mã|không đúng|khoá|hết hạn|không hợp lệ|quá lớn|chỉ nhận|đã dùng|cần nhập|quá dài|không tồn tại|chưa ghi tên/i.test(m)) return false;
+    return true;
+  }
+  function thuLai(viec, khiThuLai) {
+    var cho = [1500, 4000, 9000];
+    return (function lan(i) {
+      return viec().catch(function (e) {
+        if (i >= cho.length || !loiTamThoi(e)) throw e;
+        if (khiThuLai) khiThuLai(i + 1);
+        return new Promise(function (ok) { setTimeout(ok, cho[i] + Math.random() * 800); }).then(function () { return lan(i + 1); });
+      });
+    })(0);
+  }
   function goiWeb(goi) {
     return fetch(API_WEB, { method: 'POST', body: JSON.stringify(goi) }).then(function (r) { return r.json(); })
       .then(function (j) { if (!j.ok) { var e = new Error(j.loi || 'Máy chủ báo lỗi.'); e.canTen = !!j.canTen; throw e; } return j; });
@@ -345,7 +362,7 @@
   }
   function guiFile(blob, ten) {
     if (ONLINE) return base64(blob).then(function (b) {
-      return goiWeb({ loai: 'taiFile', id: idHienTai, khoa: khoaSua, ten: ten.replace(/\.[^.]+$/, ''), kieu: blob.type || 'image/jpeg', base64: b });
+      return thuLai(function () { return goiWeb({ loai: 'taiFile', id: idHienTai, khoa: khoaSua, ten: ten.replace(/\.[^.]+$/, ''), kieu: blob.type || 'image/jpeg', base64: b }); });
     }).then(function (j) { return j.url; });
     return api('/api/tai-len?id=' + encodeURIComponent(idHienTai) + '&ten=' + encodeURIComponent(ten), { method: 'POST', body: blob }).then(function (j) { return j.duongDan; });
   }
@@ -462,16 +479,22 @@
     clearTimeout(henXem); henXem = setTimeout(guiXem, 200);
     if ((!coApi && !ONLINE) || !idHienTai) return;
     trangThai('Đang chờ lưu…');
-    clearTimeout(henLuu); henLuu = setTimeout(luu, 800);
+    clearTimeout(henLuu); henLuu = setTimeout(luu, ONLINE ? 2500 : 800); // trực tuyến: lưu khi ngừng gõ 2,5 giây để giảm số yêu cầu
   }
+  var dangLuu = false, canLuuLai = false;
   function luu() {
+    if (dangLuu) { canLuuLai = true; return Promise.resolve(); } // không gửi chồng: lưu tiếp sau khi lần này xong
+    dangLuu = true; canLuuLai = false;
     var d = JSON.parse(JSON.stringify(duLieu)); d.id = idHienTai;
-    return (ONLINE ? goiWeb({ loai: 'luuThiep', id: idHienTai, khoa: khoaSua, duLieu: d }) : api('/api/thiep/' + idHienTai, { method: 'PUT', body: JSON.stringify(d) }))
-      .then(function () {
+    var gui = ONLINE
+      ? thuLai(function () { return goiWeb({ loai: 'luuThiep', id: idHienTai, khoa: khoaSua, duLieu: d }); }, function () { trangThai('Đang thử lưu lại…'); })
+      : api('/api/thiep/' + idHienTai, { method: 'PUT', body: JSON.stringify(d) });
+    return gui.then(function () {
         trangThai('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
         setTimeout(xemCanhBao, 900);
       })
-      .catch(function (e) { trangThai('Chưa lưu được: ' + e.message, true); });
+      .catch(function (e) { trangThai('Chưa lưu được: ' + e.message, true); })
+      .then(function () { dangLuu = false; if (canLuuLai) { trangThai('Đang chờ lưu…'); luu(); } });
   }
   function xemCanhBao() {
     if (ONLINE) return;
@@ -584,7 +607,7 @@
   });
   document.querySelector('.cot-xem').classList.add('an-dt');
   document.addEventListener('click', function (e) { var m = document.querySelector('.them[open]'); if (m && !m.contains(e.target)) m.removeAttribute('open'); });
-  window.addEventListener('beforeunload', function (e) { if (henLuu && $('trang-thai').textContent === 'Đang chờ lưu…') { luu(); e.preventDefault(); } });
+  window.addEventListener('beforeunload', function (e) { var tt = $('trang-thai').textContent; if ((henLuu && tt === 'Đang chờ lưu…') || dangLuu || tt === 'Đang thử lưu lại…') { if (!dangLuu) luu(); e.preventDefault(); } });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (ds) {
       ds.forEach(function (x) { if (x.isIntersecting) $('muc-luc').querySelectorAll('a').forEach(function (a) { a.classList.toggle('dang', a.getAttribute('href') === '#' + x.target.id); }); });

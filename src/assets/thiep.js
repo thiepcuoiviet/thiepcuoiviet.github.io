@@ -1129,11 +1129,21 @@
       try { localStorage.setItem(key, JSON.stringify(cu)); } catch (e) {}
       p = Promise.resolve();
     } else {
-      p = fetch(url, { method: 'POST', body: JSON.stringify(goi) }).then(function (r) { return r.json(); })
-        .then(function (j) { if (!j.ok) throw new Error(j.loi || 'loi'); });
+      // máy chủ tạm bận (nhiều khách gửi cùng lúc) thì thử lại tối đa 2 lần; lỗi do thiệp khoá, hết hạn thì không thử lại
+      var lan = 0, mot = function () {
+        return fetch(url, { method: 'POST', body: JSON.stringify(goi) }).then(function (r) { return r.json(); })
+          .then(function (j) { if (!j.ok) { var e = new Error(j.loi || 'loi'); e.coDinh = /khoá|hết hạn|không tồn tại|thiếu/i.test(j.loi || ''); throw e; } });
+      };
+      var thu = function () {
+        return mot().catch(function (e) {
+          if (e.coDinh || ++lan > 2) throw e;
+          return new Promise(function (ok) { setTimeout(ok, 1500 * lan + Math.random() * 700); }).then(thu);
+        });
+      };
+      p = thu();
     }
     p.then(function () { thongBao(f, ok); f.reset(); if (xong) xong(); if (caiDat(cfg).banTim) banTim(nut); })
-      .catch(function () { thongBao(f, 'Chưa gửi được, vui lòng thử lại sau.', true); })
+      .catch(function (e) { thongBao(f, e && e.coDinh ? e.message : 'Chưa gửi được, vui lòng thử lại sau.', true); })
       .then(function () { nut.disabled = false; nut.classList.remove('dang-tai'); });
   }
 
