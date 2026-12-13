@@ -131,8 +131,15 @@
   td.thiep-o { min-width: 160px; }
   td.thao-tac { width: 1%; }
   .nhom-nut { display: flex; flex-wrap: wrap; gap: 6px; }
-  #tab-ma .nhom-nut { flex-direction: column; align-items: stretch; min-width: 138px; }
-  #tab-thiep .nhom-nut { min-width: 340px; }
+  .nhom-nut { flex-wrap: nowrap; }
+  .nut-bt { width: 34px; min-height: 34px; padding: 0 !important; }
+  .nut-bt .chu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nut-bt svg.ic { width: 17px !important; height: 17px !important; }
+  .chu-thich-noi { position: fixed; z-index: 1100; padding: 6px 10px; border-radius: 8px; background: var(--toi); color: #fff; font-size: .78rem; font-weight: 500; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px -6px rgba(0,0,0,.4); animation: hien-ct .12s ease-out; }
+  .chu-thich-noi::after { content: ''; position: absolute; left: 50%; margin-left: -5px; border: 5px solid transparent; }
+  .chu-thich-noi.tren::after { top: 100%; border-top-color: var(--toi); }
+  .chu-thich-noi.duoi::after { bottom: 100%; border-bottom-color: var(--toi); }
+  @keyframes hien-ct { from { opacity: 0; } }
   .trong { padding: 40px 16px; text-align: center; color: var(--phu); }
   .nhan { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
   .nhan::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -168,7 +175,10 @@
     .cuon td.thao-tac { display: block; }
     .cuon td.thao-tac::before { content: none; }
     .cuon .nhom-nut, #tab-ma .nhom-nut, #tab-thiep .nhom-nut { flex-direction: row; min-width: 0; }
+    .cuon .nhom-nut { flex-wrap: wrap; }
     .cuon .nhom-nut .nut { flex: 1 1 calc(50% - 6px); }
+    .cuon .nut-bt { width: auto; padding: 0 11px !important; }
+    .cuon .nut-bt .chu { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
     .cuon td.trong { display: block; text-align: center; border: 0; }
     .cuon tr:has(td.trong) { grid-column: 1 / -1; }
     .cuon td.trong::before { content: none; }
@@ -327,13 +337,19 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ngay(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : ''; }
   var TRONG = '<span class="trong-o">—</span>';
+  /* nút thao tác: máy tính chỉ hiện biểu tượng (rê chuột để xem chú thích), thẻ trên điện thoại hiện cả chữ */
+  function nutBt(ic, chu, thuoc, the) {
+    the = the || 'button';
+    return '<' + the + ' class="nut nho vien nut-bt" data-goi-y="' + chu + '" aria-label="' + chu + '"' + (the === 'button' ? ' type="button"' : '') + ' ' + thuoc + '>' +
+      ic + '<span class="chu">' + chu + '</span></' + the + '>';
+  }
 
   /* nút đang chờ máy chủ: vòng xoay + chữ "Đang …" ngay trong nút, giữ nguyên bề rộng */
   function dangTai(nut, bat) {
     if (!nut) return;
     if (bat) {
       nut.dataset.goc = nut.innerHTML; nut.style.minWidth = nut.offsetWidth + 'px';
-      nut.textContent = nut.dataset.chuTai || 'Đang xử lý…';
+      nut.textContent = nut.classList.contains('nut-bt') ? '' : (nut.dataset.chuTai || 'Đang xử lý…');
     } else if (nut.dataset.goc != null) { nut.innerHTML = nut.dataset.goc; delete nut.dataset.goc; nut.style.minWidth = ''; }
     nut.disabled = bat; nut.classList.toggle('dang-tai', bat);
   }
@@ -475,9 +491,8 @@
       var thiep = m.coThiep ? '<a href="' + GOC + 't/?id=' + encodeURIComponent(m.idThiep) + '" target="_blank" rel="noopener">' + esc(m.idThiep) + '</a><span class="phu">Tạo lúc ' + ngay(m.ngayDung) + '</span>'
         : (m.idThiep ? '<span class="phu">Đặt trước: ' + esc(m.idThiep) + '</span>' : TRONG);
       var thaoTac = m.coThiep
-        ? '<button type="button" class="nut nho vien" data-chep-link-ma>' + IC.link + 'Chép link thiệp</button>'
-        : '<button type="button" class="nut nho vien" data-chep-tin-ma>' + IC.tin + 'Chép tin nhắn</button>' +
-          '<button type="button" class="nut nho vien" data-cap-lai data-chu-tai="Đang cấp lại…">' + IC.lai + 'Cấp lại mã</button>';
+        ? nutBt(IC.link, 'Chép link thiệp', 'data-chep-link-ma')
+        : nutBt(IC.tin, 'Chép tin nhắn gửi khách', 'data-chep-tin-ma') + nutBt(IC.lai, 'Cấp lại mã (khoá mã cũ)', 'data-cap-lai');
       return '<tr data-ma="' + esc(m.ma) + '">' +
         '<td class="ma" data-nhan="Mã">' + esc(m.ma) + '<button type="button" class="nut-chep" data-chep-ma title="Sao chép mã" aria-label="Sao chép mã ' + esc(m.ma) + '">' + IC.chep + '</button></td>' +
         '<td data-nhan="Cô dâu chú rể">' + (esc(ten) || '<span class="trong-o">Chưa ghi</span>') + '</td>' +
@@ -550,11 +565,11 @@
       return '<tr data-id="' + esc(t.id) + '"><td data-nhan="Thiệp"><b>' + esc(t.ten || t.id) + '</b><span class="phu">' + esc(t.id) + '</span></td>' +
         '<td data-nhan="Ngày tạo">' + (ngay(t.ngayTao) || TRONG) + '</td><td data-nhan="Sửa lần cuối">' + (ngay(t.ngaySua) || TRONG) + '</td>' +
         '<td class="thao-tac"><div class="nhom-nut">' +
-        '<a class="nut nho vien" href="' + xem + '" target="_blank" rel="noopener">' + IC.xem + 'Xem thiệp</a>' +
-        '<button type="button" class="nut nho vien" data-chep-link>' + IC.link + 'Chép các link</button>' +
-        '<a class="nut nho vien" href="' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) + '" target="_blank" rel="noopener">' + IC.ql + 'Trang quản lý</a>' +
-        (t.sheetUrl ? '<a class="nut nho vien" href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener">' + IC.sheet + 'Google Sheet</a>' : '') +
-        '<button type="button" class="nut nho vien" data-chia-se>' + IC.chiase + 'Chia sẻ Sheet</button></div></td></tr>';
+        nutBt(IC.xem, 'Xem thiệp', 'href="' + xem + '" target="_blank" rel="noopener"', 'a') +
+        nutBt(IC.link, 'Chép các link (sửa thiệp, gửi khách mời, quản lý)', 'data-chep-link') +
+        nutBt(IC.ql, 'Trang quản lý của cô dâu chú rể', 'href="' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) + '" target="_blank" rel="noopener"', 'a') +
+        (t.sheetUrl ? nutBt(IC.sheet, 'Mở Google Sheet riêng', 'href="' + esc(t.sheetUrl) + '" target="_blank" rel="noopener"', 'a') : '') +
+        nutBt(IC.chiase, 'Chia sẻ Google Sheet cho Gmail', 'data-chia-se') + '</div></td></tr>';
     }).join('') || '<tr><td colspan="4" class="trong">' + (duLieu.thiep.length ? 'Không có thiệp phù hợp.' : 'Chưa có thiệp nào.') + '</td></tr>';
   }
   $('tim-thiep').addEventListener('input', veThiep);
@@ -603,6 +618,26 @@
   document.querySelectorAll('dialog').forEach(function (h) {
     h.addEventListener('click', function (e) { if (e.target.closest('[data-dong]') || e.target === h) h.close(); });
   });
+
+  /* chú thích nổi cho nút biểu tượng (chuột và bàn phím) */
+  var ctNoi = null;
+  function anCt() { if (ctNoi) { ctNoi.remove(); ctNoi = null; } }
+  function hienCt(el) {
+    anCt();
+    if (!el.closest('.cuon') || window.matchMedia('(max-width: 1023px)').matches) return;
+    ctNoi = document.createElement('div'); ctNoi.className = 'chu-thich-noi'; ctNoi.setAttribute('role', 'tooltip');
+    ctNoi.textContent = el.dataset.goiY; document.body.appendChild(ctNoi);
+    var r = el.getBoundingClientRect(), w = ctNoi.offsetWidth, h = ctNoi.offsetHeight, tren = r.top > h + 14;
+    ctNoi.classList.add(tren ? 'tren' : 'duoi');
+    ctNoi.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
+    ctNoi.style.top = (tren ? r.top - h - 8 : r.bottom + 8) + 'px';
+  }
+  document.addEventListener('mouseover', function (e) { var el = e.target.closest('[data-goi-y]'); if (el) hienCt(el); });
+  document.addEventListener('mouseout', function (e) { var el = e.target.closest('[data-goi-y]'); if (el && !el.contains(e.relatedTarget)) anCt(); });
+  document.addEventListener('focusin', function (e) { var el = e.target.closest('[data-goi-y]'); if (el && el.matches(':focus-visible')) hienCt(el); else anCt(); });
+  document.addEventListener('focusout', anCt);
+  window.addEventListener('scroll', anCt, true);
+  document.addEventListener('click', anCt, true);
 
   /* tab */
   function chonTab(t) {
