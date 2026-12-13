@@ -194,3 +194,7 @@ button.dang-tai { cursor: progress; opacity: .9; }
 .loi-truong { display: block; margin-top: 4px; color: #c62828; font-size: .82rem; font-weight: 400; }
 .loi-truong[hidden] { display: none; }
 .goi-y-nhom { margin: 2px 0 10px; font-size: .82rem; color: #8d817a; }
+/* ô chọn thiệp đang sửa trên thanh tối (ô chọn tự thiết kế) */
+.chon-thiep .chon { min-width: 180px; max-width: 240px; }
+.chon-thiep .chon-nut { min-height: 36px; padding: 4px 10px; border-radius: 8px; border-color: #ffffff40; background: #3a302e; color: #fff; font-size: .9rem; }
+.chon-thiep .chon-nut svg { stroke: #e6d8d0; }
