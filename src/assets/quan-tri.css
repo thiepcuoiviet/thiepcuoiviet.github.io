@@ -198,3 +198,23 @@ button.dang-tai { cursor: progress; opacity: .9; }
 .chon-thiep .chon { min-width: 180px; max-width: 240px; }
 .chon-thiep .chon-nut { min-height: 36px; padding: 4px 10px; border-radius: 8px; border-color: #ffffff40; background: #3a302e; color: #fff; font-size: .9rem; }
 .chon-thiep .chon-nut svg { stroke: #e6d8d0; }
+
+/* ô ngày giờ trên điện thoại (Safari iPhone tự căn giữa và tràn khung) */
+.o input[type=date], .o input[type=time], .o input[type=datetime-local] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 40px; text-align: left; line-height: 1.4; }
+.o input[type=date]::-webkit-date-and-time-value, .o input[type=time]::-webkit-date-and-time-value, .o input[type=datetime-local]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.o input[type=date]::-webkit-calendar-picker-indicator, .o input[type=time]::-webkit-calendar-picker-indicator, .o input[type=datetime-local]::-webkit-calendar-picker-indicator { opacity: .6; cursor: pointer; }
+/* ảnh đang tải lên: hiện ảnh vừa chọn kèm vòng xoay */
+.xem-anh { position: relative; }
+.xem-anh.dang-tai-anh::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.55) center / 34px no-repeat; border-radius: inherit; }
+.xem-anh.dang-tai-anh::before { content: ''; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 1; border: 3px solid #a8243a; border-right-color: transparent; border-radius: 50%; animation: xoay .8s linear infinite; }
+[data-tai-anh]:disabled { opacity: .6; cursor: progress; }
+/* thanh nhắc lưu thiệp */
+.thanh-luu { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 14px;
+  width: min(560px, calc(100vw - 24px)); padding: 10px 10px 10px 16px; border-radius: 14px; background: #231c1b; color: #fff; font-size: .9rem;
+  box-shadow: 0 14px 34px -10px rgba(0,0,0,.45); animation: hien-luu .2s ease-out; }
+.thanh-luu[hidden] { display: none; }
+.thanh-luu span { flex: 1; }
+.thanh-luu .nut { flex: 0 0 auto; }
+@keyframes hien-luu { from { opacity: 0; transform: translate(-50%, 10px); } }
+#nut-luu[hidden] { display: none; }
+@media (max-width: 760px) { #nut-luu { display: none !important; } }

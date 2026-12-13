@@ -340,9 +340,14 @@
 
   /* ---------- tải file lên ---------- */
   function chonFile(accept, nhieu) {
+    // gắn ô chọn file vào trang: Safari trên iPhone có thể dọn mất ô "lơ lửng" trước khi chọn xong
     return new Promise(function (ok) {
       var i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = nhieu;
-      i.onchange = function () { ok([].slice.call(i.files)); }; i.click();
+      i.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+      var xong = function (ds) { ok(ds); setTimeout(function () { i.remove(); }, 0); };
+      i.addEventListener('change', function () { xong([].slice.call(i.files || [])); });
+      i.addEventListener('cancel', function () { xong([]); });
+      document.body.appendChild(i); i.click();
     });
   }
   function canMaThiep() {
@@ -352,12 +357,20 @@
   }
   function nenAnh(file, canh, png) {
     if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) return Promise.reject(new Error('Ảnh HEIC của iPhone chưa đọc được, hãy chuyển sang JPG trước.'));
-    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) {
-      var tl = Math.min(1, canh / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
-      c.width = Math.round(bm.width * tl); c.height = Math.round(bm.height * tl);
+    // đọc ảnh bằng thẻ <img>: chạy trên mọi trình duyệt (kể cả Safari cũ), trình duyệt tự xoay ảnh theo EXIF
+    var url = URL.createObjectURL(file);
+    return new Promise(function (ok, loi) {
+      var im = new Image();
+      im.onload = function () { ok(im); }; im.onerror = function () { loi(new Error('doc')); };
+      im.src = url;
+    }).then(function (im) {
+      var w = im.naturalWidth, h = im.naturalHeight;
+      var tl = Math.min(1, canh / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * tl)); c.height = Math.max(1, Math.round(h * tl));
       var g = c.getContext('2d'); if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
-      g.imageSmoothingQuality = 'high'; g.drawImage(bm, 0, 0, c.width, c.height);
-      return new Promise(function (ok) { c.toBlob(ok, png ? 'image/png' : 'image/jpeg', 0.82); });
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      return new Promise(function (ok, loi) { c.toBlob(function (b) { b ? ok(b) : loi(new Error('nen')); }, png ? 'image/png' : 'image/jpeg', 0.82); });
     }).catch(function (e) { throw new Error(e.message && e.message.indexOf('HEIC') >= 0 ? e.message : 'Không đọc được ảnh ' + file.name + '.'); });
   }
   function guiFile(blob, ten) {
@@ -366,18 +379,38 @@
     }).then(function (j) { return j.url; });
     return api('/api/tai-len?id=' + encodeURIComponent(idHienTai) + '&ten=' + encodeURIComponent(ten), { method: 'POST', body: blob }).then(function (j) { return j.duongDan; });
   }
+  var soAnhDangTai = 0;
+  function capNhatNutLuu() {
+    var n = $('nut-luu'), bar = $('thanh-luu'); if (!n) return;
+    var dang = soAnhDangTai > 0;
+    [n, $('nut-luu-duoi')].forEach(function (b) { if (!b) return; b.disabled = dang || dangLuu; });
+    if ($('chu-luu')) $('chu-luu').textContent = dang ? 'Đang tải ảnh lên, vui lòng chờ…' : 'Có thay đổi chưa lưu';
+    if (bar) bar.hidden = !(coThayDoi || dang);
+  }
   function taiAnhVao(ten, file, tien, qr) {
     if (!canMaThiep()) return;
     var o = form.querySelector('[data-o-anh="' + ten + '"]'), tt = o && o.querySelector('.tien-trinh');
-    if (tt) { tt.textContent = 'Đang nén và tải lên…'; dangTai(tt, true); }
+    var xem = o && o.querySelector('.xem-anh'), nut = o && o.querySelector('[data-tai-anh]'), cu = xem ? xem.style.backgroundImage : '';
+    var tam = URL.createObjectURL(file);
+    // hiện ảnh vừa chọn ngay lập tức, phủ vòng xoay trong lúc nén và tải lên
+    if (xem) { xem.style.backgroundImage = 'url("' + tam + '")'; xem.textContent = ''; xem.classList.add('dang-tai-anh'); }
+    if (nut) nut.disabled = true;
+    if (tt) { tt.textContent = 'Đang tải ảnh lên…'; dangTai(tt, true); }
+    soAnhDangTai++; capNhatNutLuu();
     nenAnh(file, qr ? 1000 : 1600, qr).then(function (blob) { return guiFile(blob, tenNgauNhien(tien, qr ? '.png' : '.jpg')); })
-      .then(function (duongDan) { datTheoTen(ten, duongDan); dungForm(); thayDoi(); })
-      .catch(function (e) { dangTai(tt, false); if (tt) tt.textContent = e.message; else alert(e.message); });
+      .then(function (duongDan) { datTheoTen(ten, duongDan); soAnhDangTai--; dungForm(); thayDoi(); })
+      .catch(function (e) {
+        soAnhDangTai--; capNhatNutLuu();
+        if (xem) { xem.classList.remove('dang-tai-anh'); xem.style.backgroundImage = cu; if (!cu) xem.textContent = 'Chưa có ảnh'; }
+        if (nut) nut.disabled = false;
+        dangTai(tt, false); if (tt) tt.textContent = e.message; else alert(e.message);
+      })
+      .then(function () { URL.revokeObjectURL(tam); });
   }
   function themVaoAlbum(files) {
     if (!files.length || !canMaThiep()) return;
     var dem = $('dem-album'), xong = 0, loi = [];
-    dangTai(dem, true);
+    dangTai(dem, true); soAnhDangTai++; capNhatNutLuu();
     var chay = files.reduce(function (p, f) {
       return p.then(function () {
         dem.textContent = 'Đang tải ' + (xong + 1) + '/' + files.length + '…';
@@ -386,7 +419,7 @@
           .catch(function (e) { loi.push(e.message); });
       });
     }, Promise.resolve());
-    chay.then(function () { dangTai(dem, false); dungForm(); thayDoi(); if (loi.length) alert(loi.join('\n')); });
+    chay.then(function () { soAnhDangTai--; dangTai(dem, false); dungForm(); thayDoi(); if (loi.length) alert(loi.join('\n')); });
   }
   function capNhatOAnh(o, v) {
     var x = o.querySelector('.xem-anh'); x.style.backgroundImage = v ? 'url("' + v.replace(/"/g, '') + '")' : ''; x.textContent = v ? '' : 'Chưa có ảnh';
@@ -478,9 +511,11 @@
   function thayDoi() {
     clearTimeout(henXem); henXem = setTimeout(guiXem, 200);
     if ((!coApi && !ONLINE) || !idHienTai) return;
+    if (ONLINE) { coThayDoi = true; trangThai('Chưa lưu'); capNhatNutLuu(); return; } // trực tuyến: bấm nút Lưu thiệp
     trangThai('Đang chờ lưu…');
-    clearTimeout(henLuu); henLuu = setTimeout(luu, ONLINE ? 2500 : 800); // trực tuyến: lưu khi ngừng gõ 2,5 giây để giảm số yêu cầu
+    clearTimeout(henLuu); henLuu = setTimeout(luu, 800);
   }
+  var coThayDoi = false;
   var dangLuu = false, canLuuLai = false;
   function luu() {
     if (dangLuu) { canLuuLai = true; return Promise.resolve(); } // không gửi chồng: lưu tiếp sau khi lần này xong
@@ -489,12 +524,20 @@
     var gui = ONLINE
       ? thuLai(function () { return goiWeb({ loai: 'luuThiep', id: idHienTai, khoa: khoaSua, duLieu: d }); }, function () { trangThai('Đang thử lưu lại…'); })
       : api('/api/thiep/' + idHienTai, { method: 'PUT', body: JSON.stringify(d) });
+    var nutL = [$('nut-luu'), $('nut-luu-duoi')].filter(Boolean), daGui = JSON.stringify(d);
+    if (ONLINE) { trangThai('Đang lưu…'); nutL.forEach(function (b) { dangTai(b, true); }); }
     return gui.then(function () {
         trangThai('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+        // chỉ coi là đã lưu hết nếu không có thay đổi mới trong lúc đang gửi
+        var hienTai = JSON.parse(JSON.stringify(duLieu)); hienTai.id = idHienTai;
+        if (JSON.stringify(hienTai) === daGui) coThayDoi = false;
         setTimeout(xemCanhBao, 900);
       })
       .catch(function (e) { trangThai('Chưa lưu được: ' + e.message, true); })
-      .then(function () { dangLuu = false; if (canLuuLai) { trangThai('Đang chờ lưu…'); luu(); } });
+      .then(function () {
+        dangLuu = false; nutL.forEach(function (b) { dangTai(b, false); }); capNhatNutLuu();
+        if (canLuuLai) { trangThai('Đang chờ lưu…'); luu(); }
+      });
   }
   function xemCanhBao() {
     if (ONLINE) return;
@@ -607,7 +650,15 @@
   });
   document.querySelector('.cot-xem').classList.add('an-dt');
   document.addEventListener('click', function (e) { var m = document.querySelector('.them[open]'); if (m && !m.contains(e.target)) m.removeAttribute('open'); });
-  window.addEventListener('beforeunload', function (e) { var tt = $('trang-thai').textContent; if ((henLuu && tt === 'Đang chờ lưu…') || dangLuu || tt === 'Đang thử lưu lại…') { if (!dangLuu) luu(); e.preventDefault(); } });
+  window.addEventListener('beforeunload', function (e) {
+    var tt = $('trang-thai').textContent;
+    if (ONLINE) { if (coThayDoi || dangLuu || soAnhDangTai > 0) { e.preventDefault(); e.returnValue = ''; } return; }
+    if ((henLuu && tt === 'Đang chờ lưu…') || dangLuu || tt === 'Đang thử lưu lại…') { if (!dangLuu) luu(); e.preventDefault(); }
+  });
+  ['nut-luu', 'nut-luu-duoi'].forEach(function (id) { var b = $(id); if (b) b.onclick = function () { if (idHienTai && !dangLuu && soAnhDangTai === 0) luu(); }; });
+  document.addEventListener('keydown', function (e) {
+    if (ONLINE && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (idHienTai && !dangLuu && soAnhDangTai === 0) luu(); }
+  });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (ds) {
       ds.forEach(function (x) { if (x.isIntersecting) $('muc-luc').querySelectorAll('a').forEach(function (a) { a.classList.toggle('dang', a.getAttribute('href') === '#' + x.target.id); }); });
@@ -655,7 +706,7 @@
           $('mo-thiep').href = xem;
           $('link-ql').href = '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
           $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';
-          return taiDsNhac().then(function () { dungForm(); guiXem(); trangThai('Đã mở thiệp ' + id); });
+          return taiDsNhac().then(function () { dungForm(); guiXem(); coThayDoi = false; capNhatNutLuu(); if ($('nut-luu')) $('nut-luu').hidden = false; trangThai('Đã mở thiệp ' + id); });
         })
         .catch(function (e) { if (!hop.open) hop.showModal(); hop.querySelector('[data-vao="mo"]').click(); $('loi-vao').textContent = e.message; })
         .then(xongTai);
