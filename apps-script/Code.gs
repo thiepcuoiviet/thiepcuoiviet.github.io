@@ -10,7 +10,9 @@
  *   QuanLy : id | khoa | ten_thiep | ngay_tao | du_lieu | ngay_sua | sheet
  *            (khoa = mã sửa thiệp, cũng là mã xem danh sách xác nhận; du_lieu = nội dung thiệp dạng JSON;
  *             sheet = mã Google Sheet riêng của thiệp)
- *   MaKhach: ma | ghi_chu | gmail | ngay_cap | id_thiep | ngay_dung | chu_re | co_dau  (mã kích hoạt cấp riêng cho từng khách;
+ *   MaKhach: ma | ghi_chu | gmail | ngay_cap | id_thiep | ngay_dung | chu_re | co_dau | han_dung | duoc_dung
+ *            (mã kích hoạt cấp riêng cho từng khách; han_dung = ngày hết hạn của thiệp, duoc_dung = ô tích, bỏ tích là khoá
+ *             cả mã lẫn thiệp; máy chủ đọc trực tiếp trang tính mỗi lần, sửa ô là có hiệu lực ngay;
  *            tên chú rể, cô dâu, Gmail ghi sẵn khi cấp mã thì khách chỉ cần nhập mã; khách điền thêm thì ghi ngược lại vào đây;
  *            điền sẵn id_thiep, ví dụ khang-han, để thiệp tạo bằng mã đó có đúng mã thiệp này)
  *   RSVP, LuuBut: chỉ dùng cho thiệp cũ chưa có Google Sheet riêng.
@@ -28,7 +30,7 @@ var DIA_CHI_WEB = 'https://thiepcuoiviet.github.io';
 var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach' };
 var COT = {
   QuanLy: ['id', 'khoa', 'ten_thiep', 'ngay_tao', 'du_lieu', 'ngay_sua', 'sheet'],
-  MaKhach: ['ma', 'ghi_chu', 'gmail', 'ngay_cap', 'id_thiep', 'ngay_dung', 'chu_re', 'co_dau'],
+  MaKhach: ['ma', 'ghi_chu', 'gmail', 'ngay_cap', 'id_thiep', 'ngay_dung', 'chu_re', 'co_dau', 'han_dung', 'duoc_dung'],
   RSVP: ['thoi_gian', 'id', 'ten', 'sdt', 'tham_du', 'so_nguoi', 'ben', 'loi_nhan', 'khach_link'],
   LuuBut: ['thoi_gian', 'id', 'ten', 'loi_chuc', 'hien']
 };
@@ -48,6 +50,14 @@ function caiDat() { // chạy tay 1 lần (và chạy lại sau mỗi lần cậ
     var sh = trang(t), dau = sh.getRange(1, 1, 1, COT[t].length);
     dau.setValues([COT[t]]);
   });
+  // MaKhach: ô tích duoc_dung (đã tích) và định dạng ngày cho han_dung ở các dòng đang có
+  var mk = trang(TAB.MK), n = mk.getLastRow();
+  if (n >= 2) {
+    var cot = mk.getRange(2, 10, n - 1, 1), v = cot.getValues();
+    cot.insertCheckboxes();
+    cot.setValues(v.map(function (x) { return [x[0] === '' ? true : !(x[0] === false || String(x[0]).toUpperCase() === 'FALSE')]; }));
+    mk.getRange(2, 9, n - 1, 1).setNumberFormat('dd/mm/yyyy');
+  }
   thuMucGoc();
 }
 
@@ -109,10 +119,20 @@ function capMaChoKhach() {
   var gmail = hoi('Gmail của cô dâu hoặc chú rể để chia sẻ Google Sheet riêng. Để trống nếu chưa có.'); if (gmail === null) return;
   if (gmail && !laEmail(gmail)) { ui.alert('Gmail không hợp lệ.'); return; }
   var ghiChu = hoi('Ghi chú để nhận ra khách (ví dụ: Zalo 09xx, gói Cao cấp). Có thể để trống.'); if (ghiChu === null) return;
+  var soThang = hoi('Thời hạn lưu trữ thiệp, tính bằng tháng (ví dụ: 6, 12). Để trống là 12 tháng; nhập 0 là không giới hạn.');
+  if (soThang === null) return;
+  soThang = soThang === '' ? 12 : parseInt(soThang, 10);
+  if (isNaN(soThang) || soThang < 0 || soThang > 120) { ui.alert('Thời hạn phải là số tháng từ 0 đến 120.'); return; }
+  var han = '';
+  if (soThang > 0) { han = new Date(); han.setMonth(han.getMonth() + soThang); han.setHours(0, 0, 0, 0); }
   var ma, cu = dsMaKhach();
   do { ma = 'TC-' + maNgauNhien(8).toUpperCase(); } while (cu.hasOwnProperty(ma));
   datTieuDeMaKhach();
-  trang(TAB.MK).appendRow([ma, chongCongThuc(cat(ghiChu, 120)), gmail, new Date(), '', '', chongCongThuc(cat(chuRe, 40)), chongCongThuc(cat(coDau, 40))]);
+  var mkSh = trang(TAB.MK);
+  mkSh.appendRow([ma, chongCongThuc(cat(ghiChu, 120)), gmail, new Date(), '', '', chongCongThuc(cat(chuRe, 40)), chongCongThuc(cat(coDau, 40)), han, true]);
+  var dongMoi = mkSh.getLastRow();
+  if (han) mkSh.getRange(dongMoi, 9).setNumberFormat('dd/mm/yyyy');
+  mkSh.getRange(dongMoi, 10).insertCheckboxes().setValue(true);
   var tin = 'Mã tạo thiệp của anh chị: ' + ma + '\nTạo thiệp tại: ' + DIA_CHI_WEB + '/tao-thiep/\n' +
     'Mỗi mã chỉ tạo được một thiệp. Sau khi tạo, anh chị lưu lại link sửa thiệp để sửa về sau.';
   var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p>Mã: <b>' + ma + '</b></p>' +
@@ -123,10 +143,30 @@ function capMaChoKhach() {
 function dsMaKhach() {
   var v = trang(TAB.MK).getDataRange().getValues(), m = {};
   for (var i = 1; i < v.length; i++) if (v[i][0]) m[String(v[i][0]).trim().toUpperCase()] = { dong: i + 1, gmail: String(v[i][2] || '').trim(),
-    id: String(v[i][4] || '').trim(), chuRe: String(v[i][6] || '').trim(), coDau: String(v[i][7] || '').trim() };
+    id: String(v[i][4] || '').trim(), chuRe: String(v[i][6] || '').trim(), coDau: String(v[i][7] || '').trim(), han: v[i][8], duocDung: v[i][9] };
   return m;
 }
-function datTieuDeMaKhach() { // sheet tạo từ bản cũ chưa có cột chu_re, co_dau
+/* trạng thái mã / thiệp đọc từ MaKhach: han_dung trống = không giới hạn; duoc_dung trống = được dùng */
+function docNgay(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? null : v;
+  var m = String(v || '').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+}
+function loiKhoa(mk) {
+  if (!mk) return '';
+  var dd = mk.duocDung;
+  if (dd === false || /^(false|0|không|khong|no)$/i.test(String(dd).trim())) return 'Thiệp đang tạm khoá. Vui lòng liên hệ cửa hàng.';
+  var han = docNgay(mk.han);
+  if (han) { var cuoi = new Date(han); cuoi.setHours(23, 59, 59, 999); if (new Date() > cuoi) return 'Thiệp đã hết hạn lưu trữ. Vui lòng liên hệ cửa hàng để gia hạn.'; }
+  return '';
+}
+function maCuaThiep(id) { // dòng MaKhach đã tạo thiệp id (thiệp tạo hộ hoặc thiệp cũ không có mã thì không bị khoá)
+  var ds = dsMaKhach();
+  for (var k in ds) if (ds.hasOwnProperty(k) && ds[k].id === id) return ds[k];
+  return null;
+}
+function loiKhoaThiep(id) { return loiKhoa(maCuaThiep(id)); }
+function datTieuDeMaKhach() { // sheet tạo từ bản cũ chưa có các cột mới
   var sh = trang(TAB.MK), c = COT.MaKhach;
   if (sh.getRange(1, c.length).getValue() !== c[c.length - 1]) sh.getRange(1, 1, 1, c.length).setValues([c]);
 }
@@ -227,6 +267,8 @@ function khachTaoThiep(d) {
     Utilities.sleep(800);
     return { ok: false, loi: 'Mã tạo thiệp không đúng.' };
   }
+  var khoaMa = loiKhoa(mk);
+  if (khoaMa) return { ok: false, loi: khoaMa.replace('Thiệp đang tạm khoá', 'Mã này đang tạm khoá').replace('Thiệp đã hết hạn lưu trữ', 'Mã này đã hết hạn') };
   // cột id_thiep: thiệp đã tạo bằng mã này, hoặc mã thiệp người bán điền sẵn cho khách (chưa có thiệp)
   if (mk && mk.id && dsThiep().hasOwnProperty(mk.id)) return { ok: false, loi: 'Mã này đã dùng để tạo thiệp ' + mk.id + '. Vui lòng mở thiệp bằng link sửa thiệp đã lưu.' };
   // khách điền thì dùng thông tin khách điền, để trống thì lấy thông tin cửa hàng đã ghi khi cấp mã
@@ -330,6 +372,7 @@ function doPost(e) {
     if (d.loai === 'luuThiep' || d.loai === 'taiFile') return traVe(xuLyThiep(d, id));
     var dong = timDong(id);
     if (!dong) return traVe({ ok: false, loi: 'Thiệp không tồn tại.' });
+    var khoaT = loiKhoaThiep(id); if (khoaT) return traVe({ ok: false, loi: khoaT });
     var lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
       var bay = new Date();
@@ -350,6 +393,7 @@ function doPost(e) {
 function xuLyThiep(d, id) {
   var dong = dungKhoa(id, d.khoa);
   if (!dong) return { ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' };
+  var khoaT = loiKhoaThiep(id); if (khoaT) return { ok: false, loi: khoaT };
   if (d.loai === 'luuThiep') {
     var json = JSON.stringify(d.duLieu || {});
     if (json.length > TOI_DA_DU_LIEU) return { ok: false, loi: 'Nội dung thiệp quá dài.' };
@@ -381,6 +425,7 @@ function doGet(e) {
     if (p.action === 'thiep') { // công khai: nội dung thiệp để hiển thị (không gồm mã sửa)
       var dong = timDong(id);
       if (!dong) return traVe({ ok: false, loi: 'Không tìm thấy thiệp.' });
+      var khoaX = loiKhoaThiep(id); if (khoaX) return traVe({ ok: false, loi: khoaX, khoa: true });
       var raw = trang(TAB.QL).getRange(dong.dong, C_DU_LIEU).getValue();
       var du = raw ? JSON.parse(raw) : null;
       if (!du) return traVe({ ok: false, loi: 'Thiệp chưa có nội dung.' });
@@ -388,9 +433,12 @@ function doGet(e) {
       return traVe({ ok: true, duLieu: du });
     }
     if (p.action === 'kiemtra') { // trang tạo thiệp kiểm tra mã sửa
-      return traVe(dungKhoa(id, p.khoa) ? { ok: true } : { ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' });
+      if (!dungKhoa(id, p.khoa)) return traVe({ ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' });
+      var khoaK = loiKhoaThiep(id);
+      return traVe(khoaK ? { ok: false, loi: khoaK } : { ok: true });
     }
     if (p.action === 'luubut') { // công khai: lời chúc đang hiện của một thiệp
+      if (loiKhoaThiep(id)) return traVe({ ok: true, duLieu: [] });
       var out = [], ssR = sheetRieng(id);
       if (ssR) docRieng(ssR, RIENG.LB).forEach(function (x) { if (x[1] && hienLoiChuc(x[3])) out.push({ thoiGian: x[0], ten: x[1], loiChuc: x[2] }); });
       else {

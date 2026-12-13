@@ -32,14 +32,22 @@ Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheet
 
 **Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp (nên dùng):**
 1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập lần lượt
-   tên chú rể, tên cô dâu, Gmail của khách, ghi chú (Zalo, gói). Ô nào chưa biết thì để trống. Hộp thoại hiện mã dạng
-   `TC-XXXXXXXX` kèm tin nhắn mẫu, gửi qua Zalo.
+   tên chú rể, tên cô dâu, Gmail của khách, ghi chú (Zalo, gói), thời hạn lưu trữ (số tháng, để trống là 12, nhập 0 là
+   không giới hạn). Ô nào chưa biết thì để trống. Hộp thoại hiện mã dạng `TC-XXXXXXXX` kèm tin nhắn mẫu, gửi qua Zalo.
+   Nên cấp mã bằng menu; mã gõ tay ngắn (ví dụ `TC-0647`) dễ bị đoán.
 2. Khách vào **Tạo thiệp ngay** (`…/tao-thiep/`), **chỉ cần nhập mã** → trang hiện link sửa thiệp và link thiệp gửi khách mời.
    Tên cô dâu chú rể, Gmail lấy từ thông tin bạn đã ghi khi cấp mã; khách điền vào ô tương ứng nếu muốn đổi. Mã chưa có tên
    thì trang yêu cầu khách nhập tên. Thông tin khách điền được ghi ngược lại vào dòng của mã trong `MaKhach`.
 3. **Mỗi mã chỉ tạo được một thiệp** và gắn cố định với thiệp đó: trang tính `MaKhach` ghi mã nào đã tạo thiệp nào,
    lúc nào (cột `id_thiep`, `ngay_dung`, `chu_re`, `co_dau`). Khách nhập lại mã đã dùng sẽ được báo dùng link sửa thiệp.
    Muốn link đẹp theo ý (`…/t/?id=khang-han`): điền `khang-han` vào cột `id_thiep` của mã trước khi khách tạo thiệp.
+6. **Quản lý mã ngay trong trang tính `MaKhach`** (máy chủ đọc trực tiếp, sửa ô là có hiệu lực ngay, không cần triển khai lại):
+   - `han_dung`: ngày hết hạn của thiệp (dạng `31/12/2027`). Qua ngày đó: mã không tạo được thiệp, thiệp không sửa được,
+     link thiệp hiện "Thiệp đã hết hạn lưu trữ". Gia hạn: sửa ngày. Để trống là không giới hạn.
+   - `duoc_dung`: ô tích. Bỏ tích là khoá cả mã lẫn thiệp (khách huỷ đơn, chưa thanh toán…): link thiệp hiện
+     "Thiệp đang tạm khoá", khách mời không gửi được xác nhận, lời chúc. Tích lại là mở.
+   - Khi bị khoá, cô dâu chú rể vẫn xem được danh sách xác nhận, lời chúc ở trang quản lý và Google Sheet riêng.
+   - Thiệp tạo hộ bằng menu **Tạo thiệp cho khách** (không qua mã) không bị giới hạn bởi hai cột này.
 4. Thiệp có ngay **Google Sheet riêng** (xem bên dưới), Google gửi email mời mở Sheet vào Gmail của khách.
 5. Chống dò mã: nhập sai 10 lần thì việc tạo thiệp tạm khoá 30 phút (với mọi người); tối đa 30 thiệp mới mỗi giờ.
    Mã cửa hàng dùng chung cũ (menu **Đặt mã cửa hàng**) vẫn dùng được; nên tắt (để trống) khi đã chuyển sang mã riêng.

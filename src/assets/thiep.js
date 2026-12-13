@@ -1194,7 +1194,7 @@
         var cs = cfg.chiaSe || {};
         document.title = cs.tieuDe || document.title;
       })
-      .catch(function () { bao('Không tìm thấy thiệp. Vui lòng kiểm tra lại đường link.'); });
+      .catch(function (e) { bao(e && /hết hạn|tạm khoá/.test(e.message) ? e.message : 'Không tìm thấy thiệp. Vui lòng kiểm tra lại đường link.'); });
   }
   if (nguon) {
     try {
