@@ -69,6 +69,7 @@ function onOpen() {
     .addItem('Google Sheet riêng của thiệp đang chọn', 'sheetDongDangChon')
     .addSeparator()
     .addItem('Đặt mã cửa hàng (để khách tự tạo thiệp)', 'datMaCuaHang')
+    .addItem('Đặt mật khẩu trang quản trị cửa hàng', 'datMatKhauQuanTri')
     .addToUi();
 }
 
@@ -117,28 +118,128 @@ function capMaChoKhach() {
   var chuRe = hoi('Tên chú rể trên thiệp (ví dụ: Minh Khang). Để trống nếu khách tự nhập khi tạo thiệp.'); if (chuRe === null) return;
   var coDau = hoi('Tên cô dâu trên thiệp (ví dụ: Ngọc Hân). Để trống nếu khách tự nhập khi tạo thiệp.'); if (coDau === null) return;
   var gmail = hoi('Gmail của cô dâu hoặc chú rể để chia sẻ Google Sheet riêng. Để trống nếu chưa có.'); if (gmail === null) return;
-  if (gmail && !laEmail(gmail)) { ui.alert('Gmail không hợp lệ.'); return; }
   var ghiChu = hoi('Ghi chú để nhận ra khách (ví dụ: Zalo 09xx, gói Cao cấp). Có thể để trống.'); if (ghiChu === null) return;
   var soThang = hoi('Thời hạn lưu trữ thiệp, tính bằng tháng (ví dụ: 6, 12). Để trống là 12 tháng; nhập 0 là không giới hạn.');
   if (soThang === null) return;
+  var kq = capMa({ chuRe: chuRe, coDau: coDau, gmail: gmail, ghiChu: ghiChu, soThang: soThang });
+  if (!kq.ok) { ui.alert(kq.loi); return; }
+  var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p>Mã: <b>' + kq.ma + '</b></p>' +
+    '<p>Sao chép tin nhắn dưới đây gửi cho khách qua Zalo:</p><textarea style="width:100%;height:130px" onclick="this.select()">' +
+    kq.tin.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea></div>').setWidth(480).setHeight(250);
+  ui.showModalDialog(html, 'Mã tạo thiệp cho khách');
+}
+/* cấp mã dùng chung cho menu Sheet và trang quản trị: o = { chuRe, coDau, gmail, ghiChu, soThang, idThiep } */
+function capMa(o) {
+  var gmail = String(o.gmail || '').trim(), idThiep = String(o.idThiep || '').trim().toLowerCase();
+  if (gmail && !laEmail(gmail)) return { ok: false, loi: 'Gmail không hợp lệ.' };
+  if (idThiep && !/^[a-z0-9][a-z0-9-]{2,39}$/.test(idThiep)) return { ok: false, loi: 'Mã thiệp chỉ gồm chữ thường không dấu, số, dấu gạch ngang, dài 3–40 ký tự.' };
+  if (idThiep && dsThiep().hasOwnProperty(idThiep)) return { ok: false, loi: 'Mã thiệp ' + idThiep + ' đã có thiệp. Vui lòng chọn mã khác.' };
+  var soThang = String(o.soThang == null ? '' : o.soThang).trim();
   soThang = soThang === '' ? 12 : parseInt(soThang, 10);
-  if (isNaN(soThang) || soThang < 0 || soThang > 120) { ui.alert('Thời hạn phải là số tháng từ 0 đến 120.'); return; }
+  if (isNaN(soThang) || soThang < 0 || soThang > 120) return { ok: false, loi: 'Thời hạn phải là số tháng từ 0 đến 120.' };
   var han = '';
   if (soThang > 0) { han = new Date(); han.setMonth(han.getMonth() + soThang); han.setHours(0, 0, 0, 0); }
-  var ma, cu = dsMaKhach();
-  do { ma = 'TC-' + maNgauNhien(8).toUpperCase(); } while (cu.hasOwnProperty(ma));
-  datTieuDeMaKhach();
-  var mkSh = trang(TAB.MK);
-  mkSh.appendRow([ma, chongCongThuc(cat(ghiChu, 120)), gmail, new Date(), '', '', chongCongThuc(cat(chuRe, 40)), chongCongThuc(cat(coDau, 40)), han, true]);
-  var dongMoi = mkSh.getLastRow();
-  if (han) mkSh.getRange(dongMoi, 9).setNumberFormat('dd/mm/yyyy');
-  mkSh.getRange(dongMoi, 10).insertCheckboxes().setValue(true);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var ma, cu = dsMaKhach();
+    do { ma = 'TC-' + maNgauNhien(8).toUpperCase(); } while (cu.hasOwnProperty(ma));
+    datTieuDeMaKhach();
+    var mkSh = trang(TAB.MK);
+    mkSh.appendRow([ma, chongCongThuc(cat(o.ghiChu, 120)), gmail, new Date(), idThiep, '', chongCongThuc(cat(o.chuRe, 40)), chongCongThuc(cat(o.coDau, 40)), han, true]);
+    var dongMoi = mkSh.getLastRow();
+    if (han) mkSh.getRange(dongMoi, 9).setNumberFormat('dd/mm/yyyy');
+    mkSh.getRange(dongMoi, 10).insertCheckboxes().setValue(true);
+  } finally { lock.releaseLock(); }
   var tin = 'Mã tạo thiệp của anh chị: ' + ma + '\nTạo thiệp tại: ' + DIA_CHI_WEB + '/tao-thiep/\n' +
     'Mỗi mã chỉ tạo được một thiệp. Sau khi tạo, anh chị lưu lại link sửa thiệp để sửa về sau.';
-  var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p>Mã: <b>' + ma + '</b></p>' +
-    '<p>Sao chép tin nhắn dưới đây gửi cho khách qua Zalo:</p><textarea style="width:100%;height:130px" onclick="this.select()">' +
-    tin.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea></div>').setWidth(480).setHeight(250);
-  ui.showModalDialog(html, 'Mã tạo thiệp cho khách');
+  return { ok: true, ma: ma, tin: tin, han: han };
+}
+
+/* ---------- trang quản trị cửa hàng (/admin/) ---------- */
+function datMatKhauQuanTri() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Mật khẩu trang quản trị', 'Đặt mật khẩu để đăng nhập trang ' + DIA_CHI_WEB + '/admin/ (ít nhất 8 ký tự).\n' +
+    'Để trống rồi bấm OK để tắt trang quản trị.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var mk = String(r.getResponseText() || ''), pr = PropertiesService.getScriptProperties();
+  if (!mk) { pr.deleteProperty('MK_QUAN_TRI'); ui.alert('Đã tắt trang quản trị.'); return; }
+  if (mk.length < 8) { ui.alert('Mật khẩu phải có ít nhất 8 ký tự.'); return; }
+  var muoi = maNgauNhien(16);
+  pr.setProperty('MK_QUAN_TRI', muoi + ':' + bam(muoi + mk));
+  ui.alert('Đã đặt mật khẩu. Đăng nhập tại ' + DIA_CHI_WEB + '/admin/');
+}
+function bam(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function dungMatKhau(mk) {
+  var luu = PropertiesService.getScriptProperties().getProperty('MK_QUAN_TRI');
+  if (!luu || !mk) return false;
+  var p = luu.split(':');
+  return bam(p[0] + String(mk)) === p[1];
+}
+function ngayIso(v) { var d = docNgay(v); return d ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd') : ''; }
+function xuLyQuanTri(d) {
+  var bo = CacheService.getScriptCache(), sai = parseInt(bo.get('sai-qt') || '0', 10);
+  if (sai >= 10) return { ok: false, loi: 'Nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau 30 phút.' };
+  if (!PropertiesService.getScriptProperties().getProperty('MK_QUAN_TRI')) return { ok: false, loi: 'Chưa đặt mật khẩu quản trị. Mở Google Sheet → Thiệp cưới → Đặt mật khẩu trang quản trị cửa hàng.' };
+  if (!dungMatKhau(d.matKhau)) { bo.put('sai-qt', String(sai + 1), 1800); Utilities.sleep(800); return { ok: false, loi: 'Sai mật khẩu.', saiMatKhau: true }; }
+  var viec = String(d.viec || '');
+  if (viec === 'dangNhap') return { ok: true };
+  if (viec === 'ds') return dsQuanTri();
+  if (viec === 'capMa') return capMa(d.duLieu || {});
+  if (viec === 'suaMa') return suaMa(String(d.ma || '').trim().toUpperCase(), d.duLieu || {});
+  if (viec === 'chiaSe') {
+    var id = cat(d.id, 60), gmail = String(d.gmail || '').trim(), dong = timDong(id);
+    if (!dong) return { ok: false, loi: 'Không tìm thấy thiệp.' };
+    if (!laEmail(gmail)) return { ok: false, loi: 'Gmail không hợp lệ.' };
+    var ss = sheetRieng(id, dong) || taoSheetRieng(id, String(trang(TAB.QL).getRange(dong.dong, 3).getValue() || id));
+    var loi = chiaSeSheet(ss, gmail);
+    return loi ? { ok: false, loi: loi } : { ok: true, sheetUrl: ss.getUrl() };
+  }
+  return { ok: false, loi: 'Yêu cầu không hợp lệ.' };
+}
+function dsQuanTri() {
+  var tz = Session.getScriptTimeZone(), gio = function (v) { var x = docNgay(v); return x ? Utilities.formatDate(x, tz, "yyyy-MM-dd'T'HH:mm") : ''; };
+  var v = trang(TAB.MK).getDataRange().getValues(), thiep = dsThiep(), ma = [];
+  for (var i = 1; i < v.length; i++) {
+    if (!v[i][0]) continue;
+    var mk = { han: v[i][8], duocDung: v[i][9] }, id = String(v[i][4] || '').trim();
+    ma.push({ ma: String(v[i][0]).trim(), ghiChu: String(v[i][1] || ''), gmail: String(v[i][2] || ''), ngayCap: gio(v[i][3]),
+      idThiep: id, coThiep: !!(id && thiep.hasOwnProperty(id)), ngayDung: gio(v[i][5]), chuRe: String(v[i][6] || ''), coDau: String(v[i][7] || ''),
+      han: ngayIso(v[i][8]), duocDung: !(v[i][9] === false || /^(false|0|không|khong|no)$/i.test(String(v[i][9]).trim())), khoa: loiKhoa(mk) });
+  }
+  var ql = trang(TAB.QL), n = ql.getLastRow(), the = [];
+  if (n >= 2) {
+    var a = ql.getRange(2, 1, n - 1, 4).getValues(), b = ql.getRange(2, 6, n - 1, 2).getValues();
+    for (var j = 0; j < a.length; j++) if (a[j][0]) the.push({ id: String(a[j][0]).trim(), khoa: String(a[j][1]), ten: String(a[j][2] || ''),
+      ngayTao: gio(a[j][3]), ngaySua: gio(b[j][0]), sheetUrl: b[j][1] ? 'https://docs.google.com/spreadsheets/d/' + String(b[j][1]).trim() + '/edit' : '' });
+  }
+  return { ok: true, ma: ma.reverse(), thiep: the.reverse(), diaChiWeb: DIA_CHI_WEB };
+}
+function suaMa(ma, o) {
+  var mk = dsMaKhach()[ma];
+  if (!mk) return { ok: false, loi: 'Không tìm thấy mã.' };
+  datTieuDeMaKhach();
+  var sh = trang(TAB.MK), r = mk.dong;
+  if (o.hasOwnProperty('duocDung')) { sh.getRange(r, 10).insertCheckboxes(); sh.getRange(r, 10).setValue(!!o.duocDung); }
+  if (o.hasOwnProperty('han')) {
+    var h = String(o.han || '').trim(), m = h.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (h && !m) return { ok: false, loi: 'Hạn dùng không hợp lệ.' };
+    sh.getRange(r, 9).setValue(m ? new Date(+m[1], +m[2] - 1, +m[3]) : '').setNumberFormat('dd/mm/yyyy');
+  }
+  if (o.hasOwnProperty('gmail')) { var g = String(o.gmail || '').trim(); if (g && !laEmail(g)) return { ok: false, loi: 'Gmail không hợp lệ.' }; sh.getRange(r, 3).setValue(g); }
+  if (o.hasOwnProperty('ghiChu')) sh.getRange(r, 2).setValue(chongCongThuc(cat(o.ghiChu, 120)));
+  if (o.hasOwnProperty('chuRe')) sh.getRange(r, 7).setValue(chongCongThuc(cat(o.chuRe, 40)));
+  if (o.hasOwnProperty('coDau')) sh.getRange(r, 8).setValue(chongCongThuc(cat(o.coDau, 40)));
+  if (o.hasOwnProperty('idThiep')) {
+    if (mk.id && dsThiep().hasOwnProperty(mk.id)) return { ok: false, loi: 'Mã đã tạo thiệp, không đổi được mã thiệp.' };
+    var idm = String(o.idThiep || '').trim().toLowerCase();
+    if (idm && !/^[a-z0-9][a-z0-9-]{2,39}$/.test(idm)) return { ok: false, loi: 'Mã thiệp chỉ gồm chữ thường không dấu, số, dấu gạch ngang, dài 3–40 ký tự.' };
+    if (idm && dsThiep().hasOwnProperty(idm)) return { ok: false, loi: 'Mã thiệp ' + idm + ' đã có thiệp.' };
+    sh.getRange(r, 5).setValue(idm);
+  }
+  return { ok: true };
 }
 function dsMaKhach() {
   var v = trang(TAB.MK).getDataRange().getValues(), m = {};
@@ -371,6 +472,7 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     var id = cat(d.id, 60);
     if (d.loai === 'taoThiep') return traVe(khachTaoThiep(d));
+    if (d.loai === 'quanTri') return traVe(xuLyQuanTri(d));
     if (d.loai === 'luuThiep' || d.loai === 'taiFile') return traVe(xuLyThiep(d, id));
     var dong = timDong(id);
     if (!dong) return traVe({ ok: false, loi: 'Thiệp không tồn tại.' });

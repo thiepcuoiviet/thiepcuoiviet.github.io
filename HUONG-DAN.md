@@ -18,6 +18,7 @@ Tài liệu cho người bán thiệp. Đọc một lần mục 1–4, sau đó 
 | Trang web | <https://thiepcuoiviet.github.io> — GitHub Pages, tổ chức `thiepcuoiviet` (chủ: tài khoản GitHub `ngheant206`), kho `thiepcuoiviet/thiepcuoiviet.github.io` |
 | Máy chủ | Apps Script **Thiệp cưới Việt - máy chủ**, gắn với Google Sheet **Thiệp Cưới Việt - Quản lý** của `ngheant206@gmail.com`; URL `/exec` nằm ở `apiUrl` trong `du-lieu/cau-hinh.json` |
 | Ảnh, nhạc, Sheet riêng từng thiệp | Google Drive của `ngheant206@gmail.com`, thư mục `Thiep cuoi online/<mã thiệp>` |
+| Trang quản trị | <https://thiepcuoiviet.github.io/admin/> — tổng quan, cấp mã, sửa hạn dùng, bật/tắt được dùng, danh sách thiệp, chia sẻ Sheet. Mật khẩu đặt trong Sheet: menu **Thiệp cưới → Đặt mật khẩu trang quản trị cửa hàng** |
 | Cập nhật trang | `git push` (nhánh `main` theo dõi remote `thiepcuoiviet`), GitHub Actions tự dựng lại sau khoảng 1 phút |
 
 Trình duyệt dùng để quản lý nên chỉ đăng nhập **một** tài khoản Google (`ngheant206@gmail.com`). Khi đăng nhập nhiều tài khoản,
