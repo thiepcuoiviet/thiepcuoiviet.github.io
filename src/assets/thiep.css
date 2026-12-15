@@ -7,6 +7,8 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html.trong-khung { scrollbar-width: none; }
+html.trong-khung::-webkit-scrollbar { display: none; }
 body { margin: 0; background: var(--ngoai); color: var(--chu); font: 1rem/1.65 var(--font-chu); font-variant-numeric: lining-nums; }
 body.dang-bia { overflow: hidden; }
 img { max-width: 100%; display: block; }

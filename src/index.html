@@ -12,14 +12,40 @@
 <meta property="og:url" content="https://thiepcuoiviet.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8D%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Dancing+Script:wght@500&display=swap">
 <link rel="stylesheet" href="/assets/ban-hang.css">
+<link rel="stylesheet" href="/assets/dau-trang.css">
+<link rel="stylesheet" href="/assets/lien-he.css">
+<link rel="stylesheet" href="/assets/bo-suu-tap.css">
+<link rel="stylesheet" href="/assets/bang-gia.css">
+<link rel="stylesheet" href="/assets/dat-hang.css">
+<link rel="stylesheet" href="/assets/ve-chung-toi.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="image" href="/assets/demo/nen-cuoi.webp" type="image/webp">
 </head>
 <body>
-<header class="dau-trang">
-  <a class="logo" href="/"><span>囍</span> <b data-ten-cua-hang>Thiệp Hỷ Online</b></a>
-  <nav><a href="#mau">Mẫu thiệp</a><a href="#bang-gia">Bảng giá</a><a href="#dat-hang">Đặt thiệp</a><a href="#hoi-dap">Hỏi đáp</a></nav>
-  <a class="nut nut-nho" data-zalo href="#dat-hang">Nhắn Zalo</a>
+<header class="dt">
+  <div class="dt-khung">
+    <a class="dt-logo" href="#top">
+      <svg class="dt-dau-an" viewBox="0 0 44 30" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="16" cy="18" r="10"/><circle cx="28" cy="18" r="10"/><path d="M13 5l3-3 3 3-3 3z"/></svg>
+      <span class="dt-ten"><b data-ten-cua-hang>Thiệp Hỷ Online</b><small>Nghệ thuật kể chuyện tình yêu</small></span>
+    </a>
+    <nav class="dt-menu" id="dt-menu" aria-label="Điều hướng chính">
+      <ul class="dt-ds">
+        <li><a href="#top">Trang chủ</a></li>
+        <li><a href="#ve-chung-toi">Giới thiệu</a></li>
+        <li><a href="#bo-suu-tap">Bộ sưu tập</a></li>
+        <li><a href="#bang-gia">Dịch vụ</a></li>
+        <li><a href="#lien-he">Liên hệ</a></li>
+      </ul>
+      <div class="dt-menu-cuoi">
+        <a class="dt-nut dt-nut--menu" href="/tao-thiep/">Tạo thiệp của bạn <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h17M13 1l4 4-4 4"/></svg></a>
+        <p>Thiệp cưới online cho các cặp đôi Việt</p>
+      </div>
+    </nav>
+    <a class="dt-nut dt-nut--dau" href="/tao-thiep/">Tạo thiệp của bạn <svg viewBox="0 0 18 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h17M13 1l4 4-4 4"/></svg></a>
+    <button class="dt-mo" type="button" aria-expanded="false" aria-controls="dt-menu" aria-label="Mở menu"><span></span><span></span></button>
+  </div>
 </header>
 
 <section class="mo-dau">
@@ -36,6 +62,166 @@
   </div>
   <div class="dien-thoai"><iframe src="/mau/song-hy/?khach=Qu%C3%BD%20kh%C3%A1ch" title="Thiệp mẫu Song Hỷ" loading="eager"></iframe></div>
 </section>
+
+<div class="bst" id="bo-suu-tap">
+  <div class="bst-nen-khung" aria-hidden="true"><div class="bst-nen"><div class="bst-nen-anh"></div><div class="bst-nen-sang"></div></div></div>
+
+  <section class="bst-nhan" aria-labelledby="bst-nhan-tieu-de">
+    <div class="bst-nhan-san">
+      <div class="bst-nhan-ve" data-nhan="BST" aria-hidden="true"><div class="bst-nhan-css"></div><canvas class="bst-nhan-canvas"></canvas></div>
+      <div class="bst-nhan-chu">
+        <p class="bst-nho">Bộ sưu tập thiệp cưới</p>
+        <h2 id="bst-nhan-tieu-de">Từ một lời hứa <em>đến tấm thiệp thật đẹp</em></h2>
+      </div>
+      <p class="bst-cuon" aria-hidden="true">Cuộn xuống</p>
+    </div>
+  </section>
+
+  <section class="bst-trien-lam" id="bo-suu-tap-mau" aria-labelledby="bst-tl-tieu-de">
+    <div class="bst-tl-dau">
+      <p class="bst-nho">6 phong cách</p>
+      <h2 id="bst-tl-tieu-de">Khám phá bộ sưu tập thiệp</h2>
+      <p class="bst-tl-phu">Mỗi chi tiết kể một câu chuyện. Hãy tìm mẫu thiệp mang dáng dấp của hai bạn.</p>
+    </div>
+    <div class="bst-ray" role="region" aria-labelledby="bst-tl-tieu-de" tabindex="0">
+      <ol class="bst-hang">
+        <li class="bst-the bst-the--do-do" data-mau="do-do">
+          <article class="bst-the-trong">
+            <div class="bst-anh-khung">
+              <div class="bst-anh" data-xem>
+                <img src="/assets/mau/do-do-bia.jpg" alt="Bìa thiệp mẫu Đỏ Đô" width="390" height="780" loading="lazy" decoding="async">
+              </div>
+            <span class="bst-sap" aria-hidden="true">囍</span>
+            </div>
+            <p class="bst-dong-y">Đỏ hoàng gia</p>
+            <h3>Đỏ Đô</h3>
+            <p class="bst-mo-ta">Đỏ đô và kem, phong bì dấu sáp rút ảnh cưới, hoa hồng và nền kiến trúc vẽ mờ.</p>
+            <div class="bst-nut">
+              <button class="bst-xem-nut" type="button" data-xem>Xem chi tiết</button>
+              <a class="bst-chon" data-zalo data-mau="Đỏ Đô" href="#dat-hang">Chọn mẫu này</a>
+            </div>
+          </article>
+        </li>
+        <li class="bst-the bst-the--han-quoc" data-mau="han-quoc">
+          <article class="bst-the-trong">
+            <div class="bst-anh-khung">
+              <div class="bst-anh" data-xem>
+                <img src="/assets/mau/han-quoc-bia.jpg" alt="Bìa thiệp mẫu Hàn Quốc" width="390" height="780" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <p class="bst-dong-y">Tối giản Hàn Quốc</p>
+            <h3>Hàn Quốc</h3>
+            <p class="bst-mo-ta">Be nhạt, chữ mảnh, lưới ảnh vuông kiểu phim, nhiều khoảng thở.</p>
+            <div class="bst-nut">
+              <button class="bst-xem-nut" type="button" data-xem>Xem chi tiết</button>
+              <a class="bst-chon" data-zalo data-mau="Hàn Quốc" href="#dat-hang">Chọn mẫu này</a>
+            </div>
+          </article>
+        </li>
+        <li class="bst-the bst-the--vuon-xanh" data-mau="vuon-xanh">
+          <article class="bst-the-trong">
+            <div class="bst-anh-khung">
+              <div class="bst-anh" data-xem>
+                <img src="/assets/mau/vuon-xanh-bia.jpg" alt="Bìa thiệp mẫu Vườn Xanh" width="390" height="780" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <p class="bst-dong-y">Khu vườn mộng mơ</p>
+            <h3>Vườn Xanh</h3>
+            <p class="bst-mo-ta">Xanh lá và cành lá vẽ tay, hợp tiệc cưới ngoài trời.</p>
+            <div class="bst-nut">
+              <button class="bst-xem-nut" type="button" data-xem>Xem chi tiết</button>
+              <a class="bst-chon" data-zalo data-mau="Vườn Xanh" href="#dat-hang">Chọn mẫu này</a>
+            </div>
+          </article>
+        </li>
+        <li class="bst-the bst-the--dem-sao" data-mau="dem-sao">
+          <article class="bst-the-trong">
+            <div class="bst-anh-khung">
+              <div class="bst-anh" data-xem>
+                <img src="/assets/mau/dem-sao-bia.jpg" alt="Bìa thiệp mẫu Đêm Sao" width="390" height="780" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <p class="bst-dong-y">Đêm sao lộng lẫy</p>
+            <h3>Đêm Sao</h3>
+            <p class="bst-mo-ta">Xanh đêm, ánh vàng kim và sao lấp lánh, chữ nghiêng sang trọng.</p>
+            <div class="bst-nut">
+              <button class="bst-xem-nut" type="button" data-xem>Xem chi tiết</button>
+              <a class="bst-chon" data-zalo data-mau="Đêm Sao" href="#dat-hang">Chọn mẫu này</a>
+            </div>
+          </article>
+        </li>
+        <li class="bst-the bst-the--vong-hoa" data-mau="vong-hoa">
+          <article class="bst-the-trong">
+            <div class="bst-anh-khung">
+              <div class="bst-anh" data-xem>
+                <img src="/assets/mau/vong-hoa-bia.jpg" alt="Bìa thiệp mẫu Vòng Hoa" width="390" height="780" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <p class="bst-dong-y">Hoa lãng mạn</p>
+            <h3>Vòng Hoa</h3>
+            <p class="bst-mo-ta">Hồng phấn, ảnh cưới tròn trong vòng hoa màu nước, tiêu đề viết tay.</p>
+            <div class="bst-nut">
+              <button class="bst-xem-nut" type="button" data-xem>Xem chi tiết</button>
+              <a class="bst-chon" data-zalo data-mau="Vòng Hoa" href="#dat-hang">Chọn mẫu này</a>
+            </div>
+          </article>
+        </li>
+        <li class="bst-the bst-the--toi-gian" data-mau="toi-gian">
+          <article class="bst-the-trong">
+            <div class="bst-anh-khung">
+              <div class="bst-anh" data-xem>
+                <img src="/assets/mau/toi-gian-bia.jpg" alt="Bìa thiệp mẫu Tối Giản" width="390" height="780" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <p class="bst-dong-y">Cổ điển hiện đại</p>
+            <h3>Tối Giản</h3>
+            <p class="bst-mo-ta">Nền trắng, chữ in hoa thanh lịch, bố cục cân đối và tinh gọn.</p>
+            <div class="bst-nut">
+              <button class="bst-xem-nut" type="button" data-xem>Xem chi tiết</button>
+              <a class="bst-chon" data-zalo data-mau="Tối Giản" href="#dat-hang">Chọn mẫu này</a>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bst-ket" aria-labelledby="bst-ket-tieu-de">
+    <div class="bst-ket-trong">
+      <h2 id="bst-ket-tieu-de">Chuyện tình của bạn, <em>tấm thiệp của bạn.</em></h2>
+      <p>Chọn mẫu thiệp hợp với câu chuyện của hai bạn và tạo nên tấm thiệp mời thật khó quên.</p>
+      <div class="bst-ket-nut"><a class="bst-nut-chinh" href="/tao-thiep/">Tạo thiệp cưới của bạn</a><a class="bst-nut-phu" href="#mau">Xem cả 16 mẫu</a></div>
+    </div>
+  </section>
+</div>
+
+<dialog class="bst-xem" id="bst-xem" aria-labelledby="bst-xem-ten">
+  <div class="bst-xem-khung">
+    <button class="bst-xem-dong" type="button" data-dong aria-label="Đóng xem trước"><span aria-hidden="true">×</span></button>
+    <div class="bst-xem-san">
+      <div class="bst-may" data-che-do="dien-thoai">
+        <div class="bst-may-thanh" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="bst-may-man"><iframe title="Xem trước mẫu thiệp"></iframe></div>
+      </div>
+    </div>
+    <div class="bst-xem-the">
+      <p class="bst-xem-so"><span id="bst-xem-vi-tri">01</span> / 06</p>
+      <p class="bst-nho" id="bst-xem-dong-y"></p>
+      <h2 id="bst-xem-ten"></h2>
+      <p class="bst-xem-mo-ta" id="bst-xem-mo-ta"></p>
+      <div class="bst-che-do" role="group" aria-label="Xem trên">
+        <button type="button" data-che-do="dien-thoai" aria-pressed="true">Điện thoại</button>
+        <button type="button" data-che-do="may-tinh" aria-pressed="false">Máy tính</button>
+      </div>
+      <a class="bst-nut-chinh bst-xem-dat" href="#dat-hang">Đặt thiệp mẫu này</a>
+      <button class="bst-nut-phu" type="button" data-dong>Quay lại bộ sưu tập</button>
+      <div class="bst-xem-chuyen">
+        <button type="button" data-buoc="-1"><span aria-hidden="true">←</span> <span id="bst-xem-truoc"></span></button>
+        <button type="button" data-buoc="1"><span id="bst-xem-sau"></span> <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <section class="khoi" id="tinh-nang">
   <h2>Một đường link, đủ mọi thông tin</h2>
@@ -58,56 +244,194 @@
   <div class="luoi-mau" id="luoi-mau"></div>
 </section>
 
-<section class="khoi" id="bang-gia">
-  <h2>Bảng giá</h2>
-  <div class="luoi-gia">
-    <article class="goi">
-      <h3>Cơ bản</h3><p class="gia">199.000đ</p>
-      <ul>
-        <li>1 mẫu thiệp tuỳ chọn</li><li>Thông tin hai họ, lễ vu quy, lễ thành hôn, tiệc cưới</li>
-        <li>Ngày âm lịch, bản đồ, đếm ngược</li><li>Tối đa 6 ảnh, nhạc nền</li>
-        <li>Link mời theo tên khách không giới hạn</li><li>Chỉnh sửa 1 lần, lưu trữ 6 tháng</li>
-      </ul>
-      <a class="nut nut-vien" data-zalo data-goi="Cơ bản" href="#dat-hang">Chọn gói này</a>
-    </article>
-    <article class="goi noi-bat">
-      <p class="nhan-goi">Được chọn nhiều nhất</p>
-      <h3>Tiêu chuẩn</h3><p class="gia">349.000đ</p>
-      <ul>
-        <li>Toàn bộ gói Cơ bản</li><li>Album tối đa 20 ảnh, chuyện tình yêu</li>
-        <li>Xác nhận tham dự và sổ lưu bút</li><li>Trang xem danh sách khách xác nhận</li>
-        <li>Hộp mừng cưới mã QR</li><li>Chỉnh sửa 3 lần, lưu trữ 12 tháng</li>
-      </ul>
-      <a class="nut" data-zalo data-goi="Tiêu chuẩn" href="#dat-hang">Chọn gói này</a>
-    </article>
-    <article class="goi">
-      <h3>Cao cấp</h3><p class="gia">499.000đ</p>
-      <ul>
-        <li>Toàn bộ gói Tiêu chuẩn</li><li>Đổi màu, phông chữ theo ý</li>
-        <li>Ảnh chia sẻ Zalo/Facebook thiết kế riêng</li><li>Lập sẵn link mời cho danh sách khách (tối đa 300)</li>
-        <li>Chỉnh sửa không giới hạn đến ngày cưới</li><li>Ưu tiên giao trong 12 giờ, lưu trữ 24 tháng</li>
-      </ul>
-      <a class="nut nut-vien" data-zalo data-goi="Cao cấp" href="#dat-hang">Chọn gói này</a>
-    </article>
+<svg class="an-ky-hieu" aria-hidden="true" focusable="false">
+  <symbol id="hoa-van" viewBox="0 0 120 20"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><g id="hoa-van-nua"><path d="M6 10h30"/><path d="M36 10c7 0 9-6 14-6 4 0 5 4 2 6-2 1-4 0-3-2"/><path d="M36 10c7 0 9 5 14 5"/></g><use href="#hoa-van-nua" transform="matrix(-1 0 0 1 120 0)"/><path d="M60 4l5 6-5 6-5-6z"/></g></symbol>
+</svg>
+
+<section class="bg" id="bang-gia" aria-labelledby="bg-tieu-de">
+  <div class="bg-dau">
+    <p class="bg-nho">Bảng giá</p>
+    <h2 id="bg-tieu-de">Ba lời mời, <em>một ngày trọng đại</em></h2>
+  </div>
+
+  <div class="bg-thiep" id="bg-thiep">
+      <div class="bg-thiep-dau">
+        <p class="bg-than-moi">Trân trọng kính mời</p>
+        <h3 id="bg-thiep-tieu-de">Chọn tấm thiệp cho ngày vui của hai bạn</h3>
+        <svg class="bg-thiep-hoa-van" aria-hidden="true"><use href="#hoa-van"/></svg>
+      </div>
+      <div class="bg-luoi">
+        <article class="bg-goi" style="--i:0">
+          <p class="bg-so" aria-hidden="true">I</p>
+          <h4>Gói Cơ Bản</h4>
+          <p class="bg-gia">199.000<small>đ</small></p>
+          <p class="bg-mo-ta">Một lời mời tinh gọn và trang trọng, đủ thông tin cho ngày vui.</p>
+          <svg class="bg-ke" aria-hidden="true"><use href="#hoa-van"/></svg>
+          <ul>
+            <li>1 mẫu thiệp tuỳ chọn</li><li>Thông tin hai họ, lễ vu quy, lễ thành hôn, tiệc cưới</li>
+            <li>Ngày âm lịch, bản đồ, đếm ngược</li><li>Tối đa 6 ảnh, nhạc nền</li>
+            <li>Link mời theo tên khách không giới hạn</li><li>Chỉnh sửa 1 lần, lưu trữ 6 tháng</li>
+          </ul>
+          <a class="bg-chon" data-zalo data-goi="Gói Cơ Bản" href="#dat-hang">Chọn gói này</a>
+        </article>
+        <article class="bg-goi bg-goi--noi-bat" style="--i:1">
+          <p class="bg-ruy-bang">Được chọn nhiều nhất</p>
+          <p class="bg-so" aria-hidden="true">II</p>
+          <h4>Gói Nâng Cao</h4>
+          <p class="bg-gia">349.000<small>đ</small></p>
+          <p class="bg-mo-ta">Thêm album, sổ lưu bút và xác nhận tham dự cho từng vị khách.</p>
+          <svg class="bg-ke" aria-hidden="true"><use href="#hoa-van"/></svg>
+          <ul>
+            <li>Toàn bộ gói Cơ Bản</li><li>Album tối đa 20 ảnh, chuyện tình yêu</li>
+            <li>Xác nhận tham dự và sổ lưu bút</li><li>Trang xem danh sách khách xác nhận</li>
+            <li>Hộp mừng cưới mã QR</li><li>Chỉnh sửa 3 lần, lưu trữ 12 tháng</li>
+          </ul>
+          <a class="bg-chon" data-zalo data-goi="Gói Nâng Cao" href="#dat-hang">Chọn gói này</a>
+        </article>
+        <article class="bg-goi" style="--i:2">
+          <p class="bg-so" aria-hidden="true">III</p>
+          <h4>Gói Cao Cấp</h4>
+          <p class="bg-gia">499.000<small>đ</small></p>
+          <p class="bg-mo-ta">Thiết kế theo ý riêng từng chi tiết, chỉnh sửa đến tận ngày cưới.</p>
+          <svg class="bg-ke" aria-hidden="true"><use href="#hoa-van"/></svg>
+          <ul>
+            <li>Toàn bộ gói Nâng Cao</li><li>Đổi màu, phông chữ theo ý</li>
+            <li>Ảnh chia sẻ Zalo/Facebook thiết kế riêng</li><li>Lập sẵn link mời cho danh sách khách (tối đa 300)</li>
+            <li>Chỉnh sửa không giới hạn đến ngày cưới</li><li>Ưu tiên giao trong 12 giờ, lưu trữ 24 tháng</li>
+          </ul>
+          <a class="bg-chon" data-zalo data-goi="Gói Cao Cấp" href="#dat-hang">Chọn gói này</a>
+        </article>
+      </div>
+      <p class="bg-chan">Thanh toán sau khi duyệt bản xem trước · Không quảng cáo · Giao thiệp trong 24 giờ</p>
   </div>
 </section>
 
-<section class="khoi" id="dat-hang">
-  <h2>Đặt thiệp trong 4 bước</h2>
-  <ol class="buoc">
-    <li><b>Chọn mẫu và gói</b><p>Xem các mẫu ở trên, chọn mẫu và gói phù hợp.</p></li>
-    <li><b>Gửi thông tin qua Zalo</b><p>Tên cô dâu chú rể, thông tin hai họ, ngày giờ, địa điểm, ảnh cưới, mã QR ngân hàng.</p></li>
-    <li><b>Nhận bản xem trước</b><p>Trong 24 giờ có đường link xem trước để kiểm tra và yêu cầu chỉnh sửa.</p></li>
-    <li><b>Thanh toán, gửi khách</b><p>Chuyển khoản sau khi duyệt thiệp, nhận link chính thức và công cụ tạo link theo tên khách.</p></li>
-  </ol>
-  <div class="tu-lam">
-    <p><b>Muốn tự làm thiệp?</b> Sau khi thanh toán, nhắn Zalo để nhận <b>mã tạo thiệp riêng</b>, rồi tự chọn mẫu, tải ảnh, chọn nhạc và xem trước ngay trên điện thoại.</p>
-    <a class="nut" href="/tao-thiep/">Tạo thiệp ngay</a>
+<section class="dh" id="dat-hang" aria-labelledby="dh-tieu-de">
+  <div class="dh-khung">
+    <div class="dh-chu">
+      <p class="dh-nho">Đặt thiệp</p>
+      <h2 id="dh-tieu-de">Cá nhân hoá <em>tấm thiệp của bạn</em></h2>
+      <p class="dh-phu">Viết vài dòng như ghi lên một tấm thiệp. Trong 24 giờ chúng tôi gọi lại để tư vấn và gửi bản xem trước.</p>
+      <ol class="dh-buoc">
+        <li><b>Gửi yêu cầu</b><span>Chọn gói, để lại tên và số điện thoại.</span></li>
+        <li><b>Nhận bản xem trước</b><span>Trong 24 giờ có đường link để kiểm tra và yêu cầu chỉnh sửa.</span></li>
+        <li><b>Thanh toán, gửi khách</b><span>Chuyển khoản sau khi duyệt thiệp, nhận link chính thức và công cụ tạo link theo tên khách.</span></li>
+      </ol>
+    </div>
+
+    <div class="dh-giay">
+      <form class="dh-form" id="dh-form" novalidate>
+        <p class="dh-kinh-gui">Kính gửi <span data-ten-cua-hang>Thiệp Hỷ Online</span>,</p>
+        <div class="dh-luoi">
+          <div class="dh-o dh-o--rong">
+            <label for="dh-ten">Họ và tên</label>
+            <input id="dh-ten" name="ten" autocomplete="name" maxlength="80" required aria-describedby="dh-loi-ten" placeholder="Nguyễn Thu Hà">
+            <p class="dh-loi" id="dh-loi-ten"></p>
+          </div>
+          <div class="dh-o">
+            <label for="dh-sdt">Số điện thoại / Zalo</label>
+            <input id="dh-sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required aria-describedby="dh-loi-sdt" placeholder="0912 345 678">
+            <p class="dh-loi" id="dh-loi-sdt"></p>
+          </div>
+          <div class="dh-o">
+            <label for="dh-email">Email <small>(không bắt buộc)</small></label>
+            <input id="dh-email" name="email" type="email" autocomplete="email" maxlength="80" aria-describedby="dh-loi-email" placeholder="ban@email.com">
+            <p class="dh-loi" id="dh-loi-email"></p>
+          </div>
+          <div class="dh-o dh-o--goi">
+            <label for="dh-goi">Gói thiệp</label>
+            <select id="dh-goi" name="goi" required aria-describedby="dh-loi-goi">
+              <option value="">Chọn một gói</option>
+              <option>Gói Cơ Bản</option><option>Gói Nâng Cao</option><option>Gói Cao Cấp</option>
+            </select>
+            <p class="dh-loi" id="dh-loi-goi"></p>
+          </div>
+          <div class="dh-o">
+            <label for="dh-ngay">Ngày cưới</label>
+            <input id="dh-ngay" name="ngay" type="date" required aria-describedby="dh-loi-ngay">
+            <p class="dh-loi" id="dh-loi-ngay"></p>
+          </div>
+          <div class="dh-o">
+            <label for="dh-so-luong">Số khách mời dự kiến</label>
+            <input id="dh-so-luong" name="soLuong" type="number" inputmode="numeric" min="1" max="5000" required aria-describedby="dh-loi-so-luong" placeholder="200">
+            <p class="dh-loi" id="dh-loi-so-luong"></p>
+          </div>
+          <div class="dh-o dh-o--rong">
+            <label for="dh-yeu-cau">Yêu cầu thêm <small>(không bắt buộc)</small></label>
+            <textarea id="dh-yeu-cau" name="yeuCau" rows="3" maxlength="600" placeholder="Màu sắc yêu thích, bài nhạc, ngày cần nhận thiệp…"></textarea>
+          </div>
+        </div>
+        <p class="dh-mau" id="dh-mau" hidden>Mẫu thiệp đã chọn: <b></b><button type="button" aria-label="Bỏ mẫu đã chọn">×</button></p>
+        <div class="lh-bay" aria-hidden="true"><label>Trang web <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="dh-nut" type="submit"><span class="dh-xoay" aria-hidden="true"></span><span class="dh-nut-chu">Gửi yêu cầu đặt thiệp</span></button>
+        <p class="dh-trang-thai" id="dh-trang-thai" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="dh-cam-on" id="dh-cam-on" hidden>
+        <svg class="dh-cam-on-nhan" viewBox="0 0 44 30" aria-hidden="true"><circle cx="16" cy="18" r="10" pathLength="1"/><circle cx="28" cy="18" r="10" pathLength="1"/><path d="M19 5l3-3 3 3-3 3z" pathLength="1"/></svg>
+        <p class="dh-viet-tay" id="dh-cam-on-tieu-de" tabindex="-1">Cảm ơn <span id="dh-ct-ten"></span>!</p>
+        <p class="dh-cam-on-chu">Yêu cầu đặt <b id="dh-ct-goi"></b> cho ngày cưới <b id="dh-ct-ngay"></b> đã đến tay chúng tôi. Chúng tôi sẽ gọi <b id="dh-ct-sdt"></b> trong 24 giờ để cùng hai bạn hoàn thiện tấm thiệp.</p>
+        <a class="dh-tiep" href="#ve-chung-toi">Hiểu thêm về chúng tôi <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
   </div>
-  <div class="the-zalo">
-    <p>Nhắn Zalo <b data-zalo-so>0900 000 000</b> với nội dung:</p>
-    <p class="mau-tin" id="mau-tin">Tôi muốn đặt thiệp cưới online, mẫu: …, gói: …</p>
-    <div class="hang-nut giua"><a class="nut" data-zalo href="#" target="_blank" rel="noopener">Mở Zalo</a><button class="nut nut-vien" type="button" id="chep-tin">Sao chép nội dung</button></div>
+
+  <div class="dh-khac">
+    <div class="tu-lam">
+      <p><b>Muốn tự làm thiệp?</b> Sau khi thanh toán, nhắn Zalo để nhận <b>mã tạo thiệp riêng</b>, rồi tự chọn mẫu, tải ảnh, chọn nhạc và xem trước ngay trên điện thoại.</p>
+      <a class="nut" href="/tao-thiep/">Tạo thiệp ngay</a>
+    </div>
+    <div class="the-zalo">
+      <p>Thích nhắn Zalo hơn? Nhắn <b data-zalo-so>0900 000 000</b> với nội dung:</p>
+      <p class="mau-tin" id="mau-tin">Tôi muốn đặt thiệp cưới online, mẫu: …, gói: …</p>
+      <div class="hang-nut giua"><a class="nut" data-zalo href="#" target="_blank" rel="noopener">Mở Zalo</a><button class="nut nut-vien" type="button" id="chep-tin">Sao chép nội dung</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="vct" id="ve-chung-toi" aria-labelledby="vct-tieu-de">
+  <div class="vct-san">
+    <div class="vct-nen" aria-hidden="true"></div>
+    <div class="vct-dau">
+      <p class="vct-nho">Về chúng tôi</p>
+      <h2 id="vct-tieu-de">Mọi điều bắt đầu từ <em>một chiếc nhẫn</em></h2>
+    </div>
+    <div class="vct-nhan-ve" data-nhan="VCT" aria-hidden="true"><div class="vct-nhan-css"></div><canvas class="vct-nhan-canvas"></canvas></div>
+    <ol class="vct-ds">
+      <li class="vct-the"><article>
+        <p class="vct-so">01</p>
+        <svg class="vct-bieu-tuong" viewBox="0 0 36 24" aria-hidden="true"><rect x="3" y="3" width="30" height="18" rx="1.5"/><path d="M3 4l15 10L33 4"/></svg>
+        <h3>Câu chuyện của chúng tôi</h3>
+        <p>Thiệp Hỷ bắt đầu từ một mong muốn giản dị: giữ nét trang trọng của tấm thiệp giấy truyền thống, nhưng gửi được tới mọi người thân, dù gần hay xa, chỉ bằng một đường link.</p>
+      </article></li>
+      <li class="vct-the"><article>
+        <p class="vct-so">02</p>
+        <svg class="vct-bieu-tuong" viewBox="0 0 36 24" aria-hidden="true"><path d="M18 21C9 15 6 11 6 7.5A4.5 4.5 0 0 1 18 5a4.5 4.5 0 0 1 12 2.5C30 11 27 15 18 21z"/></svg>
+        <h3>Sứ mệnh</h3>
+        <p>Giúp mỗi cặp đôi gửi đi một lời mời mang dấu ấn riêng, để khách mời cảm nhận được sự chu đáo ngay từ lần chạm đầu tiên.</p>
+      </article></li>
+      <li class="vct-the"><article>
+        <p class="vct-so">03</p>
+        <svg class="vct-bieu-tuong" viewBox="0 0 36 24" aria-hidden="true"><path d="M8 21c4-1 7-3 10-6l9-11-3-1-11 9c-3 3-5 6-5 9z"/><path d="M13 16l3 2"/><path d="M4 22h28"/></svg>
+        <h3>Sự tỉ mỉ</h3>
+        <p>Mỗi mẫu được chăm chút như một ấn phẩm giấy: nền giấy vẽ tay, khoảng thở cân đối, phông chữ hiển thị trọn dấu tiếng Việt, viền nhũ vàng và chuyển động nhẹ nhàng.</p>
+      </article></li>
+      <li class="vct-the"><article>
+        <p class="vct-so">04</p>
+        <svg class="vct-bieu-tuong" viewBox="0 0 44 30" aria-hidden="true"><circle cx="16" cy="18" r="10"/><circle cx="28" cy="18" r="10"/><path d="M19 5l3-3 3 3-3 3z"/></svg>
+        <h3>Dấu ấn riêng</h3>
+        <p>Tên từng khách mời, ảnh cưới, nhạc nền, màu sắc và phông chữ đều đổi được theo ý hai bạn, để không tấm thiệp nào giống tấm thiệp nào.</p>
+      </article></li>
+      <li class="vct-the"><article>
+        <p class="vct-so">05</p>
+        <svg class="vct-bieu-tuong" viewBox="0 0 36 24" aria-hidden="true"><path d="M6 12c0-3 2.2-5 5-5 5 0 9 10 14 10 2.8 0 5-2 5-5s-2.2-5-5-5c-5 0-9 10-14 10-2.8 0-5-2-5-5z"/></svg>
+        <h3>Cam kết</h3>
+        <p>Bản xem trước trong 24 giờ, chỉnh sửa tới khi hai bạn hài lòng, không quảng cáo, và lưu giữ tấm thiệp như một kỷ niệm đẹp của ngày cưới.</p>
+      </article></li>
+    </ol>
+    <ol class="vct-tien-do" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    <p class="vct-cuon" aria-hidden="true">Cuộn để hiểu thêm về chúng tôi</p>
+    <p class="vct-ket" aria-hidden="true">Mỗi tấm thiệp, một lời hứa trọn vẹn.</p>
   </div>
 </section>
 
@@ -115,15 +439,117 @@
   <h2>Hỏi đáp</h2>
   <details><summary>Khách mời có cần cài ứng dụng không?</summary><p>Không. Thiệp là một trang web, mở được trong Zalo, Facebook, Messenger và mọi trình duyệt điện thoại.</p></details>
   <details><summary>Làm sao để thiệp hiện tên từng khách?</summary><p>Sau khi nhận thiệp, gia đình nhập danh sách khách vào trang quản lý, hệ thống tạo sẵn đường link riêng cho từng người để sao chép và gửi.</p></details>
-  <details><summary>Xem danh sách khách xác nhận tham dự ở đâu?</summary><p>Gói Tiêu chuẩn và Cao cấp có trang quản lý riêng: danh sách khách, số người tham dự theo nhà trai, nhà gái, lời nhắn và lời chúc; tải về được tệp Excel (CSV).</p></details>
+  <details><summary>Xem danh sách khách xác nhận tham dự ở đâu?</summary><p>Gói Nâng Cao và Cao Cấp có trang quản lý riêng: danh sách khách, số người tham dự theo nhà trai, nhà gái, lời nhắn và lời chúc; tải về được tệp Excel (CSV).</p></details>
   <details><summary>Thiệp có quảng cáo không?</summary><p>Không có quảng cáo. Cuối thiệp có một dòng ghi nguồn nhỏ; gói Cao cấp có thể ẩn dòng này.</p></details>
   <details><summary>Ảnh và thông tin của gia đình có bị công khai trên mạng không?</summary><p>Thiệp chỉ mở được khi có đường link, được chặn công cụ tìm kiếm lập chỉ mục. Hết thời hạn lưu trữ, thiệp và ảnh được xoá.</p></details>
   <details><summary>Có in thiệp giấy không?</summary><p>Hiện chỉ nhận làm thiệp online.</p></details>
 </section>
 
+<section class="lien-he" id="lien-he" aria-labelledby="lh-tieu-de">
+  <div class="lh-anh-sang" aria-hidden="true"></div>
+  <div class="lh-bui" aria-hidden="true"><i style="--x:8%;--y:78%;--d:0s"></i><i style="--x:22%;--y:30%;--d:-4s"></i><i style="--x:41%;--y:88%;--d:-8s"></i><i style="--x:57%;--y:18%;--d:-2s"></i><i style="--x:70%;--y:64%;--d:-6s"></i><i style="--x:84%;--y:36%;--d:-10s"></i><i style="--x:93%;--y:82%;--d:-3s"></i><i style="--x:34%;--y:56%;--d:-7s"></i></div>
+  <span class="lh-hoa lh-hoa-tren" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 192C58 152 90 112 110 44"/><path d="M44 164c-18-3-29-15-31-30 16 2 28 14 31 30z"/><path d="M52 155c14-12 30-15 44-9-12 10-28 15-44 9z"/><path d="M74 120c-16-7-23-21-21-36 14 6 23 20 21 36z"/><path d="M83 106c12-14 28-19 42-15-10 12-26 18-42 15z"/><path d="M99 72c-12-10-15-24-11-36 12 8 15 22 11 36z"/><g transform="translate(112 34)"><ellipse cx="0" cy="-11" rx="6" ry="11"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(72)"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(144)"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(216)"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(288)"/><circle r="3" fill="currentColor"/></g><circle cx="146" cy="84" r="2.2" fill="currentColor"/><circle cx="58" cy="112" r="1.6" fill="currentColor"/></svg></span>
+  <span class="lh-hoa lh-hoa-duoi" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 192C58 152 90 112 110 44"/><path d="M44 164c-18-3-29-15-31-30 16 2 28 14 31 30z"/><path d="M52 155c14-12 30-15 44-9-12 10-28 15-44 9z"/><path d="M74 120c-16-7-23-21-21-36 14 6 23 20 21 36z"/><path d="M83 106c12-14 28-19 42-15-10 12-26 18-42 15z"/><path d="M99 72c-12-10-15-24-11-36 12 8 15 22 11 36z"/><g transform="translate(112 34)"><ellipse cx="0" cy="-11" rx="6" ry="11"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(72)"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(144)"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(216)"/><ellipse cx="0" cy="-11" rx="6" ry="11" transform="rotate(288)"/><circle r="3" fill="currentColor"/></g><circle cx="146" cy="84" r="2.2" fill="currentColor"/><circle cx="58" cy="112" r="1.6" fill="currentColor"/></svg></span>
+
+  <div class="lh-khung">
+    <div class="lh-chu">
+      <p class="lh-nhan lh-vao" style="--i:0">Liên hệ</p>
+      <h2 class="lh-tieu-de" id="lh-tieu-de">
+        <span class="lh-dong" style="--i:1"><span>Cùng kể chuyện tình</span></span>
+        <span class="lh-dong" style="--i:2"><span>của hai bạn</span></span>
+        <span class="lh-dong" style="--i:3"><span><em>thật đẹp.</em></span></span>
+      </h2>
+      <p class="lh-mo-ta lh-vao" style="--i:4">Chuyện tình nào cũng xứng đáng có một khởi đầu thật đẹp. Hãy để chúng tôi cùng bạn làm nên tấm thiệp thật riêng, thật khó quên.</p>
+      <ul class="lh-kenh">
+        <li class="lh-vao" style="--i:5" data-kenh="email" hidden><a href="#"><span class="lh-chu-cai" aria-hidden="true">E</span><span><small>Email</small><b></b></span></a></li>
+        <li class="lh-vao" style="--i:6" data-kenh="zalo" hidden><a href="#" target="_blank" rel="noopener"><span class="lh-chu-cai" aria-hidden="true">Z</span><span><small>Zalo</small><b></b></span></a></li>
+        <li class="lh-vao" style="--i:7" data-kenh="facebook" hidden><a href="#" target="_blank" rel="noopener"><span class="lh-chu-cai" aria-hidden="true">F</span><span><small>Facebook</small><b></b></span></a></li>
+        <li class="lh-vao" style="--i:8" data-kenh="instagram" hidden><a href="#" target="_blank" rel="noopener"><span class="lh-chu-cai" aria-hidden="true">I</span><span><small>Instagram</small><b></b></span></a></li>
+      </ul>
+    </div>
+
+    <div class="phong-bi lh-vao-bi" id="phong-bi">
+      <div class="lh-khe">
+        <div class="la-thu" id="la-thu">
+         <div class="la-giay">
+          <form class="lh-form" id="lh-form" novalidate>
+            <p class="lh-thu-dau">Gửi <span data-ten-cua-hang>Thiệp Hỷ Online</span>,</p>
+            <div class="lh-o">
+              <label for="lh-ten">Họ và tên</label>
+              <input id="lh-ten" name="ten" autocomplete="name" maxlength="80" required aria-describedby="lh-loi-ten">
+              <p class="lh-loi" id="lh-loi-ten"></p>
+            </div>
+            <div class="lh-o">
+              <label for="lh-lien-lac">Email hoặc số điện thoại</label>
+              <input id="lh-lien-lac" name="lienLac" autocomplete="email" maxlength="100" required aria-describedby="lh-loi-lien-lac">
+              <p class="lh-loi" id="lh-loi-lien-lac"></p>
+            </div>
+            <div class="lh-o">
+              <label for="lh-chu-de">Bạn cần tư vấn về</label>
+              <select id="lh-chu-de" name="chuDe" required aria-describedby="lh-loi-chu-de">
+                <option value="">Chọn một mục</option>
+                <option>Đặt thiệp cưới</option><option>Hỏi giá các gói</option><option>Sửa thiệp đã đặt</option><option>Hợp tác</option><option>Khác</option>
+              </select>
+              <p class="lh-loi" id="lh-loi-chu-de"></p>
+            </div>
+            <div class="lh-o">
+              <label for="lh-loi-nhan">Lời nhắn</label>
+              <textarea id="lh-loi-nhan" name="loiNhan" rows="4" maxlength="1000" required aria-describedby="lh-loi-loi-nhan"></textarea>
+              <p class="lh-loi" id="lh-loi-loi-nhan"></p>
+            </div>
+            <div class="lh-bay" aria-hidden="true"><label>Trang web <input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button class="lh-nut" type="submit"><span class="lh-xoay" aria-hidden="true"></span><span class="lh-nut-chu">Gửi lời nhắn</span></button>
+            <p class="lh-trang-thai" id="lh-trang-thai" role="status" aria-live="polite"></p>
+          </form>
+          <div class="lh-cam-on" id="lh-cam-on" hidden>
+            <p class="lh-viet-tay" id="lh-cam-on-tieu-de" tabindex="-1">Cảm ơn bạn!</p>
+            <p>Lời nhắn đã đến tay chúng tôi. Chúng tôi sẽ liên lạc lại qua <b id="lh-cam-on-lien-lac"></b> sớm nhất có thể.</p>
+          </div>
+         </div>
+        </div>
+      </div>
+      <div class="bi">
+        <div class="bi-sau"></div>
+        <svg class="bi-truoc" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lh-g-tui" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f1e5"/><stop offset="1" stop-color="#efe3cf"/></linearGradient>
+            <linearGradient id="lh-g-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbf3"/><stop offset="1" stop-color="#f4eadb"/></linearGradient>
+          </defs>
+          <path d="M0 0L400 190L800 0V500H0Z" fill="url(#lh-g-tui)"/>
+          <path d="M0 500L400 175L800 500Z" fill="url(#lh-g-day)"/>
+          <path d="M0 0L400 190L800 0" fill="none" stroke="#e4d6bf" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path d="M0 500L400 175L800 500" fill="none" stroke="#d8c7ab" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <svg class="bi-nap" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="lh-g-nap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e9d8"/><stop offset="1" stop-color="#fbf6ec"/></linearGradient></defs>
+          <path d="M0 0H800L432 284Q400 306 368 284Z" fill="url(#lh-g-nap)"/>
+          <path d="M0 0L368 284Q400 306 432 284L800 0" fill="none" stroke="#d3c0a1" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <button class="mo-thu" type="button" aria-expanded="false" aria-controls="la-thu">
+          <span class="dau-sap" aria-hidden="true">囍</span>
+          <span class="mo-thu-chu">Mở thư, nhắn cho chúng tôi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="lh-loi-ket lh-vao" style="--i:9">Cảm ơn bạn đã cho chúng tôi góp mặt trong câu chuyện đẹp của hai bạn.</p>
+</section>
+
 <footer class="chan-trang"><p><b data-ten-cua-hang>Thiệp Hỷ Online</b> — Thiệp cưới online cho các cặp đôi Việt.</p><p>Zalo: <span data-zalo-so>0900 000 000</span></p></footer>
 
 <script src="/assets/cau-hinh.js"></script>
+<script src="/assets/dau-trang.js" defer></script>
+<script src="/assets/lien-he.js" defer></script>
+<script src="/assets/bang-gia.js" defer></script>
+<script src="/assets/dat-hang.js" defer></script>
+<script src="/assets/ve-chung-toi.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="/assets/bo-suu-tap.js" defer></script>
+<script src="/assets/xem-thiep.js" defer></script>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="/assets/nhan-cuoi.js"></script>
 <script>
 (function () {
   var CH = window.CAU_HINH || {}, MO_TA = {
@@ -159,8 +585,8 @@
       '<a class="nut nut-nho nut-vien" data-zalo data-mau="' + m.ten + '" href="#dat-hang">Chọn mẫu này</a></div></article>';
   }).join('');
 
-  var chon = { mau: '…', goi: '…' }, tin = document.getElementById('mau-tin');
-  function capNhat() { tin.textContent = 'Tôi muốn đặt thiệp cưới online, mẫu: ' + chon.mau + ', gói: ' + chon.goi + '.'; }
+  var chon = { mau: '…', goi: 'gói: …' }, tin = document.getElementById('mau-tin');
+  function capNhat() { tin.textContent = 'Tôi muốn đặt thiệp cưới online, mẫu: ' + chon.mau + ', ' + chon.goi + '.'; }
   document.querySelectorAll('[data-zalo]').forEach(function (a) {
     if (a.dataset.mau || a.dataset.goi) {
       a.addEventListener('click', function (e) {

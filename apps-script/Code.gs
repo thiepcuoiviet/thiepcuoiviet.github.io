@@ -16,6 +16,7 @@
  *            tên chú rể, cô dâu, Gmail ghi sẵn khi cấp mã thì khách chỉ cần nhập mã; khách điền thêm thì ghi ngược lại vào đây;
  *            điền sẵn id_thiep, ví dụ khang-han, để thiệp tạo bằng mã đó có đúng mã thiệp này)
  *   RSVP, LuuBut: chỉ dùng cho thiệp cũ chưa có Google Sheet riêng.
+ *   LienHe : lời nhắn từ mục Liên hệ của trang bán hàng (tạo khi có lời nhắn đầu tiên; tích da_xu_ly khi đã trả lời).
  *
  * Mỗi thiệp có một Google Sheet riêng (thư mục Drive "Thiep cuoi online/<mã thiệp>"), gồm 2 trang tính
  * "Xác nhận tham dự" và "Lời chúc"; chia sẻ cho Gmail của cô dâu chú rể để họ tự xem, tự ẩn lời chúc.
@@ -27,12 +28,13 @@
 // ĐỊA CHỈ TRANG WEB CỦA BẠN (không có dấu / ở cuối) — dùng để tạo link gửi khách
 var DIA_CHI_WEB = 'https://thiepcuoiviet.github.io';
 
-var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach' };
+var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe' };
 var COT = {
   QuanLy: ['id', 'khoa', 'ten_thiep', 'ngay_tao', 'du_lieu', 'ngay_sua', 'sheet'],
   MaKhach: ['ma', 'ghi_chu', 'gmail', 'ngay_cap', 'id_thiep', 'ngay_dung', 'chu_re', 'co_dau', 'han_dung', 'duoc_dung'],
   RSVP: ['thoi_gian', 'id', 'ten', 'sdt', 'tham_du', 'so_nguoi', 'ben', 'loi_nhan', 'khach_link'],
-  LuuBut: ['thoi_gian', 'id', 'ten', 'loi_chuc', 'hien']
+  LuuBut: ['thoi_gian', 'id', 'ten', 'loi_chuc', 'hien'],
+  LienHe: ['thoi_gian', 'ho_ten', 'lien_lac', 'chu_de', 'loi_nhan', 'da_xu_ly']
 };
 var C_DU_LIEU = 5, C_NGAY_SUA = 6, C_SHEET = 7; // cột E, F, G của QuanLy (đánh số từ 1)
 // Google Sheet riêng của từng thiệp: tên trang tính và tiêu đề cột (đọc theo vị trí cột, không đổi thứ tự)
@@ -494,6 +496,7 @@ function doPost(e) {
     if (d.loai === 'taoThiep') return traVe(khachTaoThiep(d));
     if (d.loai === 'quanTri') return traVe(xuLyQuanTri(d));
     if (d.loai === 'luuThiep' || d.loai === 'taiFile') return traVe(xuLyThiep(d, id));
+    if (d.loai === 'lienHe') return traVe(nhanLienHe(d));
     var dong = timDong(id);
     if (!dong) return traVe({ ok: false, loi: 'Thiệp không tồn tại.' });
     var khoaT = loiKhoaThiep(id); if (khoaT) return traVe({ ok: false, loi: khoaT });
@@ -512,6 +515,15 @@ function doPost(e) {
     }
     return traVe({ ok: true });
   } catch (err) { return traVe({ ok: false, loi: String(err) }); }
+}
+
+// Lời nhắn từ mục Liên hệ của trang bán hàng: mỗi lời nhắn một dòng (appendRow là thao tác nguyên tử)
+function nhanLienHe(d) {
+  if (d.website) return { ok: true }; // ô bẫy ẩn, chỉ máy tự điền: bỏ qua, không lưu
+  var ten = cat(d.ten, 80), lienLac = cat(d.lienLac, 100), chuDe = cat(d.chuDe, 40), loiNhan = cat(d.loiNhan, 1000);
+  if (ten.length < 2 || !lienLac || !chuDe || loiNhan.length < 10) return { ok: false, loi: 'Thiếu thông tin.' };
+  trang(TAB.LH).appendRow([new Date(), chongCongThuc(ten), chongCongThuc(lienLac), chongCongThuc(chuDe), chongCongThuc(loiNhan), false]);
+  return { ok: true };
 }
 
 function xuLyThiep(d, id) {

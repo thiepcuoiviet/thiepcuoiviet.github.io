@@ -1,0 +1,67 @@
+/* Về chúng tôi: nhẫn cưới vàng sâm panh ở giữa, các thẻ thông tin bay theo quỹ đạo quanh nhẫn khi cuộn.
+   Mặc định (không JS, giảm chuyển động): nhẫn ở trên, thẻ xếp lưới. ve-chung-toi.js thêm .vct-chay: mục cao nhiều màn hình,
+   khung .vct-san dính lại, JS đặt transform/opacity từng thẻ theo tiến độ cuộn; .vct-da-cuon khi đã cuộn, .vct-xong khi thẻ cuối tới đỉnh. */
+.vct { position: relative; color: var(--nau-dam); background: var(--nga); }
+.vct-san { position: relative; isolation: isolate; padding: 84px 16px 72px; overflow: hidden; }
+.vct-nen { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 34% at 50% var(--vct-tam, 46%), rgba(255, 249, 235, .95), transparent 70%),
+              linear-gradient(180deg, var(--nen), var(--nga) 26%, #f3ebdf); }
+/* hào quang sau nhẫn, sáng dần khi thẻ cuối hoàn tất quỹ đạo */
+.vct-nen::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease;
+  background: radial-gradient(30% 26% at 50% var(--vct-tam, 46%), rgba(214, 188, 145, .45), rgba(234, 216, 211, .25) 55%, transparent 75%); }
+.vct-xong .vct-nen::after { opacity: 1; }
+
+.vct-dau { position: relative; z-index: 2; text-align: center; }
+.vct-nho { margin: 0 0 10px; text-transform: uppercase; letter-spacing: .28em; font-size: .76rem; font-weight: 600; color: var(--vang-chu); }
+.vct h2 { font-weight: 500; font-size: clamp(1.8rem, 4.2vw, 3rem); margin: 0 auto; max-width: 18ch; }
+.vct h2 em { color: var(--vang-chu); }
+
+/* ---------- nhẫn ---------- */
+.vct-nhan-ve { position: relative; z-index: 1; height: 240px; margin: 8px 0 20px; }
+.vct-nhan-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
+.vct-nhan-ve.co-gl .vct-nhan-canvas { opacity: 1; }
+.vct-nhan-ve.co-gl .vct-nhan-css { opacity: 0; }
+/* nhẫn CSS: hiện khi chưa tải xong Three.js hoặc máy không có WebGL */
+.vct-nhan-css { --d: var(--vct-r2, 190px); position: absolute; left: 50%; top: var(--vct-cy, 50%); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%; transition: opacity .9s;
+  background: conic-gradient(from 30deg, #8f7244, #f5e4bf, #bf9d63, #fff4d8, #a3834f, #ecd3a0, #8f7244);
+  -webkit-mask: radial-gradient(farthest-side, transparent 85%, #000 86%); mask: radial-gradient(farthest-side, transparent 85%, #000 86%);
+  transform: perspective(900px) rotateX(var(--vct-nghieng, -52deg)) rotateY(var(--vct-quay, 0deg)); }
+
+/* ---------- thẻ ---------- */
+.vct-ds { position: relative; z-index: 2; list-style: none; padding: 0; margin: 0 auto; max-width: 1120px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.vct-the article { position: relative; height: 100%; padding: 26px 26px 24px; border-radius: 10px; border: 1px solid var(--vien-thiep);
+  background: linear-gradient(180deg, #fffdf8, #fffaf2); box-shadow: 0 30px 50px -34px rgba(81, 68, 59, .5), 0 2px 6px rgba(81, 68, 59, .05); }
+.vct-the article::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(185, 154, 101, .32); border-radius: 6px; pointer-events: none; }
+.vct-so { position: absolute; top: 12px; right: 22px; margin: 0; font: italic 500 2.6rem/1 var(--tieu); color: var(--sam-panh); opacity: .75; }
+.vct-bieu-tuong { width: 40px; height: 27px; fill: none; stroke: var(--vang-am); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.vct-the h3 { margin: 12px 0 8px; font: 500 1.4rem/1.25 var(--tieu); }
+.vct-the p:last-child { margin: 0; color: var(--nau-phu); font-size: .94rem; line-height: 1.62; }
+.vct-tien-do, .vct-cuon, .vct-ket { display: none; }
+
+/* ---------- chạy theo cuộn (ve-chung-toi.js) ---------- */
+.vct-chay { height: calc(var(--vct-buoc, 4.6) * 80vh + 100vh); }
+@media (max-width: 699px) { .vct-chay { height: calc(var(--vct-buoc, 4.6) * 62vh + 100vh); } } /* điện thoại: bớt quãng cuộn cho mỗi thẻ */
+.vct-chay .vct-san { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; }
+.vct-chay .vct-dau { position: absolute; left: 0; right: 0; top: calc(var(--dt-cao, 72px) + 1.5vh); padding: 0 16px; }
+.vct-chay .vct-nho { margin-bottom: 6px; }
+.vct-chay h2 { font-size: clamp(1.5rem, 3.4vw, 2.5rem); max-width: 26ch; }
+.vct-chay .vct-nhan-ve { position: absolute; inset: 0; height: auto; margin: 0; }
+.vct-chay .vct-ds { position: absolute; inset: 0; display: block; max-width: none; margin: 0; }
+.vct-chay .vct-the { position: absolute; left: 0; top: 0; width: min(80vw, 360px); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+
+.vct-chay .vct-tien-do { display: flex; position: absolute; z-index: 3; left: 50%; bottom: max(20px, 3vh); transform: translateX(-50%); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vct-tien-do li { width: 26px; height: 2px; border-radius: 2px; background: rgba(185, 154, 101, .32); transform: scaleX(.55); transition: transform .5s var(--em), background-color .5s; }
+.vct-tien-do li.vct-hien { background: var(--vang-am); transform: none; }
+
+.vct-chay .vct-cuon, .vct-chay .vct-ket { display: block; position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(max(20px, 3vh) + 18px); margin: 0; text-align: center; transition: opacity .6s, transform .8s var(--em); }
+.vct-cuon { font-size: .7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--vang-chu); }
+.vct-cuon::before { content: ''; display: block; width: 1px; height: 30px; margin: 0 auto 10px; background: linear-gradient(var(--vang-am), transparent); transform-origin: top; animation: vct-giot 2.2s var(--em) infinite; }
+@keyframes vct-giot { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.vct-da-cuon .vct-cuon { opacity: 0; transform: translateY(8px); }
+.vct-ket { font: 500 clamp(1.3rem, 3vw, 1.7rem)/1.3 var(--viet-tay); color: var(--vang-chu); opacity: 0; transform: translateY(12px); pointer-events: none; }
+.vct-xong .vct-ket { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vct *, .vct *::before, .vct *::after { animation: none !important; transition-duration: .01ms !important; }
+}

@@ -1,11 +1,17 @@
 :root { --nen: #fbf6f1; --giay: #ffffff; --chu: #2f2422; --phu: #75655f; --nhan: #a8243a; --nhan-nhat: #f6e3e2; --vang: #c69336; --vien: #eadcd3;
-  --tieu: 'Playfair Display', Georgia, serif; --than: 'Be Vietnam Pro', system-ui, sans-serif; }
+  --tieu: 'Playfair Display', Georgia, serif; --than: 'Be Vietnam Pro', system-ui, sans-serif;
+  /* bảng màu giấy thiệp dùng chung cho Bảng giá, Đặt thiệp, Về chúng tôi */
+  --nga: #F8F4EC; --sam-panh: #D6BC91; --vang-am: #B99A65; --hong-phan: #EAD8D3; --nau-dam: #51443B;
+  --nau-phu: #76675B; --vang-chu: #7f6443; /* vàng đủ tương phản cho chữ nhỏ */ --giay-thiep: #FFFCF6; --vien-thiep: #E6D9C3;
+  --viet-tay: 'Dancing Script', 'Playfair Display', cursive; --em: cubic-bezier(.2, .7, .2, 1); --em-vao-ra: cubic-bezier(.65, 0, .35, 1); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--nen); color: var(--chu); font: 16px/1.6 var(--than); }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
-h1, h2, h3 { font-family: var(--tieu); font-weight: 600; line-height: 1.2; margin: 0 0 .5em; }
+h1, h2, h3 { font-family: var(--tieu); font-weight: 600; line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; } /* không để một chữ lẻ loi ở dòng cuối */
+p { text-wrap: pretty; }
+[data-zalo-so] { white-space: nowrap; } /* số điện thoại không bị ngắt giữa dòng */
 h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
 .giua { text-align: center; justify-content: center; } .phu { color: var(--phu); }
 
@@ -14,14 +20,6 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
 .nut-vien { background: transparent; color: var(--nhan); }
 .nut-nho { min-height: 38px; padding: 6px 16px; font-size: .88rem; }
 .hang-nut { display: flex; flex-wrap: wrap; gap: 10px; }
-
-.dau-trang { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px;
-  background: rgba(251,246,241,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--vien); }
-.logo { text-decoration: none; display: flex; align-items: center; gap: 6px; font-size: 1.05rem; }
-.logo span { color: var(--nhan); font-size: 1.4rem; }
-.dau-trang nav { display: none; gap: 22px; font-size: .92rem; }
-.dau-trang nav a { text-decoration: none; color: var(--phu); }
-@media (min-width: 820px) { .dau-trang { padding: 12px 40px; } .dau-trang nav { display: flex; } }
 
 .mo-dau { display: grid; gap: 32px; padding: 40px 16px 24px; max-width: 1120px; margin: 0 auto; align-items: center; }
 .nhan { text-transform: uppercase; letter-spacing: .25em; font-size: .78rem; color: var(--vang); font-weight: 600; margin: 0 0 10px; }
@@ -33,6 +31,14 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
 .dien-thoai { width: 300px; height: 610px; margin: 0 auto; border-radius: 40px; border: 10px solid #231b1a; overflow: hidden; background: #000;
   box-shadow: 0 30px 60px rgba(70,30,30,.25); }
 .dien-thoai iframe { width: 375px; height: 790px; border: 0; transform: scale(.7467); transform-origin: 0 0; }
+@media (max-width: 599px) {
+  /* điện thoại: nút chính trọn hàng, hai nút phụ chia đôi hàng dưới; khung thiệp mẫu nhỏ lại cho đỡ dài */
+  .mo-dau .hang-nut { display: grid; grid-template-columns: 1fr 1fr; }
+  .mo-dau .hang-nut .nut { padding: 10px 12px; }
+  .mo-dau .hang-nut .nut:first-child { grid-column: 1 / -1; }
+  .dien-thoai { width: 250px; height: 505px; border-radius: 34px; }
+  .dien-thoai iframe { transform: scale(.6133); } /* 230px khung trong / 375px */
+}
 @media (min-width: 900px) { .mo-dau { grid-template-columns: 1.2fr 1fr; padding: 70px 40px 40px; } }
 
 .khoi { max-width: 1120px; margin: 0 auto; padding: 56px 16px; }
@@ -48,22 +54,14 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
 .anh-mau:hover img { transform: scale(1.03); }
 .the-mau h3 { margin: 14px 0 4px; font-size: 1.3rem; }
 .the-mau p { color: var(--phu); font-size: .9rem; margin: 0 0 12px; min-height: 2.9em; }
+/* điện thoại: 16 mẫu thành dải vuốt ngang thay vì 16 thẻ xếp dọc (dài hơn 8000px) */
+@media (max-width: 599px) {
+  .luoi-mau { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+    margin: 22px -16px 0; padding: 4px 16px 18px; scrollbar-width: none; }
+  .luoi-mau::-webkit-scrollbar { display: none; }
+  .the-mau { flex: 0 0 min(80vw, 300px); scroll-snap-align: start; }
+}
 
-.luoi-gia { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 34px; align-items: stretch; }
-.goi { background: var(--giay); border: 1px solid var(--vien); border-radius: 20px; padding: 28px 22px 22px; display: flex; flex-direction: column; position: relative; }
-.goi.noi-bat { border: 2px solid var(--nhan); box-shadow: 0 16px 40px rgba(168,36,58,.12); }
-.nhan-goi { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; background: var(--nhan); color: #fff; font-size: .75rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin: 0; }
-.goi .nut { margin-top: auto; }
-@media (max-width: 859px) { .luoi-gia { gap: 26px; } }
-.goi h3 { font-size: 1.4rem; margin: 0; }
-.gia { font-size: 2rem; font-weight: 700; color: var(--nhan); margin: 4px 0 12px; }
-.goi ul { padding: 0; list-style: none; margin: 0 0 22px; display: grid; gap: 8px; font-size: .93rem; }
-.goi li { padding-left: 22px; position: relative; } .goi li::before { content: '✓'; position: absolute; left: 0; color: var(--nhan); font-weight: 700; }
-
-.buoc { list-style: none; padding: 0; counter-reset: b; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 26px 0; }
-.buoc li { counter-increment: b; background: var(--giay); border: 1px solid var(--vien); border-radius: 16px; padding: 18px 18px 14px 62px; position: relative; }
-.buoc li::before { content: counter(b); position: absolute; left: 16px; top: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--nhan-nhat); color: var(--nhan); display: grid; place-items: center; font-weight: 700; }
-.buoc p { margin: 4px 0 0; color: var(--phu); font-size: .92rem; }
 .the-zalo { background: var(--nhan-nhat); border-radius: 20px; padding: 24px 18px; text-align: center; }
 .mau-tin { background: var(--giay); border: 1px dashed var(--nhan); border-radius: 12px; padding: 12px; margin: 10px auto 16px; max-width: 520px; font-weight: 500; }
 
