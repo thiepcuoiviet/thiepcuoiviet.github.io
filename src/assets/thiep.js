@@ -348,7 +348,25 @@
         (t ? '<p class="bia-ngay">' + hai(t.d) + ' . ' + hai(t.mo) + ' . ' + t.y + '</p>' : '') +
         (khach ? '<div class="bia-khach"><small>Trân trọng kính mời</small><strong>' + esc(khach) + '</strong></div>' : '') +
         '<button class="nut nut-mo" id="nut-mo" type="button">Mở thiệp</button>' +
-      '</div></div>';
+      '</div>' + (m === 'do-do' ? phongThuBia(cfg, khach, t) : '') + '</div>';
+  }
+
+  // Đỏ Đô: thiệp nằm trong phong thư dán sáp. Ngoài phong thư vẫn đủ tên, ngày, tên khách; chạm dấu sáp thì nắp mở, thiệp rút lên.
+  function phongThuBia(cfg, khach, t) {
+    return '<div class="bt" id="bt">' +
+      '<div class="bt-dau"><p class="bia-nhan">' + esc(cfg.tieuDeBia || 'Thiệp mời cưới') + '</p>' +
+        '<p class="bt-ten"><span>' + esc(cfg.chuRe.ten) + '</span><em>&amp;</em><span>' + esc(cfg.coDau.ten) + '</span></p>' +
+        (t ? '<p class="bt-ngay">' + hai(t.d) + ' . ' + hai(t.mo) + ' . ' + t.y + '</p>' : '') + '</div>' +
+      '<div class="bt-bi">' +
+        '<div class="bt-sau"></div>' +
+        '<svg class="bt-truoc" viewBox="0 0 800 560" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L400 230L800 0V560H0Z" fill="#efe3d1"/><path d="M0 560L400 215L800 560Z" fill="#f8f1e6"/>' +
+          '<path d="M0 0L400 230L800 0M0 560L400 215L800 560" fill="none" stroke="#d9c4a2" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>' +
+        '<svg class="bt-nap" viewBox="0 0 800 340" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H800L432 322Q400 344 368 322Z" fill="#f4ebdd"/>' +
+          '<path d="M0 0L368 322Q400 344 432 322L800 0" fill="none" stroke="#cdb48c" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>' +
+        '<p class="bt-kinh-gui">' + (khach ? '<small>Trân trọng kính mời</small><strong>' + esc(khach) + '</strong>' : '<small>Thiệp mời</small>') + '</p>' +
+        '<button class="bt-mo" id="bt-mo" type="button" aria-label="Mở phong thư"><span class="bt-sap" aria-hidden="true">♥</span></button>' +
+      '</div>' +
+      '<p class="bt-goi-y" aria-hidden="true">Chạm dấu sáp để mở thiệp</p></div>';
   }
 
   function phanDau(cfg) {
@@ -935,6 +953,14 @@
         if (cfg.nhac && cfg.nhac.tuPhat !== false) batNhac(true);
         setTimeout(function () { bia.remove(); }, 1100);
       });
+      var nutBt = document.getElementById('bt-mo');
+      if (nutBt) nutBt.addEventListener('click', function () {
+        // thiệp bắt đầu thu nhỏ ở giữa phong thư: đo khoảng lệch từ tâm thiệp tới tâm phong thư
+        var the = bia.querySelector('.bia-noi-dung'), a = the.getBoundingClientRect(), b = bia.querySelector('.bt-bi').getBoundingClientRect();
+        the.style.setProperty('--dy', Math.round(b.top + b.height / 2 - a.top - a.height / 2) + 'px');
+        bia.classList.add('bt-mo-ra');
+        setTimeout(function () { document.getElementById('nut-mo').focus({ preventScroll: true }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2400);
+      });
     } else document.body.classList.remove('dang-bia');
 
     // nhạc
@@ -1109,7 +1135,7 @@
   function hieuUngBay(hu) {
     var cu = document.getElementById('lop-bay'); if (cu) cu.remove();
     if (!hu.bay || hu.bay === 'khong' || GIAM_CHUYEN_DONG) return;
-    var n = { it: 9, vua: 16, nhieu: 28 }[hu.matDo] || 16, lop = document.createElement('div'), html = '';
+    var n = Math.round(({ it: 9, vua: 16, nhieu: 28 }[hu.matDo] || 16) * (matchMedia('(max-width: 899px), (pointer: coarse)').matches ? .6 : 1)), lop = document.createElement('div'), html = '';
     lop.id = 'lop-bay'; lop.className = 'lop-bay'; lop.setAttribute('aria-hidden', 'true');
     for (var i = 0; i < n; i++) {
       var loai = hu.bay === 'hoa-tim' ? (i % 2 ? 'tim' : 'hoa') : hu.bay;

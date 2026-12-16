@@ -1,4 +1,4 @@
-/* Bộ sưu tập thiệp ở trang bán hàng: nhẫn cưới vàng → dải thiệp cuộn ngang → lời kết; hộp xem trước toàn màn hình.
+/* Bộ sưu tập thiệp ở trang bán hàng: dải thiệp cuộn ngang → lời kết; hộp xem trước toàn màn hình.
    Mặc định (không JS, không GSAP, giảm chuyển động, điện thoại) là dải thiệp vuốt ngang bằng cuộn gốc của trình duyệt.
    bo-suu-tap.js thêm .bst-ghim trên màn hình lớn để ghim mục và cuộn ngang theo cuộn dọc. */
 
@@ -26,25 +26,7 @@ html::-webkit-scrollbar-thumb:hover { background: #87371F; }
   background: linear-gradient(180deg, rgba(245, 239, 229, .78), rgba(245, 239, 229, .6) 45%, rgba(245, 239, 229, .82)); }
 .bst-nen-sang { position: absolute; inset: -20%; z-index: 1; background: radial-gradient(28% 32% at 50% 42%, rgba(255, 247, 228, .75), transparent 70%); }
 
-/* ---------- 1. nhẫn cưới ---------- */
-.bst-nhan { position: relative; height: 100vh; height: 100svh; }
-.bst-nhan-san { position: relative; height: 100%; overflow: hidden; }
-.bst-nhan-ve { position: absolute; inset: 0; display: grid; place-items: center; }
-.bst-nhan-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; }
-.bst-nhan-ve.co-gl .bst-nhan-canvas { opacity: 1; }
-.bst-nhan-ve.co-gl .bst-nhan-css { opacity: 0; }
-/* nhẫn CSS: hiện khi chưa tải xong hoặc máy không có WebGL */
-.bst-nhan-css { width: min(46vmin, 380px); aspect-ratio: 1; border-radius: 50%; margin-top: 18vh; transition: opacity .8s;
-  background: conic-gradient(from 30deg, #8a6a32, #f7e3a8, #b98d3f, #fff2c9, #9c7633, #ebcb80, #8a6a32);
-  -webkit-mask: radial-gradient(farthest-side, transparent 86%, #000 87%); mask: radial-gradient(farthest-side, transparent 86%, #000 87%);
-  transform: perspective(900px) translateY(var(--bst-y, 0)) rotateX(var(--bst-nghieng, 22deg)) rotateY(var(--bst-quay, 90deg)) scale(var(--bst-to, 1)); }
-.bst-nhan-chu { position: absolute; left: 0; right: 0; top: max(96px, 14vh); padding: 0 var(--bst-le); text-align: center; }
-.bst-nhan-chu h2 { text-align: center; font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: 1.1; margin: 0 auto; max-width: 16ch; }
-.bst-nhan-chu h2 em { display: block; }
-.bst-cuon { position: absolute; left: 50%; bottom: 28px; margin: 0; transform: translateX(-50%); font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--bst-vang-chu); }
-.bst-cuon::after { content: ''; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--bst-vang-dam), transparent); }
-
-/* ---------- 2. dải thiệp ---------- */
+/* ---------- 1. dải thiệp ---------- */
 .bst-trien-lam { position: relative; padding: 72px 0 24px; }
 .bst-tl-dau { padding: 0 var(--bst-le); margin-bottom: 24px; }
 .bst-tl-dau h2 { font-size: clamp(1.9rem, 4vw, 3rem); margin: 0 0 8px; }
@@ -139,7 +121,7 @@ html::-webkit-scrollbar-thumb:hover { background: #87371F; }
 .bst-ghim .bst-the { --the-rong: clamp(230px, calc((100vh - 470px) * .75 + 32px), 320px); }
 @media (min-width: 900px) and (max-width: 1199px) { .bst-ghim .bst-the { --the-rong: clamp(220px, calc((100vh - 470px) * .75 + 32px), 280px); } }
 
-/* ---------- 3. lời kết ---------- */
+/* ---------- 2. lời kết ---------- */
 .bst-ket { position: relative; min-height: 90vh; display: grid; place-items: center; padding: 120px 16px 140px; text-align: center;
   background: linear-gradient(180deg, transparent, rgba(245, 239, 229, .55) 45%, var(--nen, #fbf6f1) 100%); }
 .bst-ket-trong { max-width: 680px; }
@@ -157,8 +139,7 @@ html::-webkit-scrollbar-thumb:hover { background: #87371F; }
 .bst-nut-chinh:focus-visible, .bst-nut-phu:focus-visible { outline: 2px solid var(--bst-vang-chu); outline-offset: 3px; }
 
 @media (max-width: 899px) {
-  .bst-nen-anh { filter: blur(1px); }
-  .bst-nhan-css { margin-top: 22vh; }
+  .bst-nen-anh { filter: none; } /* điện thoại: ảnh nền không làm mờ, không phóng theo cuộn (đỡ vẽ lại) */
   .bst-ket { min-height: 0; padding: 96px 16px 110px; }
 }
 

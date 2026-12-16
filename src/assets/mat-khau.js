@@ -5,7 +5,7 @@
   var NHAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.3 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   var st = document.createElement('style');
   st.textContent = '.o-mat-khau{position:relative;display:block}.o-mat-khau input{padding-right:44px!important;width:100%}' +
-    '.nut-mat{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;' +
+    '.nut-mat{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;' +
     'border:0;border-radius:8px;background:transparent;color:#7a6d66;cursor:pointer;padding:0}' +
     '.nut-mat:hover{background:rgba(0,0,0,.05);color:#2b2523}.nut-mat:focus-visible{outline:2px solid #a8243a;outline-offset:1px}' +
     '.nut-mat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';

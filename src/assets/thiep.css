@@ -478,6 +478,49 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pb-dau { position: absolute; left: 50%; top: 71%; width: 62px; height: 62px; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #f3d48f, #c4943f 60%, #8f6624); box-shadow: 0 4px 10px rgba(0,0,0,.35), inset 0 0 0 5px rgba(255,235,180,.35);
   display: grid; place-items: center; color: #8a5f1f; font-size: 1.6rem; }
+/* bìa Đỏ Đô: phong thư dán sáp (thiep.js phongThuBia). .bt-mo-ra: nắp mở → thiệp rút lên → phong thư rơi xuống → thiệp về giữa.
+   Thẻ thiệp và các mảnh phong thư cùng một lớp xếp chồng: thiệp nằm giữa lưng (1) và túi trước (3) khi đang rút ra. */
+[data-mau=do-do] .bia-noi-dung { z-index: 2; visibility: hidden; transform: translateY(var(--dy, 0px)) scale(.36); }
+[data-mau=do-do] .bt-mo-ra .bia-noi-dung { visibility: visible; transform: none; z-index: 6; animation: bt-rut 1.7s .55s cubic-bezier(.45,0,.25,1) both; }
+@keyframes bt-rut {
+  0% { visibility: visible; z-index: 2; transform: translateY(var(--dy, 0px)) scale(.36); }
+  45% { z-index: 2; transform: translateY(calc(var(--dy, 0px) - 50%)) scale(.36); }
+  46% { z-index: 6; transform: translateY(calc(var(--dy, 0px) - 50%)) scale(.36); }
+  100% { z-index: 6; transform: none; }
+}
+.bt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 3.5vh, 34px); padding: 24px 16px; pointer-events: none; }
+.bt-dau, .bt-goi-y { position: relative; z-index: 5; text-align: center; color: #f3dcae; transition: opacity .5s, transform .6s; }
+.bt-dau .bia-nhan { color: #e2c08a; margin-bottom: 10px; }
+.bt-ten { margin: 0; display: flex; flex-direction: column; font: 500 clamp(2.2rem, 9vw, 3rem)/1.1 var(--font-ten); color: #fbe9c6; }
+.bt-ten em { font: 400 .75em/1 'Imperial Script', cursive; color: #d8b072; }
+.bt-ngay { margin: 10px 0 0; letter-spacing: .25em; font-size: .95rem; }
+.bt-goi-y { margin: 0; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #e2c08a; }
+.bt-bi { position: relative; flex: none; width: min(88vw, 420px); aspect-ratio: 10 / 7; transition: transform 1s cubic-bezier(.5,0,.75,0) 1.35s, opacity .6s 1.6s; }
+.bt-sau { position: absolute; inset: 0; z-index: 1; border-radius: 6px; background: linear-gradient(180deg, #e6d6bd, #f1e6d4); box-shadow: 0 30px 60px -24px rgba(0,0,0,.6); }
+.bt-truoc { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; border-radius: 6px; }
+.bt-nap { position: absolute; left: 0; top: 0; z-index: 4; width: 100%; height: 60.7%; transform-origin: 50% 0; transform: perspective(1200px) rotateX(0);
+  filter: drop-shadow(0 3px 3px rgba(60,20,20,.18)); transition: transform .85s cubic-bezier(.6,0,.3,1), z-index 0s linear .42s; }
+.bt-kinh-gui { position: absolute; z-index: 4; left: 10%; right: 10%; bottom: 7%; margin: 0; text-align: center; color: var(--chu); pointer-events: none; }
+.bt-kinh-gui small { display: block; font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--phu); }
+.bt-kinh-gui strong { display: block; font: 500 1.3rem/1.25 var(--font-tieu); overflow-wrap: anywhere; }
+.bt-mo { position: absolute; inset: 0; z-index: 5; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 6px; }
+.bt-mo:focus-visible { outline: 2px solid #f3dcae; outline-offset: 6px; }
+.bt-sap { position: absolute; left: 50%; top: 58%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 1.6rem; color: #8a5f1f; background: radial-gradient(circle at 35% 30%, #f3d48f, #c4943f 60%, #8f6624);
+  box-shadow: 0 5px 12px rgba(0,0,0,.35), inset 0 0 0 5px rgba(255,235,180,.35); transition: transform .4s cubic-bezier(.3,1.4,.5,1), opacity .4s;
+  animation: nhip 2.2s ease-in-out infinite; }
+.bt-mo:hover .bt-sap { transform: scale(1.06); }
+.bt-mo-ra .bt { pointer-events: none; }
+.bt-mo-ra .bt-mo { visibility: hidden; }
+.bt-mo-ra .bt-sap { opacity: 0; transform: scale(.6); }
+.bt-mo-ra .bt-dau, .bt-mo-ra .bt-goi-y { opacity: 0; transform: translateY(-10px); }
+.bt-mo-ra .bt-nap { z-index: 1; transform: perspective(1200px) rotateX(180deg); }
+.bt-mo-ra .bt-bi { transform: translateY(85vh); opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  [data-mau=do-do] .bt-mo-ra .bia-noi-dung { animation: none; }
+  .bt-sap { animation: none; }
+  .bt-mo-ra .bt { display: none; }
+}
 [data-mau=do-do] .loi-moi { background: #6e1423; color: #f6e7d8; margin: 0 16px; border-radius: 22px; --chu: #f6e7d8; --nhan: #f6e7d8; --phu: #e2c6b6; --vien: rgba(246,231,216,.3); --nhan2: #d8b072; }
 [data-mau=do-do] .loi-moi::before { content: 'Thông tin lễ cưới'; display: block; font: 600 1.15rem 'Noto Serif', serif; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 18px; }
 [data-mau=do-do] .hai-ho .ho + .ho, [data-mau=xanh-reu] .hai-ho .ho + .ho { border-left: 1px solid var(--vien); }
@@ -1029,6 +1072,11 @@ html[data-mau=mai-lan] body { background: radial-gradient(circle at 50% 0, #6a14
 [data-mau=mai-lan] .tg-anh { background: #fff; }
 @media (min-width: 600px) { .vk-khung { width: min(60%, 380px); } .ml-khung { width: min(58%, 380px); } .ml-dau { top: 22px; } }
 @media (prefers-reduced-motion: reduce) { .vk-mo { animation: none; } }
+/* điện thoại: đốm mờ nền đứng yên, hạt bay bỏ filter (đỡ tính lại làm mờ mỗi khung hình) */
+@media (max-width: 899px), (pointer: coarse) {
+  .vk-mo { animation: none; }
+  .bay-sao svg, .bay-tuyet svg { filter: none; }
+}
 
 /* ================= Vòng Hoa: hồng tím phấn, ảnh tròn trong vòng hoa màu nước, ngày cưới chữ nghiêng lớn ================= */
 [data-mau=vong-hoa] { --ngoai: #e9dde2; --giay: #fbf7f8; --chu: #5b595a; --phu: #8d7f85; --nhan: #a88290; --nhan2: #c9b5b6;
@@ -1120,7 +1168,7 @@ html[data-mau=vong-hoa] body { background: linear-gradient(#efe5e9, #e4d5db) fix
 .cuoi::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--nen-cuoi, none) 0 0 / 420px 420px repeat; }
 
 /* ---------- Danh sách lời chúc cuối thiệp ---------- */
-.luu-but .xem-lc { display: inline-block; margin-top: 18px; color: var(--nhan); font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
+.luu-but .xem-lc { display: inline-block; margin-top: 8px; padding: 10px 0; color: var(--nhan); font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
 .ds-lc-cuoi .ds-loi-chuc { max-height: none; overflow: visible; margin-top: 18px; gap: 14px; }
 .ds-lc-cuoi .loi-chuc { position: relative; display: flex; flex-direction: column; padding: 18px 18px 14px 46px; background: var(--o-nen); box-shadow: 0 8px 20px -16px rgba(0,0,0,.35); }
 .ds-lc-cuoi .loi-chuc::before { content: '\201C'; position: absolute; left: 14px; top: 6px; font-family: Georgia, serif; font-size: 2.6rem; line-height: 1; color: var(--nhan); opacity: .35; }

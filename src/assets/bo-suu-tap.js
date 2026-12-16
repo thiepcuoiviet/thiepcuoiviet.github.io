@@ -1,22 +1,12 @@
 /* Bộ sưu tập thiệp ở trang bán hàng: chuyển động theo cuộn bằng GSAP + ScrollTrigger (CDN).
-   - Màn hình lớn: ghim mục nhẫn (nhẫn quay 90° → 180°, phóng to rồi "bay xuyên" qua), rồi ghim dải thiệp chạy ngang theo cuộn dọc.
-   - Điện thoại: không ghim; nhẫn quay theo cuộn, dải thiệp vuốt ngang bằng cuộn gốc (CSS scroll-snap).
+   - Màn hình lớn: ghim dải thiệp chạy ngang theo cuộn dọc.
+   - Điện thoại: không ghim; dải thiệp vuốt ngang bằng cuộn gốc (CSS scroll-snap).
    - Giảm chuyển động hoặc không tải được GSAP: mọi thứ đứng yên, dải thiệp vẫn vuốt ngang được.
    Nghiêng thẻ theo con trỏ chỉ chạy với chuột trên màn hình rộng. */
 (function () {
   var bst = document.getElementById('bo-suu-tap');
   if (!bst) return;
   var GIAM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // trạng thái nhẫn dùng chung với nhan-cuoi.js (độ, và đơn vị của cảnh 3D)
-  var N = window.BST_NHAN = { quay: 135, nghieng: 18, to: 0.72, y: -0.32 };
-  var nhanCss = bst.querySelector('.bst-nhan-css');
-  function veNhan() {
-    nhanCss.style.setProperty('--bst-quay', N.quay + 'deg');
-    nhanCss.style.setProperty('--bst-nghieng', N.nghieng + 'deg');
-    nhanCss.style.setProperty('--bst-to', (N.to / 0.72).toFixed(3));
-    nhanCss.style.setProperty('--bst-y', ((N.y + 0.32) * -40).toFixed(2) + 'vh');
-    if (window.BST_VE_NHAN) window.BST_VE_NHAN();
-  }
 
   /* ---------- nghiêng thẻ theo con trỏ ---------- */
   if (!GIAM && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches) {
@@ -38,7 +28,7 @@
     });
   }
 
-  if (!window.gsap || !window.ScrollTrigger) { veNhan(); return; } // CDN lỗi: bản tĩnh
+  if (!window.gsap || !window.ScrollTrigger) return; // CDN lỗi: bản tĩnh
   gsap.registerPlugin(ScrollTrigger);
   var ray = bst.querySelector('.bst-ray'), hang = bst.querySelector('.bst-hang'), trienLam = bst.querySelector('.bst-trien-lam');
   var nenAnh = bst.querySelector('.bst-nen-anh'), nenSang = bst.querySelector('.bst-nen-sang');
@@ -54,30 +44,14 @@
       giam: '(prefers-reduced-motion: reduce)'
     }, function (ctx) {
       var c = ctx.conditions;
-      if (c.giam) { Object.assign(N, { quay: 135, nghieng: 18, to: 0.72, y: -0.32 }); veNhan(); return; }
-      Object.assign(N, { quay: 90, nghieng: 22, to: 0.72, y: -0.32 });
+      if (c.giam) return;
 
-      /* 1. nhẫn: quay 90° → 180°, nghiêng về chính diện, phóng to rồi mờ đi để lộ bộ sưu tập */
-      gsap.timeline({
-        defaults: { ease: 'none' }, onUpdate: veNhan,
-        scrollTrigger: c.lon ? { trigger: '.bst-nhan', start: 'top top', end: '+=150%', pin: true, scrub: 0.8 }
-                             : { trigger: '.bst-nhan', start: 'top top', end: 'bottom top', scrub: 0.6 }
-      })
-        .to(N, { quay: 180, duration: 1, ease: 'power1.inOut' }, 0)
-        .to(N, { nghieng: 0, duration: 0.6, ease: 'power1.out' }, 0)
-        .to(N, { y: 0, duration: 0.5, ease: 'power1.inOut' }, 0)
-        .to(N, { to: c.lon ? 9 : 4, duration: 0.55, ease: 'power3.in' }, 0.45)
-        .to('.bst-nhan-chu', { autoAlpha: 0, y: -50, duration: 0.3 }, 0)
-        .to('.bst-cuon', { autoAlpha: 0, duration: 0.08 }, 0)
-        .to('.bst-nhan-ve', { autoAlpha: 0, duration: 0.12 }, 0.88);
-      veNhan();
-
-      /* 2. dải thiệp */
+      /* 1. dải thiệp */
       gsap.from(bst.querySelectorAll('.bst-tl-dau > *'), { opacity: 0, y: 30, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: trienLam, start: 'top 75%' } });
 
-      /* 3. lời kết: chữ hiện dần, ảnh nền nhích gần lại rồi hoà vào nền trang */
+      /* 2. lời kết: chữ hiện dần, ảnh nền nhích gần lại rồi hoà vào nền trang */
       gsap.fromTo('.bst-ket-trong', { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.bst-ket', start: 'top 85%', end: 'top 40%', scrub: 0.6 } });
-      gsap.to(nenAnh, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: '.bst-ket', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+      if (c.lon) gsap.to(nenAnh, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: '.bst-ket', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
       if (!c.lon) return;
       bst.classList.add('bst-ghim'); // đổi bố cục trước khi đo
