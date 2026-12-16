@@ -1072,6 +1072,11 @@ html[data-mau=mai-lan] body { background: radial-gradient(circle at 50% 0, #6a14
 [data-mau=mai-lan] .tg-anh { background: #fff; }
 @media (min-width: 600px) { .vk-khung { width: min(60%, 380px); } .ml-khung { width: min(58%, 380px); } .ml-dau { top: 22px; } }
 @media (prefers-reduced-motion: reduce) { .vk-mo { animation: none; } }
+/* điện thoại: đốm mờ nền đứng yên, hạt bay bỏ filter (đỡ tính lại làm mờ mỗi khung hình) */
+@media (max-width: 899px), (pointer: coarse) {
+  .vk-mo { animation: none; }
+  .bay-sao svg, .bay-tuyet svg { filter: none; }
+}
 
 /* ================= Vòng Hoa: hồng tím phấn, ảnh tròn trong vòng hoa màu nước, ngày cưới chữ nghiêng lớn ================= */
 [data-mau=vong-hoa] { --ngoai: #e9dde2; --giay: #fbf7f8; --chu: #5b595a; --phu: #8d7f85; --nhan: #a88290; --nhan2: #c9b5b6;

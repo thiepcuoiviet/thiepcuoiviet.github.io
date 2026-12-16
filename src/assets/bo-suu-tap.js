@@ -51,7 +51,7 @@
 
       /* 2. lời kết: chữ hiện dần, ảnh nền nhích gần lại rồi hoà vào nền trang */
       gsap.fromTo('.bst-ket-trong', { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.bst-ket', start: 'top 85%', end: 'top 40%', scrub: 0.6 } });
-      gsap.to(nenAnh, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: '.bst-ket', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+      if (c.lon) gsap.to(nenAnh, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: '.bst-ket', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
       if (!c.lon) return;
       bst.classList.add('bst-ghim'); // đổi bố cục trước khi đo

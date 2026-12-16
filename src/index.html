@@ -23,6 +23,9 @@
 <link rel="stylesheet" href="/assets/tinh-nang.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="image" href="/assets/demo/nen-cuoi.webp" type="image/webp">
+<script>/* màn chào phong thư: lần đầu trong phiên, không giảm chuyển động; đặt lớp sớm để lớp che hiện trước nội dung trang */
+try { if (!sessionStorage.getItem('daChao') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('co-chao'); sessionStorage.setItem('daChao', '1'); } } catch (e) {}
+</script>
 </head>
 <body>
 <header class="dt">
@@ -49,6 +52,91 @@
     <div class="dt-hac" aria-hidden="true"><span class="dt-hac-con dt-hac-trai"><svg class="dt-hac-svg" viewBox="0 -14 170 134"><path class="hac-mut hac-xa" transform="translate(88 55) rotate(22)" d="M0 0C4.6 -12.32 3.58 -37.83 0 -44C-3.58 -37.83 -4.6 -12.32 0 0Z"/><path class="hac-mut hac-xa" transform="translate(88 55) rotate(15)" d="M0 0C4.6 -11.59 3.58 -35.60 0 -41.4C-3.58 -35.60 -4.6 -11.59 0 0Z"/><path class="hac-mut hac-xa" transform="translate(88 55) rotate(8)" d="M0 0C4.6 -10.86 3.58 -33.36 0 -38.8C-3.58 -33.36 -4.6 -10.86 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(1)" d="M0 0C4.6 -10.13 3.58 -31.13 0 -36.2C-3.58 -31.13 -4.6 -10.13 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(-6)" d="M0 0C4.6 -9.40 3.58 -28.89 0 -33.6C-3.58 -28.89 -4.6 -9.40 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(-13)" d="M0 0C4.6 -8.68 3.58 -26.66 0 -31C-3.58 -26.66 -4.6 -8.68 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(-20)" d="M0 0C4.6 -7.95 3.58 -24.42 0 -28.4C-3.58 -24.42 -4.6 -7.95 0 0Z"/><path class="hac-chan" d="M74 70L36 96M80 71L44 101M36 96l-6 1M36 96l-4 4M44 101l-6 1M44 101l-4 4"/><path class="hac-mut" d="M60 66C50 64 40 68 33 76C44 74 52 72 63 70ZM62 68C53 70 46 76 42 84C51 80 58 76 66 71Z"/><path class="hac-than" d="M58 66C66 54 92 51 106 57C111 59 110 66 103 68C90 74 70 74 58 66Z"/><path class="hac-mut" transform="translate(82 57) rotate(6)" d="M0 0C5.2 -18.48 4.05 -56.76 0 -66C-4.05 -56.76 -5.2 -18.48 0 0Z"/><path class="hac-mut" transform="translate(82 57) rotate(-1.5)" d="M0 0C5.2 -17.41 4.05 -53.49 0 -62.2C-4.05 -53.49 -5.2 -17.41 0 0Z"/><path class="hac-mut" transform="translate(82 57) rotate(-9)" d="M0 0C5.2 -16.35 4.05 -50.22 0 -58.4C-4.05 -50.22 -5.2 -16.35 0 0Z"/><path class="hac-mut" transform="translate(82 57) rotate(-16.5)" d="M0 0C5.2 -15.28 4.05 -46.95 0 -54.6C-4.05 -46.95 -5.2 -15.28 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-24)" d="M0 0C5.2 -14.22 4.05 -43.68 0 -50.8C-4.05 -43.68 -5.2 -14.22 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-31.5)" d="M0 0C5.2 -13.16 4.05 -40.42 0 -47C-4.05 -40.42 -5.2 -13.16 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-39)" d="M0 0C5.2 -12.09 4.05 -37.15 0 -43.2C-4.05 -37.15 -5.2 -12.09 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-46.5)" d="M0 0C5.2 -11.03 4.05 -33.88 0 -39.40C-4.05 -33.88 -5.2 -11.03 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-54)" d="M0 0C5.2 -9.96 4.05 -30.61 0 -35.6C-4.05 -30.61 -5.2 -9.96 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-61.5)" d="M0 0C5.2 -8.90 4.05 -27.34 0 -31.80C-4.05 -27.34 -5.2 -8.90 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-8)" d="M0 0C6.2 -7.56 4.83 -23.22 0 -27C-4.83 -23.22 -6.2 -7.56 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-18)" d="M0 0C6.2 -7.11 4.83 -21.84 0 -25.4C-4.83 -21.84 -6.2 -7.11 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-28)" d="M0 0C6.2 -6.66 4.83 -20.46 0 -23.8C-4.83 -20.46 -6.2 -6.66 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-38)" d="M0 0C6.2 -6.21 4.83 -19.09 0 -22.2C-4.83 -19.09 -6.2 -6.21 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-48)" d="M0 0C6.2 -5.76 4.83 -17.71 0 -20.6C-4.83 -17.71 -6.2 -5.76 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-58)" d="M0 0C6.2 -5.32 4.83 -16.34 0 -19C-4.83 -16.34 -6.2 -5.32 0 0Z"/><path class="hac-co" d="M103 59C114 55 120 47 124 39C127 33 131 29 137 29"/><ellipse class="hac-than" cx="139" cy="29.5" rx="5.2" ry="4.4"/><path class="hac-mo" d="M143.5 28.2L166 33.5L143.6 31.8Z"/><circle class="hac-mao" cx="139.5" cy="25.6" r="2.6"/><circle class="hac-mat" cx="141" cy="28.6" r=".9"/></svg></span><span class="dt-hac-tim">♥</span><span class="dt-hac-con dt-hac-phai"><svg class="dt-hac-svg" viewBox="0 -14 170 134"><path class="hac-mut hac-xa" transform="translate(88 55) rotate(22)" d="M0 0C4.6 -12.32 3.58 -37.83 0 -44C-3.58 -37.83 -4.6 -12.32 0 0Z"/><path class="hac-mut hac-xa" transform="translate(88 55) rotate(15)" d="M0 0C4.6 -11.59 3.58 -35.60 0 -41.4C-3.58 -35.60 -4.6 -11.59 0 0Z"/><path class="hac-mut hac-xa" transform="translate(88 55) rotate(8)" d="M0 0C4.6 -10.86 3.58 -33.36 0 -38.8C-3.58 -33.36 -4.6 -10.86 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(1)" d="M0 0C4.6 -10.13 3.58 -31.13 0 -36.2C-3.58 -31.13 -4.6 -10.13 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(-6)" d="M0 0C4.6 -9.40 3.58 -28.89 0 -33.6C-3.58 -28.89 -4.6 -9.40 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(-13)" d="M0 0C4.6 -8.68 3.58 -26.66 0 -31C-3.58 -26.66 -4.6 -8.68 0 0Z"/><path class="hac-long-vu hac-xa" transform="translate(88 55) rotate(-20)" d="M0 0C4.6 -7.95 3.58 -24.42 0 -28.4C-3.58 -24.42 -4.6 -7.95 0 0Z"/><path class="hac-chan" d="M74 70L36 96M80 71L44 101M36 96l-6 1M36 96l-4 4M44 101l-6 1M44 101l-4 4"/><path class="hac-mut" d="M60 66C50 64 40 68 33 76C44 74 52 72 63 70ZM62 68C53 70 46 76 42 84C51 80 58 76 66 71Z"/><path class="hac-than" d="M58 66C66 54 92 51 106 57C111 59 110 66 103 68C90 74 70 74 58 66Z"/><path class="hac-mut" transform="translate(82 57) rotate(6)" d="M0 0C5.2 -18.48 4.05 -56.76 0 -66C-4.05 -56.76 -5.2 -18.48 0 0Z"/><path class="hac-mut" transform="translate(82 57) rotate(-1.5)" d="M0 0C5.2 -17.41 4.05 -53.49 0 -62.2C-4.05 -53.49 -5.2 -17.41 0 0Z"/><path class="hac-mut" transform="translate(82 57) rotate(-9)" d="M0 0C5.2 -16.35 4.05 -50.22 0 -58.4C-4.05 -50.22 -5.2 -16.35 0 0Z"/><path class="hac-mut" transform="translate(82 57) rotate(-16.5)" d="M0 0C5.2 -15.28 4.05 -46.95 0 -54.6C-4.05 -46.95 -5.2 -15.28 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-24)" d="M0 0C5.2 -14.22 4.05 -43.68 0 -50.8C-4.05 -43.68 -5.2 -14.22 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-31.5)" d="M0 0C5.2 -13.16 4.05 -40.42 0 -47C-4.05 -40.42 -5.2 -13.16 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-39)" d="M0 0C5.2 -12.09 4.05 -37.15 0 -43.2C-4.05 -37.15 -5.2 -12.09 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-46.5)" d="M0 0C5.2 -11.03 4.05 -33.88 0 -39.40C-4.05 -33.88 -5.2 -11.03 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-54)" d="M0 0C5.2 -9.96 4.05 -30.61 0 -35.6C-4.05 -30.61 -5.2 -9.96 0 0Z"/><path class="hac-long-vu" transform="translate(82 57) rotate(-61.5)" d="M0 0C5.2 -8.90 4.05 -27.34 0 -31.80C-4.05 -27.34 -5.2 -8.90 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-8)" d="M0 0C6.2 -7.56 4.83 -23.22 0 -27C-4.83 -23.22 -6.2 -7.56 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-18)" d="M0 0C6.2 -7.11 4.83 -21.84 0 -25.4C-4.83 -21.84 -6.2 -7.11 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-28)" d="M0 0C6.2 -6.66 4.83 -20.46 0 -23.8C-4.83 -20.46 -6.2 -6.66 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-38)" d="M0 0C6.2 -6.21 4.83 -19.09 0 -22.2C-4.83 -19.09 -6.2 -6.21 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-48)" d="M0 0C6.2 -5.76 4.83 -17.71 0 -20.6C-4.83 -17.71 -6.2 -5.76 0 0Z"/><path class="hac-phu" transform="translate(84 58) rotate(-58)" d="M0 0C6.2 -5.32 4.83 -16.34 0 -19C-4.83 -16.34 -6.2 -5.32 0 0Z"/><path class="hac-co" d="M103 59C114 55 120 47 124 39C127 33 131 29 137 29"/><ellipse class="hac-than" cx="139" cy="29.5" rx="5.2" ry="4.4"/><path class="hac-mo" d="M143.5 28.2L166 33.5L143.6 31.8Z"/><circle class="hac-mao" cx="139.5" cy="25.6" r="2.6"/><circle class="hac-mat" cx="141" cy="28.6" r=".9"/></svg></span></div>
   </div>
 </header>
+<div class="chao" id="chao" aria-hidden="true">
+  <svg class="chao-bi"></svg>
+  <div class="chao-thu"></div>
+  <svg class="chao-truoc"></svg>
+  <svg class="chao-nap"></svg>
+  <svg class="chao-khung"></svg>
+  <div class="dt-hac chao-hac"></div>
+  <p class="chao-ten" data-ten-cua-hang>Thiệp Hỷ Online</p>
+</div>
+<script>
+(function () { // màn chào: đôi hạc bay vào mũi nắp → nắp mở → bức thư (chính là trang) rút ra, phong thư rơi đi → thư mở thành trang; chạm để bỏ qua
+  var goc = document.documentElement, chao = document.getElementById('chao');
+  if (!goc.classList.contains('co-chao')) { chao.remove(); return; }
+  chao.querySelector('.chao-hac').innerHTML = document.querySelector('.dt-hac').innerHTML; // dùng lại đôi hạc của đầu trang
+  veBi(innerWidth, innerHeight); // shortcut: vẽ theo cỡ màn hình lúc vào trang, xoay máy trong 3 giây màn chào thì hình giãn theo
+  var hen = setTimeout(mo, 1700);
+  function mo() {
+    if (chao.classList.contains('chao-mo')) return;
+    clearTimeout(hen);
+    // bức thư là bản sao đầu trang và phần mở đầu, xếp đúng như trang thật: phóng đủ cỡ thì khớp với trang bên dưới
+    var thu = chao.querySelector('.chao-thu');
+    ['.dt', '.mo-dau'].forEach(function (c) { var el = document.querySelector(c); if (el) thu.appendChild(el.cloneNode(true)); });
+    thu.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+    thu.querySelectorAll('iframe').forEach(function (f) { // khung thiệp mẫu: dùng ảnh bìa thay cho tải lại cả trang thiệp
+      var a = document.createElement('img'); a.src = '/assets/mau/song-hy-bia.jpg'; a.alt = ''; a.className = 'chao-anh'; f.replaceWith(a);
+    });
+    var S = .55; // thư thu nhỏ nằm trong lòng phong thư, mép trên ở 12% chiều cao
+    thu.style.setProperty('--tx', innerWidth * (1 - S) / 2 + 'px');
+    thu.style.setProperty('--ty', innerHeight * .12 + 'px');
+    thu.style.setProperty('--s', S);
+    chao.classList.add('chao-mo');
+    setTimeout(function () { chao.classList.add('chao-roi'); }, 1350); // phong thư rơi khi thư đã rút hẳn ra
+    setTimeout(function () { goc.classList.remove('co-chao'); chao.classList.add('chao-tan'); }, 2500); // thư đủ cỡ: lộ trang thật y hệt
+    setTimeout(function () { chao.remove(); }, 3000);
+  }
+  chao.addEventListener('click', mo);
+
+  /* Phong thư ren Âu–Á, vẽ theo px thật để vỏ sò ren tròn đều: mép nắp và mép túi là ren vỏ sò có lỗ xỏ chỉ,
+     mặt nắp phủ hoa ren mờ, khung viền đôi có hồi văn ở bốn góc. */
+  function veBi(W, H) {
+    var T = Math.round(H * 0.54), P = Math.round(H * 0.46), r = W < 600 ? 9 : 12, VANG = '#C6A875', d1, d2;
+    function so(x, y) { return Math.round(x * 10) / 10 + ' ' + Math.round(y * 10) / 10; }
+    // mép ren từ (x1,y1) tới (x2,y2): chuỗi nửa vòng tròn; quet 0 = phồng sang phải hướng đi, 1 = sang trái
+    function ren(x1, y1, x2, y2, quet) {
+      var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), n = Math.max(2, Math.round(L / (2 * r))), d = '', lo = '', i;
+      var nx = (quet ? dy : -dy) / L, ny = (quet ? -dx : dx) / L; // pháp tuyến hướng ra ngoài (phía vỏ sò phồng)
+      for (i = 1; i <= n; i++) {
+        d += 'A' + r + ' ' + r + ' 0 0 ' + quet + ' ' + so(x1 + dx * i / n, y1 + dy * i / n);
+        var gx = x1 + dx * (i - .5) / n, gy = y1 + dy * (i - .5) / n;
+        lo += '<circle cx="' + so(gx + nx * r * .42, gy + ny * r * .42).replace(' ', '" cy="') + '" r="' + (r * .26).toFixed(1) + '"/>' + // lỗ trong vỏ sò
+              '<circle cx="' + so(gx - nx * r * 1.7, gy - ny * r * 1.7).replace(' ', '" cy="') + '" r="' + (r * .16).toFixed(1) + '"/>'; // hàng lỗ xỏ chỉ phía trong
+      }
+      return [d, lo, 'M' + so(x1 - nx * r * 2.6, y1 - ny * r * 2.6) + 'L' + so(x2 - nx * r * 2.6, y2 - ny * r * 2.6)];
+    }
+    // hồi văn góc: đường gấp khúc xoắn vuông, vẽ cho góc trên trái rồi lật sang các góc khác
+    var m = W < 600 ? 12 : 22, k = W < 600 ? 22 : 30;
+    var hv = 'M0 ' + k + 'V0H' + k + 'M' + (k * .3) + ' ' + k + 'V' + (k * .3) + 'H' + k + 'V' + (k * .65) + 'H' + (k * .62) + 'V' + (k * .48);
+    function goc(sx, sy) { return '<path transform="translate(' + (sx < 0 ? W - m - 5 : m + 5) + ' ' + (sy < 0 ? H - m - 5 : m + 5) + ') scale(' + sx + ' ' + sy + ')" d="' + hv + '"/>'; }
+    var tui1 = ren(0, H, W / 2, P, 1), tui2 = ren(W / 2, P, W, H, 1);
+    chao.querySelector('.chao-bi').outerHTML = '<svg class="chao-bi" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+      '<rect width="' + W + '" height="' + H + '" fill="#e2d1b5"/></svg>'; // lòng phong thư, sau bức thư
+    // mặt trước: hai vạt bên và túi dưới, che bức thư khi còn nằm trong phong thư
+    chao.querySelector('.chao-truoc').outerHTML = '<svg class="chao-truoc" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+      '<path d="M0 0L' + so(W / 2, H / 2) + 'L0 ' + H + 'ZM' + W + ' 0L' + so(W / 2, H / 2) + 'L' + W + ' ' + H + 'Z" fill="#f3e9d8"/>' +
+      '<path d="M0 0L' + so(W / 2, H / 2) + 'L' + W + ' 0" fill="none" stroke="' + VANG + '" opacity=".5"/>' +
+      '<path d="M0 ' + H + tui1[0] + tui2[0] + 'Z" fill="#ede0ca" stroke="' + VANG + '"/>' +
+      '<g fill="none" stroke="' + VANG + '" stroke-width=".9">' + tui1[1] + tui2[1] + '</g>' +
+      '<path d="' + tui1[2] + tui2[2] + '" fill="none" stroke="' + VANG + '" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="1.6" opacity=".8"/></svg>';
+    // khung viền đôi và hồi văn bốn góc nằm trên cùng, không bị nắp và túi che
+    chao.querySelector('.chao-khung').outerHTML = '<svg class="chao-khung" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+      '<g fill="none" stroke="' + VANG + '" stroke-width="1"><rect x="' + m + '" y="' + m + '" width="' + (W - 2 * m) + '" height="' + (H - 2 * m) + '" opacity=".75"/>' +
+        '<rect x="' + (m + 5) + '" y="' + (m + 5) + '" width="' + (W - 2 * m - 10) + '" height="' + (H - 2 * m - 10) + '" opacity=".45"/>' +
+        '<g stroke-width="1.5" stroke-linecap="square">' + goc(1, 1) + goc(-1, 1) + goc(1, -1) + goc(-1, -1) + '</g></g></svg>';
+    var nap1 = ren(0, 0, W / 2, T, 0), nap2 = ren(W / 2, T, W, 0, 0), hNap = T + r + 2;
+    chao.querySelector('.chao-nap').outerHTML = '<svg class="chao-nap" viewBox="0 0 ' + W + ' ' + hNap + '" width="' + W + '" height="' + hNap + '">' +
+      '<defs><pattern id="chao-ren" width="34" height="34" patternUnits="userSpaceOnUse"><g fill="none" stroke="' + VANG + '" stroke-width=".8">' +
+        '<circle cx="17" cy="17" r="6.5"/><circle cx="17" cy="17" r="2.2" fill="' + VANG + '"/>' +
+        '<path d="M17 4.5v2.5M17 27v2.5M4.5 17H7M27 17h2.5M8 8l2 2M24 24l2 2M26 8l-2 2M10 24l-2 2"/>' +
+        '<circle cx="0" cy="0" r="2.6"/><circle cx="34" cy="0" r="2.6"/><circle cx="0" cy="34" r="2.6"/><circle cx="34" cy="34" r="2.6"/></g></pattern></defs>' +
+      (d1 = '<path d="M0 0' + nap1[0] + nap2[0] + 'Z" ') + 'fill="#fbf5ea" stroke="' + VANG + '"/>' + d1 + 'fill="url(#chao-ren)" opacity=".28"/>' +
+      '<g fill="none" stroke="' + VANG + '" stroke-width=".9">' + nap1[1] + nap2[1] + '</g>' +
+      '<path d="' + nap1[2] + nap2[2] + '" fill="none" stroke="' + VANG + '" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="1.6" opacity=".8"/></svg>';
+  }
+})();
+</script>
 
 <section class="mo-dau">
   <div class="mo-dau-chu">

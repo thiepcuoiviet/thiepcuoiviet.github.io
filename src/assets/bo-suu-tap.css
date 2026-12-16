@@ -139,7 +139,7 @@ html::-webkit-scrollbar-thumb:hover { background: #87371F; }
 .bst-nut-chinh:focus-visible, .bst-nut-phu:focus-visible { outline: 2px solid var(--bst-vang-chu); outline-offset: 3px; }
 
 @media (max-width: 899px) {
-  .bst-nen-anh { filter: blur(1px); }
+  .bst-nen-anh { filter: none; } /* điện thoại: ảnh nền không làm mờ, không phóng theo cuộn (đỡ vẽ lại) */
   .bst-ket { min-height: 0; padding: 96px 16px 110px; }
 }
 

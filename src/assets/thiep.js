@@ -1135,7 +1135,7 @@
   function hieuUngBay(hu) {
     var cu = document.getElementById('lop-bay'); if (cu) cu.remove();
     if (!hu.bay || hu.bay === 'khong' || GIAM_CHUYEN_DONG) return;
-    var n = { it: 9, vua: 16, nhieu: 28 }[hu.matDo] || 16, lop = document.createElement('div'), html = '';
+    var n = Math.round(({ it: 9, vua: 16, nhieu: 28 }[hu.matDo] || 16) * (matchMedia('(max-width: 899px), (pointer: coarse)').matches ? .6 : 1)), lop = document.createElement('div'), html = '';
     lop.id = 'lop-bay'; lop.className = 'lop-bay'; lop.setAttribute('aria-hidden', 'true');
     for (var i = 0; i < n; i++) {
       var loai = hu.bay === 'hoa-tim' ? (i % 2 ? 'tim' : 'hoa') : hu.bay;
