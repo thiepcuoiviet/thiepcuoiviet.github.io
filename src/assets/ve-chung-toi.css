@@ -1,32 +1,20 @@
-/* Về chúng tôi: nhẫn cưới vàng sâm panh ở giữa, các thẻ thông tin bay theo quỹ đạo quanh nhẫn khi cuộn.
-   Mặc định (không JS, giảm chuyển động): nhẫn ở trên, thẻ xếp lưới. ve-chung-toi.js thêm .vct-chay: mục cao nhiều màn hình,
-   khung .vct-san dính lại, JS đặt transform/opacity từng thẻ theo tiến độ cuộn; .vct-da-cuon khi đã cuộn, .vct-xong khi thẻ cuối tới đỉnh. */
+/* Về chúng tôi: các thẻ thông tin hiện lần lượt từng thẻ, chạy từ trên xuống khi cuộn.
+   Mặc định (không JS, giảm chuyển động): thẻ xếp lưới. ve-chung-toi.js thêm .vct-chay: mục cao nhiều màn hình,
+   khung .vct-san dính lại, JS đặt transform/opacity từng thẻ theo tiến độ cuộn; .vct-da-cuon khi đã cuộn, .vct-xong khi thẻ cuối tới giữa. */
 .vct { position: relative; color: var(--nau-dam); background: var(--nga); }
 .vct-san { position: relative; isolation: isolate; padding: 84px 16px 72px; overflow: hidden; }
 .vct-nen { position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(40% 34% at 50% var(--vct-tam, 46%), rgba(255, 249, 235, .95), transparent 70%),
+  background: radial-gradient(40% 34% at 50% 50%, rgba(255, 249, 235, .95), transparent 70%),
               linear-gradient(180deg, var(--nen), var(--nga) 26%, #f3ebdf); }
-/* hào quang sau nhẫn, sáng dần khi thẻ cuối hoàn tất quỹ đạo */
+/* hào quang giữa khung, sáng dần khi thẻ cuối tới giữa */
 .vct-nen::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease;
-  background: radial-gradient(30% 26% at 50% var(--vct-tam, 46%), rgba(214, 188, 145, .45), rgba(234, 216, 211, .25) 55%, transparent 75%); }
+  background: radial-gradient(30% 26% at 50% 50%, rgba(214, 188, 145, .45), rgba(234, 216, 211, .25) 55%, transparent 75%); }
 .vct-xong .vct-nen::after { opacity: 1; }
 
-.vct-dau { position: relative; z-index: 2; text-align: center; }
+.vct-dau { position: relative; z-index: 2; text-align: center; margin-bottom: 32px; }
 .vct-nho { margin: 0 0 10px; text-transform: uppercase; letter-spacing: .28em; font-size: .76rem; font-weight: 600; color: var(--vang-chu); }
 .vct h2 { font-weight: 500; font-size: clamp(1.8rem, 4.2vw, 3rem); margin: 0 auto; max-width: 18ch; }
 .vct h2 em { color: var(--vang-chu); }
-
-/* ---------- nhẫn ---------- */
-.vct-nhan-ve { position: relative; z-index: 1; height: 240px; margin: 8px 0 20px; }
-.vct-nhan-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
-.vct-nhan-ve.co-gl .vct-nhan-canvas { opacity: 1; }
-.vct-nhan-ve.co-gl .vct-nhan-css { opacity: 0; }
-/* nhẫn CSS: hiện khi chưa tải xong Three.js hoặc máy không có WebGL */
-.vct-nhan-css { --d: var(--vct-r2, 190px); position: absolute; left: 50%; top: var(--vct-cy, 50%); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
-  border-radius: 50%; transition: opacity .9s;
-  background: conic-gradient(from 30deg, #8f7244, #f5e4bf, #bf9d63, #fff4d8, #a3834f, #ecd3a0, #8f7244);
-  -webkit-mask: radial-gradient(farthest-side, transparent 85%, #000 86%); mask: radial-gradient(farthest-side, transparent 85%, #000 86%);
-  transform: perspective(900px) rotateX(var(--vct-nghieng, -52deg)) rotateY(var(--vct-quay, 0deg)); }
 
 /* ---------- thẻ ---------- */
 .vct-ds { position: relative; z-index: 2; list-style: none; padding: 0; margin: 0 auto; max-width: 1120px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
@@ -46,9 +34,14 @@
 .vct-chay .vct-dau { position: absolute; left: 0; right: 0; top: calc(var(--dt-cao, 72px) + 1.5vh); padding: 0 16px; }
 .vct-chay .vct-nho { margin-bottom: 6px; }
 .vct-chay h2 { font-size: clamp(1.5rem, 3.4vw, 2.5rem); max-width: 26ch; }
-.vct-chay .vct-nhan-ve { position: absolute; inset: 0; height: auto; margin: 0; }
 .vct-chay .vct-ds { position: absolute; inset: 0; display: block; max-width: none; margin: 0; }
 .vct-chay .vct-the { position: absolute; left: 0; top: 0; width: min(80vw, 360px); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+@media (min-width: 900px) { /* màn rộng: thẻ to, chữ lớn cho cân khung */
+  .vct-chay .vct-the { width: 500px; }
+  .vct-chay .vct-the article { padding: 34px 38px 32px; }
+  .vct-chay .vct-the h3 { font-size: 1.85rem; }
+  .vct-chay .vct-the p:last-child { font-size: 1.06rem; }
+}
 
 .vct-chay .vct-tien-do { display: flex; position: absolute; z-index: 3; left: 50%; bottom: max(20px, 3vh); transform: translateX(-50%); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .vct-tien-do li { width: 26px; height: 2px; border-radius: 2px; background: rgba(185, 154, 101, .32); transform: scaleX(.55); transition: transform .5s var(--em), background-color .5s; }

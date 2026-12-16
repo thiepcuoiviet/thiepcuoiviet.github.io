@@ -70,7 +70,7 @@ legend + * { clear: both; }
 .o-mau-sac input[type=color] { width: 44px !important; height: 36px; padding: 2px !important; border-radius: 8px; cursor: pointer; }
 .o-mau-sac input[data-trong] { opacity: .45; }
 .ma-mau { font-size: .84rem; color: var(--phu); font-variant-numeric: tabular-nums; }
-.o input:not([type=checkbox]):not([type=radio]), .o select, .o textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 8px; color: var(--chu); background: #fff; font-size: 15px; }
+.o input:not([type=checkbox]):not([type=radio]), .o select, .o textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 8px; color: var(--chu); background: #fff; font-size: 16px; }
 .o input:focus, .o select:focus, .o textarea:focus { outline: 2px solid #e8b9c1; border-color: var(--nhan); }
 .o.ngang { display: flex; align-items: center; gap: 8px; color: var(--chu); }
 .o.ngang input { width: 18px; height: 18px; accent-color: var(--nhan); }
@@ -218,3 +218,15 @@ button.dang-tai { cursor: progress; opacity: .9; }
 @keyframes hien-luu { from { opacity: 0; transform: translate(-50%, 10px); } }
 #nut-luu[hidden] { display: none; }
 @media (max-width: 760px) { #nut-luu { display: none !important; } }
+/* màn cảm ứng: nút và ô chạm tối thiểu ~44px, chữ ô nhập 16px để iPhone không tự phóng to khi chạm */
+@media (pointer: coarse) {
+  .nut, .chon-thiep select, .chon-thiep .chon-nut { min-height: 44px; }
+  .nut-nho, .the, .nut-them, .nut-xoa, .menu button, .menu a { min-height: 40px; }
+  .menu { top: 48px; }
+  .menu button, .menu a { display: flex; align-items: center; }
+  .muc-luc a { padding: 9px 14px; }
+  .dong-hop { top: 6px; right: 6px; width: 44px; height: 44px; }
+  .nut-nghe { width: 44px; height: 44px; }
+  .album-o .cc button { width: 34px; height: 34px; }
+  .o-anh input[type=text], #hop-luu-link input, .chon-thiep select { font-size: 16px; }
+}
