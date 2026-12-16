@@ -3,6 +3,8 @@
    hoặc postMessage {loai:'thiep', duLieu} (trang soạn thiệp xem trước). */
 (function () {
   'use strict';
+  // mở trong khung điện thoại (trang bán hàng, xem trước): ẩn thanh cuộn, vẫn cuộn được
+  if (window.self !== window.top) document.documentElement.classList.add('trong-khung');
 
   var MAU = {
     'song-hy':   { ten: 'Song Hỷ',     font: 'Charm:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400' },

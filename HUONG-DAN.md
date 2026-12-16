@@ -132,7 +132,7 @@ Dán vào Zalo cho khách:
 
 ```
 Anh/chị vui lòng gửi giúp em các thông tin sau:
-1. Mẫu thiệp đã chọn và gói (Cơ bản / Tiêu chuẩn / Cao cấp)
+1. Mẫu thiệp đã chọn và gói (Cơ Bản / Nâng Cao / Cao Cấp)
 2. Họ tên đầy đủ, tên gọi trên thiệp, thứ bậc (trưởng nam, thứ nữ…) của chú rể và cô dâu
 3. Họ tên cha mẹ và địa chỉ nhà trai, nhà gái
 4. Từng sự kiện: tên (Lễ Vu Quy / Lễ Thành Hôn / Tiệc cưới), ngày, giờ, nơi tổ chức, địa chỉ (nếu có link Google Maps càng tốt)
@@ -224,6 +224,10 @@ sửa `du-lieu/cau-hinh.json`:
 ```
 
 `diaChiWeb` phải đúng địa chỉ thật để ảnh xem trước hiện khi gửi link qua Zalo/Facebook.
+
+Mục **Liên hệ** cuối trang bán hàng lấy `zalo` và ba khoá `email`, `facebook`, `instagram` (link đầy đủ, ví dụ
+`https://www.facebook.com/ten-trang`); khoá để trống thì kênh đó không hiện. Lời nhắn khách gửi từ mục này vào trang tính
+`LienHe` của Google Sheet quản lý (cần `Code.gs` bản mới, xem mục 4).
 
 ### Cách khuyên dùng: Cloudflare Pages (miễn phí, cho phép dùng thương mại, không giới hạn băng thông)
 

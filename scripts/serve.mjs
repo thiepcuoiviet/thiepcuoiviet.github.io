@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile, stat, readdir, mkdir } from 'node:fs/promises';
 import { watch, existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
-import { join, extname, normalize, dirname } from 'node:path';
+import { join, extname, posix, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 
@@ -123,7 +123,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
-    const p = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
+    const p = posix.normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
     const s = (await stat(join(RA, p)).catch(() => null)) || (await stat(join(SRC, p)).catch(() => null));
     if (s?.isDirectory() && !p.endsWith('/')) { res.writeHead(301, { Location: p + '/' + url.search }); return res.end(); }
     const f = (await timFile(RA, p)) || (await timFile(SRC, p));
