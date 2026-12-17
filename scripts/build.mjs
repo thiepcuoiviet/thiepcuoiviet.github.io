@@ -49,7 +49,7 @@ ${anTimKiem ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta pr
 <meta property="og:title" content="${esc(tieuDe)}">
 <meta property="og:description" content="${esc(moTa)}">
 ${anh ? `<meta property="og:image" content="${esc(anh)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n` : ''}${duongDan ? `<meta property="og:url" content="${esc(web + duongDan)}">\n` : ''}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8D%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
 <link rel="stylesheet" href="/assets/thiep.css?v=${v}">
 </head>
 <body>
