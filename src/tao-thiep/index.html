@@ -142,6 +142,31 @@
   <form class="hop" id="form-kich-hoat" novalidate>
     <button type="button" class="dong-hop" data-dong aria-label="Đóng" title="Đóng">×</button>
     <h2 id="td-kich-hoat">Kích hoạt gói</h2>
+    <div class="tab-vao tab-kh" id="tab-kh" role="tablist" hidden>
+      <button type="button" class="dang" data-kh="tt">Thanh toán online</button>
+      <button type="button" data-kh="ma">Nhập mã kích hoạt</button>
+    </div>
+    <div id="kh-tt" hidden>
+      <div id="tt-chon">
+        <p class="mo-ta-nhom">Chọn gói rồi quét mã QR bằng app ngân hàng. Gói được kích hoạt tự động ngay khi nhận được tiền; thiệp giữ nguyên nội dung và đường link.</p>
+        <div class="tt-goi" id="tt-goi" role="radiogroup" aria-label="Chọn gói"></div>
+        <p class="loi" id="loi-tt" role="alert"></p>
+        <div class="hang-nut"><button type="button" class="nut nut-chinh" id="nut-tao-don" data-chu-tai="Đang tạo mã thanh toán…">Thanh toán</button></div>
+      </div>
+      <div id="tt-qr" hidden>
+        <div class="tt-qr-khung"><img id="tt-anh-qr" alt="Mã QR chuyển khoản" width="260" height="260"></div>
+        <dl class="tt-tt">
+          <div><dt>Số tiền</dt><dd><b id="tt-so-tien"></b></dd></div>
+          <div><dt>Nội dung</dt><dd><b id="tt-noi-dung"></b><button type="button" class="nut nut-nho" data-chep="tt-noi-dung">Chép</button></dd></div>
+          <div><dt>Ngân hàng</dt><dd id="tt-ngan-hang"></dd></div>
+          <div><dt>Số tài khoản</dt><dd><span id="tt-stk"></span><button type="button" class="nut nut-nho" data-chep="tt-stk">Chép</button></dd></div>
+          <div><dt>Chủ tài khoản</dt><dd id="tt-chu"></dd></div>
+        </dl>
+        <p class="tt-cho" id="tt-cho" role="status"><span class="dang-tai"></span>Đang chờ thanh toán. Trang tự cập nhật khi nhận được tiền.</p>
+        <p class="goi-y-nhom">Giữ nguyên nội dung chuyển khoản để hệ thống nhận ra đơn. Mã thanh toán có hiệu lực trong 24 giờ.</p>
+        <div class="hang-nut"><button type="button" class="nut" id="nut-doi-goi">Đổi gói</button></div>
+      </div>
+    </div>
     <div id="kh-nhap">
       <p class="mo-ta-nhom">Nhập mã kích hoạt nhận qua Zalo sau khi thanh toán. Thiệp giữ nguyên nội dung và đường link; dải "Bản xem thử" được gỡ bỏ, link mời theo tên khách dùng được ngay.</p>
       <label class="o"><span>Mã kích hoạt <span class="sao" aria-hidden="true">*</span></span><input name="ma" required autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="TC-XXXXXXXX" data-ten-truong="mã kích hoạt"></label>

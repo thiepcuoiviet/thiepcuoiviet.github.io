@@ -132,6 +132,7 @@
     .xep-hang { padding: 8px 12px 2px; gap: 8px; }
     td.nd-dg { min-width: 0; max-width: none; }
   }
+  .bao-tt { margin: 14px 16px 0; padding: 10px 14px; border-radius: 10px; background: var(--vang-nhat); color: #6b4a00; font-size: .88rem; }
   .goi-ma { font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-weight: 500; }
 
   /* ===== Khối nội dung, tab, công cụ ===== */
@@ -147,7 +148,8 @@
   .o-tim svg.ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #a3958d; pointer-events: none; }
   .o-tim input { padding-left: 38px; }
   .cong-cu .chon { flex: 0 0 230px; }
-  @media (max-width: 640px) { .cong-cu .chon, .dau-khoi .nut { flex: 1 1 100%; } .dau-khoi .tab { width: 100%; } .tab button { flex: 1; justify-content: center; } }
+  @media (max-width: 640px) { .cong-cu .chon, .dau-khoi .nut { flex: 1 1 100%; } .dau-khoi .tab { width: 100%; overflow-x: auto; scrollbar-width: none; } .dau-khoi .tab::-webkit-scrollbar { display: none; }
+    .tab button { flex: 1 0 auto; justify-content: center; white-space: nowrap; padding: 0 12px; } }
 
   /* ===== Bảng (máy tính) ===== */
   .cuon { overflow-x: auto; }
@@ -283,6 +285,7 @@
         <button type="button" class="dang" data-tab="ma" role="tab">Mã khách <span class="dem" id="dem-ma">0</span></button>
         <button type="button" data-tab="thiep" role="tab">Thiệp <span class="dem" id="dem-thiep">0</span></button>
         <button type="button" data-tab="danh-gia" role="tab">Đánh giá <span class="dem" id="dem-dg">0</span></button>
+        <button type="button" data-tab="thanh-toan" role="tab">Thanh toán <span class="dem" id="dem-tt">0</span></button>
       </div>
       <button type="button" class="nut" id="nut-cap-ma"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Cấp mã mới</button>
     </div>
@@ -311,6 +314,15 @@
       <div class="cuon"><table>
         <thead><tr><th>Thiệp</th><th>Gói</th><th>Ngày tạo</th><th>Sửa lần cuối</th><th>Link sửa thiệp</th><th>Thao tác</th></tr></thead>
         <tbody id="bang-thiep"></tbody>
+      </table></div>
+    </section>
+
+    <section id="tab-thanh-toan" hidden>
+      <p class="bao-tt" id="bao-tt" hidden>Chưa bật thanh toán online. Mở Google Sheet quản lý → menu <b>Thiệp cưới → Cài thanh toán online (SePay)</b>.</p>
+      <div class="tom-dg" id="tom-tt"></div>
+      <div class="cuon"><table>
+        <thead><tr><th>Thời gian</th><th>Mã đơn</th><th>Thiệp</th><th>Gói</th><th>Số tiền</th><th>Trạng thái</th><th>Mã kích hoạt</th></tr></thead>
+        <tbody id="bang-tt"></tbody>
       </table></div>
     </section>
 
@@ -517,7 +529,7 @@
     var nut = $('lam-moi');
     if ($('khoi-chinh').hidden) hien('tai'); else { nut.classList.add('dang-tai'); nut.disabled = true; }
     return goi('ds').then(function (j) {
-      duLieu = j; duLieu.danhGia = j.danhGia || []; hien('chinh'); veTong(); veMa(); veThiep(); veDanhGia();
+      duLieu = j; duLieu.danhGia = j.danhGia || []; duLieu.donTT = j.donTT || []; hien('chinh'); veTong(); veMa(); veThiep(); veDanhGia(); veThanhToan();
       $('cap-nhat').textContent = 'Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       return true;
     }).catch(function (e) {
@@ -548,7 +560,7 @@
     danhDauTong();
   }
   function danhDauTong() {
-    var tab = !$('tab-ma').hidden ? 'ma' : !$('tab-thiep').hidden ? 'thiep' : 'danh-gia', loc = $('loc-ma').value;
+    var tab = !$('tab-ma').hidden ? 'ma' : !$('tab-thiep').hidden ? 'thiep' : 'khac', loc = $('loc-ma').value;
     $('tong').querySelectorAll('button').forEach(function (b) {
       var l = b.dataset.loc, chon = tab === 'ma' ? (l === loc && l !== '') || (l === 'tat-ca' && !loc) : l === 'thiep';
       b.setAttribute('aria-pressed', chon ? 'true' : 'false');
@@ -731,6 +743,33 @@
   $('tim-dg').addEventListener('input', veDanhGia);
   $('loc-dg').addEventListener('change', veDanhGia);
 
+  /* đơn thanh toán online */
+  var TT_NHAN = { 'cho': ['chua', 'Chờ thanh toán'], 'da-tra': ['dung', 'Đã thanh toán'], 'thieu': ['khoa', 'Chuyển thiếu'], 'het-han': ['chua', 'Hết hạn'],
+    'dang-kich-hoat': ['sap', 'Đang kích hoạt'], 'da-tra-chua-kich-hoat': ['khoa', 'Đã trả, chưa kích hoạt'] };
+  function tienVN(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+  function veThanhToan() {
+    var ds = duLieu.donTT || [], da = ds.filter(function (x) { return x.trangThai === 'da-tra'; }), thang = new Date().toISOString().slice(0, 7);
+    $('bao-tt').hidden = !!duLieu.batTT; $('dem-tt').textContent = ds.length;
+    var tong = function (a) { return a.reduce(function (t, x) { return t + (x.soTienNhan || x.soTien); }, 0); };
+    var o = [
+      ['Đã thanh toán', da.length, tienVN(tong(da)), 'xanh'],
+      ['Tháng này', da.filter(function (x) { return (x.thoiGianTra || '').slice(0, 7) === thang; }).length, tienVN(tong(da.filter(function (x) { return (x.thoiGianTra || '').slice(0, 7) === thang; }))), ''],
+      ['Đang chờ', ds.filter(function (x) { return x.trangThai === 'cho'; }).length, 'Mã QR còn hiệu lực 24 giờ', 'xam'],
+      ['Cần xử lý', ds.filter(function (x) { return x.trangThai === 'thieu' || x.trangThai === 'da-tra-chua-kich-hoat'; }).length, 'Chuyển thiếu hoặc chưa kích hoạt', 'do']
+    ];
+    $('tom-tt').innerHTML = o.map(function (x) { return '<div class="' + x[3] + '"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
+    $('bang-tt').innerHTML = ds.map(function (x) {
+      var n = TT_NHAN[x.trangThai] || ['chua', x.trangThai];
+      return '<tr><td data-nhan="Thời gian">' + (ngay(x.thoiGian) || TRONG) + (x.thoiGianTra ? '<span class="phu">Trả ' + ngay(x.thoiGianTra) + '</span>' : '') + '</td>' +
+        '<td class="ma" data-nhan="Mã đơn">' + esc(x.ma) + '</td>' +
+        '<td data-nhan="Thiệp"><a href="' + GOC + 't/?id=' + encodeURIComponent(x.id) + '" target="_blank" rel="noopener">' + esc(x.id) + '</a>' + (x.gmail ? '<span class="phu">' + esc(x.gmail) + '</span>' : '') + '</td>' +
+        '<td data-nhan="Gói">' + (TEN_GOI[x.goi] || esc(x.goi)) + '</td>' +
+        '<td data-nhan="Số tiền">' + tienVN(x.soTien) + (x.soTienNhan && x.soTienNhan !== x.soTien ? '<span class="phu">Nhận ' + tienVN(x.soTienNhan) + '</span>' : '') + '</td>' +
+        '<td data-nhan="Trạng thái"><span class="nhan ' + n[0] + '">' + n[1] + '</span>' + (x.ghiChu ? '<span class="phu">' + esc(x.ghiChu) + '</span>' : '') + '</td>' +
+        '<td class="ma" data-nhan="Mã kích hoạt">' + (esc(x.maKichHoat) || TRONG) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="trong">Chưa có đơn thanh toán nào.</td></tr>';
+  }
+
   /* thiệp */
   function veThiep() {
     var q = $('tim-thiep').value.trim().toLowerCase();
@@ -826,8 +865,8 @@
   /* tab */
   function chonTab(t) {
     document.querySelectorAll('[data-tab]').forEach(function (b) { var c = b.dataset.tab === t; b.classList.toggle('dang', c); b.setAttribute('aria-selected', c ? 'true' : 'false'); });
-    $('tab-ma').hidden = t !== 'ma'; $('tab-thiep').hidden = t !== 'thiep'; $('tab-danh-gia').hidden = t !== 'danh-gia';
-    $('nut-cap-ma').hidden = t === 'danh-gia';
+    $('tab-ma').hidden = t !== 'ma'; $('tab-thiep').hidden = t !== 'thiep'; $('tab-danh-gia').hidden = t !== 'danh-gia'; $('tab-thanh-toan').hidden = t !== 'thanh-toan';
+    $('nut-cap-ma').hidden = t === 'danh-gia' || t === 'thanh-toan';
     danhDauTong();
   }
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { chonTab(b.dataset.tab); }; });

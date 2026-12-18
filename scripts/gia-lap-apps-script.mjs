@@ -49,7 +49,9 @@ export function taoMoiTruong() {
       openById: (id) => { if (!sheetRieng[id]) throw new Error('không có'); return sheetRieng[id]; }
     },
     DriveApp: { getFileById: () => ({ moveTo() {} }), getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({ getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({}) }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => (bo.has(k) ? bo.get(k) : null), put: (k, v) => bo.set(k, String(v)) }) },
+    CacheService: { getScriptCache: () => ({ // có hạn như Google: put(k, v, giây)
+      get: (k) => { const x = bo.get(k); if (!x) return null; if (x.het && x.het < Date.now()) { bo.delete(k); return null; } return x.v; },
+      put: (k, v, giay) => bo.set(k, { v: String(v), het: giay ? Date.now() + giay * 1000 : 0 }) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (pr.has(k) ? pr.get(k) : null), setProperty: (k, v) => pr.set(k, v), deleteProperty: (k) => pr.delete(k) }) },
     Utilities: {
@@ -62,6 +64,11 @@ export function taoMoiTruong() {
       soLan: 0,
       tinTG: [],
       fetch(url, tc) {
+        if (url.indexOf('https://my.sepay.vn/userapi/') === 0) { // giả lập SePay: danh sách, chi tiết giao dịch
+          const ok = tc && tc.headers && tc.headers.Authorization === 'Bearer SP-DUNG', ds = g.UrlFetchApp.gdSePay || [];
+          const m = url.match(/details\/([^?]+)/), kq = !ok ? { status: 401, error: 'Sai khoá API' } : m ? { status: 200, transaction: ds.find((x) => String(x.id) === decodeURIComponent(m[1])) || null } : { status: 200, transactions: ds.slice().reverse() };
+          return { getResponseCode: () => (ok ? 200 : 401), getContentText: () => JSON.stringify(kq) };
+        }
         if (url.indexOf('https://api.telegram.org/bot') === 0) { // giả lập Telegram: ghi lại tin đã gửi
           const ok = /\/botTK-DUNG\//.test(url);
           if (/sendMessage$/.test(url) && ok) g.UrlFetchApp.tinTG.push(JSON.parse(tc.payload));
@@ -74,6 +81,7 @@ export function taoMoiTruong() {
       }
     },
     Session: { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh' },
+    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/GIA/exec' }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => ({ noiDung: s }) }) },
     HtmlService: {}
   };
@@ -82,8 +90,9 @@ export function taoMoiTruong() {
   vm.runInContext(readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8'), g);
   g.GOOGLE_CLIENT_ID = ''; // chỉ dùng Client ID giả trong Script Properties, không dùng Client ID thật ghi trong Code.gs
   const post = (o) => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } }).noiDung);
+  const postQ = (q, o) => JSON.parse(g.doPost({ parameter: q, postData: { contents: JSON.stringify(o) } }).noiDung);
   const get = (o) => JSON.parse(g.doGet({ parameter: o }).noiDung);
   const maGoogle = (email, them = {}) => { const t = 'tk-' + randomUUID(); ma[t] = { aud: CLIENT, iss: 'https://accounts.google.com', email, email_verified: 'true', exp: String(Math.floor(Date.now() / 1000) + 3600), name: 'Người thử', ...them }; return t; };
-  return { g, so, post, get, maGoogle, pr, bo, sheetRieng };
+  return { g, so, post, postQ, get, maGoogle, pr, bo, sheetRieng };
 }
 

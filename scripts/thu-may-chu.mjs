@@ -192,5 +192,69 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('Telegram lỗi không làm hỏng việc chính', post({ loai: 'lienHe', ten: 'Minh', lienLac: 'a@b.co', chuDe: 'Hỏi', loiNhan: 'Nội dung đủ dài' }).ok);
 }
 
+// ---------- thanh toán online ----------
+{
+  const { post, postQ, get, g, pr, so, maGoogle } = taoMoiTruong();
+  const tk = maGoogle('mua@gmail.com');
+  const t = post({ loai: 'dungThu', token: tk, chuRe: 'Hải', coDau: 'Yến' });
+  kt('chưa cài: cauHinhTT tắt', get({ action: 'cauHinhTT' }).bat === false);
+  kt('chưa cài: không tạo đơn', /chưa bật/.test(post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'nang-cao' }).loi));
+  [['SEPAY_TOKEN', 'SP-DUNG'], ['TT_BANK', 'MB'], ['TT_STK', '0123456789'], ['TT_CHU', 'NGUYEN VAN A'], ['TT_KHOA_WEBHOOK', 'kw'], ['TG_TOKEN', 'TK-DUNG'], ['TG_CHAT', '1']].forEach(([k, v]) => pr.set(k, v));
+  const ch = get({ action: 'cauHinhTT' });
+  kt('đã cài: cauHinhTT bật, có giá', ch.bat === true && ch.gia['nang-cao'] === 349000, ch);
+  let d = post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'nang-cao' });
+  kt('tạo đơn: mã, số tiền, QR', d.ok && /^TCV[A-Z0-9]{6}$/.test(d.maDon) && d.soTien === 349000 && d.qr.indexOf('MB-0123456789-compact2.png?amount=349000&addInfo=' + d.maDon) > 0 && d.trangThai === 'cho', d);
+  kt('tạo lại cùng gói dùng lại đơn', post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'nang-cao' }).maDon === d.maDon);
+  kt('gói khác thì đơn khác', post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'co-ban' }).maDon !== d.maDon);
+  kt('gói sai', !post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'vip' }).ok);
+  kt('sai mã sửa', !post({ loai: 'taoDonTT', id: t.id, khoa: 'x', goi: 'co-ban' }).ok);
+  kt('trạng thái: chờ', get({ action: 'donTT', id: t.id, khoa: t.khoa, ma: d.maDon }).trangThai === 'cho');
+  kt('trạng thái: sai mã sửa', !get({ action: 'donTT', id: t.id, khoa: 'x', ma: d.maDon }).ok);
+  // khách chuyển khoản, trang hỏi trạng thái -> đối soát SePay -> kích hoạt
+  g.UrlFetchApp.gdSePay = [{ id: 9001, account_number: '0123456789', amount_in: '349000.00', amount_out: '0.00', transaction_content: 'MBVCB.123 ' + d.maDon.slice(0, 5) + ' ' + d.maDon.slice(5) + ' chuyen tien' }];
+  g.CacheService.getScriptCache().put('tt-hoi-' + d.maDon, '', 1); // bỏ chặn 15 giây
+  let s1 = get({ action: 'donTT', id: t.id, khoa: t.khoa, ma: d.maDon });
+  kt('đủ tiền (nội dung có dấu cách): đã trả, kích hoạt gói', s1.trangThai === 'da-tra' && s1.goiThiep === 'nang-cao' && s1.tenGoiThiep === 'Nâng Cao', s1);
+  const dongQL = so.QuanLy.find((x) => x[0] === t.id);
+  kt('thiệp lên gói Nâng Cao, bỏ hạn thử, có Sheet riêng', dongQL[7] === 'nang-cao' && dongQL[9] === '' && dongQL[6], dongQL.slice(6));
+  const dongTT = so.ThanhToan.find((x) => x[1] === d.maDon);
+  const mk = so.MaKhach.find((x) => x[0] === dongTT[10]);
+  kt('ghi đơn: mã giao dịch, số tiền, mã kích hoạt', dongTT[5] === 'da-tra' && dongTT[7] === '9001' && dongTT[8] === 349000 && mk && mk[4] === t.id && mk[10] === 'nang-cao' && /Thanh toán online/.test(mk[1]), dongTT);
+  kt('mã cấp tự động có hạn 12 tháng', Object.prototype.toString.call(mk[8]) === '[object Date]' && Math.round((mk[8] - new Date()) / 864e5 / 30) === 12);
+  kt('báo Telegram kích hoạt qua thanh toán', g.UrlFetchApp.tinTG.some((x) => /Kích hoạt gói Nâng Cao \(thanh toán online/.test(x.text)), g.UrlFetchApp.tinTG.map((x) => x.text));
+  const soMa = so.MaKhach.length; g.doiSoatSePay(); g.doiSoatSePay();
+  kt('đối soát lại không cấp mã lần hai', so.MaKhach.length === soMa);
+  kt('thiệp đã kích hoạt không tạo đơn mới', !post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'cao-cap' }).ok);
+  // chuyển thiếu
+  const t2 = post({ loai: 'dungThu', token: tk });
+  const d2 = post({ loai: 'taoDonTT', id: t2.id, khoa: t2.khoa, goi: 'cao-cap' });
+  g.UrlFetchApp.gdSePay.push({ id: 9002, account_number: '0123456789', amount_in: '100000', transaction_content: d2.maDon });
+  g.doiSoatSePay();
+  kt('chuyển thiếu: không kích hoạt, báo Telegram', so.ThanhToan.find((x) => x[1] === d2.maDon)[5] === 'thieu' && so.QuanLy.find((x) => x[0] === t2.id)[7] === 'thu' &&
+    g.UrlFetchApp.tinTG.some((x) => /chuyển thiếu/.test(x.text)));
+  // webhook
+  const t3 = post({ loai: 'dungThu', token: tk });
+  const d3 = post({ loai: 'taoDonTT', id: t3.id, khoa: t3.khoa, goi: 'co-ban' });
+  g.UrlFetchApp.gdSePay.push({ id: 9003, account_number: '0123456789', amount_in: '199000', transaction_content: 'thanh toan ' + d3.maDon.toLowerCase() });
+  kt('webhook sai khoá bị từ chối', postQ({ nguon: 'sepay', k: 'sai' }, { id: 9003, transferType: 'in', transferAmount: 199000 }).success === false && so.QuanLy.find((x) => x[0] === t3.id)[7] === 'thu');
+  kt('webhook: số tiền giả trong thông báo không được tin', (postQ({ nguon: 'sepay', k: 'kw' }, { id: 7777, transferType: 'in', transferAmount: 199000, content: d3.maDon }), so.QuanLy.find((x) => x[0] === t3.id)[7] === 'thu'));
+  kt('webhook đúng: hỏi lại SePay rồi kích hoạt (nội dung chữ thường)', postQ({ nguon: 'sepay', k: 'kw' }, { id: 9003, transferType: 'in', transferAmount: 199000 }).success === true && so.QuanLy.find((x) => x[0] === t3.id)[7] === 'co-ban');
+  g.UrlFetchApp.gdSePay.push({ id: 9004, account_number: '0123456789', amount_in: '50000', transaction_content: 'tien nha' });
+  postQ({ nguon: 'sepay', k: 'kw' }, { id: 9004, transferType: 'in', transferAmount: 50000 });
+  kt('webhook tiền vào không khớp đơn: báo Telegram', /không khớp/.test(g.UrlFetchApp.tinTG[g.UrlFetchApp.tinTG.length - 1].text));
+  kt('webhook tiền ra bỏ qua', postQ({ nguon: 'sepay', k: 'kw' }, { id: 9005, transferType: 'out' }).success === true);
+  // hết hạn đơn
+  const t4 = post({ loai: 'dungThu', token: tk });
+  const d4 = post({ loai: 'taoDonTT', id: t4.id, khoa: t4.khoa, goi: 'co-ban' });
+  so.ThanhToan.find((x) => x[1] === d4.maDon)[0] = new Date(Date.now() - 25 * 3600e3);
+  kt('đơn quá 24 giờ: hết hạn', get({ action: 'donTT', id: t4.id, khoa: t4.khoa, ma: d4.maDon }).trangThai === 'het-han');
+  kt('đơn hết hạn thì tạo đơn mới', post({ loai: 'taoDonTT', id: t4.id, khoa: t4.khoa, goi: 'co-ban' }).maDon !== d4.maDon);
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
+  const ds = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'ds' });
+  kt('quản trị: danh sách đơn mới nhất trước', ds.batTT === true && ds.donTT.length >= 6 && ds.donTT.some((x) => x.trangThai === 'da-tra' && x.maKichHoat), ds.donTT.length);
+  pr.set('GIA_GOI', JSON.stringify({ 'co-ban': 150000, 'nang-cao': 300000, 'cao-cap': 450000 }));
+  kt('đổi giá bằng Script Properties', get({ action: 'cauHinhTT' }).gia['co-ban'] === 150000);
+}
+
 console.log((truot ? '✘' : '✔') + ' ' + dat + ' đạt, ' + truot + ' trượt');
 process.exit(truot ? 1 : 0);

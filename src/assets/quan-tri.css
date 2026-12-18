@@ -345,3 +345,26 @@ fieldset.dg-nhom legend::before { content: none; }
 }
 .tab-vao .chu-ngan { display: none; }
 @media (max-width: 360px) { .tab-vao .chu-du { display: none; } .tab-vao .chu-ngan { display: inline; } .tab-vao button { white-space: nowrap; } }
+
+/* thanh toán online */
+.tab-kh { margin: 0 0 14px; }
+.tt-goi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
+.tt-the { position: relative; cursor: pointer; }
+.tt-the input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tt-the span { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border: 1px solid var(--vien); border-radius: 10px; text-align: center; background: #fff; }
+.tt-the b { font-weight: 600; font-size: .92rem; }
+.tt-the em { font-style: normal; font-size: .95rem; color: var(--nhan); font-weight: 600; }
+.tt-the small { font-size: .72rem; color: var(--phu); }
+.tt-the input:checked + span { border-color: var(--nhan); background: #fbeef0; box-shadow: 0 0 0 1px var(--nhan) inset; }
+.tt-the input:focus-visible + span { outline: 2px solid var(--toi); outline-offset: 2px; }
+.tt-qr-khung { display: grid; place-items: center; margin: 0 0 12px; }
+.tt-qr-khung img { width: min(260px, 70vw); height: auto; aspect-ratio: 1; border: 1px solid var(--vien); border-radius: 12px; background: #fff; }
+.tt-tt { margin: 0 0 10px; display: grid; gap: 6px; font-size: .88rem; }
+.tt-tt div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tt-tt dt { color: var(--phu); }
+.tt-tt dd { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.tt-tt b { font-weight: 600; }
+.tt-tt .nut-nho { min-height: 28px; padding: 2px 9px; font-size: .76rem; }
+.tt-cho { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 10px 12px; border-radius: 10px; background: #fff6e0; color: #4a3a12; font-size: .86rem; }
+.tt-cho .dang-tai::before { margin-right: 0; }
+@media (max-width: 480px) { .tt-tt div { grid-template-columns: 92px minmax(0, 1fr); } .tt-the span { padding: 10px 4px; } }

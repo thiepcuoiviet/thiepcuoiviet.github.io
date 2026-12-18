@@ -46,14 +46,19 @@ var SO_NGAY_THU = 7, TOI_DA_THU_MOI_GMAIL = 3;
 var TOI_DA_ANH_THU = 8, TOI_DA_FILE_THU = 40; // bản dùng thử: 1 ảnh bìa, tối đa 8 ảnh album, 8 ảnh chuyện tình yêu; tối đa 40 file tải lên
 var GOI = { 'co-ban': 'Cơ Bản', 'nang-cao': 'Nâng Cao', 'cao-cap': 'Cao Cấp' };
 
-var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe', DG: 'DanhGia' };
+var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe', DG: 'DanhGia', TT: 'ThanhToan' };
+/* thanh toán online: giá (đồng) và thời hạn lưu trữ (tháng) của từng gói; đổi giá ở đây hoặc Script Properties GIA_GOI (JSON) */
+var GIA_GOI = { 'co-ban': 199000, 'nang-cao': 349000, 'cao-cap': 499000 };
+var THANG_GOI = { 'co-ban': 6, 'nang-cao': 12, 'cao-cap': 24 };
+var GIO_GIU_DON = 24; // đơn chưa trả sau 24 giờ thì hết hạn
 var COT = {
   QuanLy: ['id', 'khoa', 'ten_thiep', 'ngay_tao', 'du_lieu', 'ngay_sua', 'sheet', 'goi', 'gmail_chu', 'han_thu'],
   MaKhach: ['ma', 'ghi_chu', 'gmail', 'ngay_cap', 'id_thiep', 'ngay_dung', 'chu_re', 'co_dau', 'han_dung', 'duoc_dung', 'goi'],
   RSVP: ['thoi_gian', 'id', 'ten', 'sdt', 'tham_du', 'so_nguoi', 'ben', 'loi_nhan', 'khach_link'],
   LuuBut: ['thoi_gian', 'id', 'ten', 'loi_chuc', 'hien'],
   LienHe: ['thoi_gian', 'ho_ten', 'lien_lac', 'chu_de', 'loi_nhan', 'da_xu_ly'],
-  DanhGia: ['thoi_gian', 'id_thiep', 'gmail', 'loai', 'so_sao', 'thich', 'can_cai_thien', 'noi_dung', 'goi']
+  DanhGia: ['thoi_gian', 'id_thiep', 'gmail', 'loai', 'so_sao', 'thich', 'can_cai_thien', 'noi_dung', 'goi'],
+  ThanhToan: ['thoi_gian', 'ma_don', 'id_thiep', 'goi', 'so_tien', 'trang_thai', 'thoi_gian_tra', 'ma_gd', 'so_tien_nhan', 'gmail', 'ma_kich_hoat', 'ghi_chu']
 };
 var C_DU_LIEU = 5, C_NGAY_SUA = 6, C_SHEET = 7, C_GOI = 8, C_GMAIL_CHU = 9, C_HAN_THU = 10; // cột của QuanLy (đánh số từ 1)
 // Google Sheet riêng của từng thiệp: tên trang tính và tiêu đề cột (đọc theo vị trí cột, không đổi thứ tự)
@@ -92,6 +97,7 @@ function onOpen() {
     .addItem('Đặt mã cửa hàng (để khách tự tạo thiệp)', 'datMaCuaHang')
     .addItem('Đặt mật khẩu trang quản trị cửa hàng', 'datMatKhauQuanTri')
     .addItem('Cài thông báo Telegram', 'caiTelegram')
+    .addItem('Cài thanh toán online (SePay)', 'caiThanhToan')
     .addToUi();
 }
 
@@ -264,7 +270,10 @@ function dsQuanTri() {
   var dg = [], vd = trang(TAB.DG).getDataRange().getValues();
   for (var k = Math.max(1, vd.length - 500); k < vd.length; k++) if (vd[k][1]) dg.push({ thoiGian: gio(vd[k][0]), id: String(vd[k][1]), gmail: String(vd[k][2] || ''),
     loai: String(vd[k][3] || ''), sao: parseInt(vd[k][4], 10) || 0, thich: String(vd[k][5] || ''), canCai: String(vd[k][6] || ''), noiDung: String(vd[k][7] || ''), goi: String(vd[k][8] || '') });
-  return { ok: true, ma: ma.reverse(), thiep: the.reverse(), danhGia: dg.reverse(), diaChiWeb: DIA_CHI_WEB, soNgayThu: SO_NGAY_THU };
+  var don = [], vt = trang(TAB.TT).getDataRange().getValues();
+  for (var q = Math.max(1, vt.length - 300); q < vt.length; q++) if (vt[q][1]) don.push({ thoiGian: gio(vt[q][0]), ma: String(vt[q][1]), id: String(vt[q][2]), goi: String(vt[q][3]),
+    soTien: Number(vt[q][4]) || 0, trangThai: String(vt[q][5]), thoiGianTra: gio(vt[q][6]), soTienNhan: Number(vt[q][8]) || 0, gmail: String(vt[q][9] || ''), maKichHoat: String(vt[q][10] || ''), ghiChu: String(vt[q][11] || '') });
+  return { ok: true, ma: ma.reverse(), thiep: the.reverse(), danhGia: dg.reverse(), donTT: don.reverse(), batTT: batTT(), diaChiWeb: DIA_CHI_WEB, soNgayThu: SO_NGAY_THU };
 }
 /* cấp lại mã cho khách (mất mã, lộ mã): mã mới giữ tên, Gmail, ghi chú, hạn, mã thiệp đặt trước; mã cũ bị khoá */
 function capLaiMa(ma) {
@@ -643,14 +652,20 @@ function kichHoatGoi(d, id) {
   if (khoaMa) return { ok: false, loi: khoaMa.replace('Thiệp đang tạm khoá', 'Mã này đang tạm khoá').replace('Thiệp đã hết hạn lưu trữ', 'Mã này đã hết hạn') };
   var ds = dsThiep();
   if (mk.id && ds.hasOwnProperty(mk.id) && mk.id !== id) return { ok: false, loi: 'Mã này đã dùng cho thiệp khác.' };
+  return kichHoatNoiBo(id, ma, '');
+}
+/* gắn mã vào thiệp dùng thử (đã kiểm tra mã hợp lệ): dùng chung cho nhập mã và thanh toán online */
+function kichHoatNoiBo(id, ma, nguon) {
+  var mk, dong, ql, gmail;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     mk = dsMaKhach()[ma]; dong = timDong(id);
+    if (!mk || !dong) return { ok: false, loi: 'Không tìm thấy thiệp hoặc mã.' };
     if (dong.goi !== 'thu') return { ok: false, loi: 'Thiệp đã được kích hoạt.' };
     if (mk.id && dsThiep().hasOwnProperty(mk.id) && mk.id !== id) return { ok: false, loi: 'Mã này đã dùng cho thiệp khác.' };
-    var ql = trang(TAB.QL), du = {};
+    ql = trang(TAB.QL); var du = {};
     try { du = JSON.parse(ql.getRange(dong.dong, C_DU_LIEU).getValue() || '{}'); } catch (e) {}
-    var gmail = mk.gmail || dong.gmailChu;
+    gmail = mk.gmail || dong.gmailChu;
     datTieuDe(TAB.MK); datTieuDe(TAB.QL);
     var mkSh = trang(TAB.MK);
     mkSh.getRange(mk.dong, 3).setValue(gmail);
@@ -664,9 +679,145 @@ function kichHoatGoi(d, id) {
     coSheet = !!gmail && !chiaSeSheet(ss, gmail);
   } catch (e) {}
   var tt = thongTinGoi({ goi: mk.goi || '' });
-  guiTelegram('Kích hoạt gói ' + tt.tenGoi + '\nMã: ' + ma + '\nThiệp: ' + id + (gmail ? '\nGmail: ' + gmail : '') +
+  guiTelegram('Kích hoạt gói ' + tt.tenGoi + (nguon ? ' (' + nguon + ')' : '') + '\nMã: ' + ma + '\nThiệp: ' + id + (gmail ? '\nGmail: ' + gmail : '') +
     (mk.han ? '\nLưu trữ đến: ' + ngayVN(mk.han) : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id));
   return { ok: true, goi: tt.goi, tenGoi: tt.tenGoi, han: ngayIso(mk.han), coSheet: coSheet };
+}
+/* ---------- thanh toán online: VietQR + SePay (báo có tự động) ---------- */
+function cauHinhTT() {
+  var pr = PropertiesService.getScriptProperties(), gia = GIA_GOI;
+  try { var g = JSON.parse(pr.getProperty('GIA_GOI') || 'null'); if (g && typeof g === 'object') gia = g; } catch (e) {}
+  return { token: pr.getProperty('SEPAY_TOKEN') || '', bank: pr.getProperty('TT_BANK') || '', stk: pr.getProperty('TT_STK') || '',
+    chu: pr.getProperty('TT_CHU') || '', khoa: pr.getProperty('TT_KHOA_WEBHOOK') || '', gia: gia };
+}
+function batTT(c) { c = c || cauHinhTT(); return !!(c.token && c.bank && c.stk); }
+function caiThanhToan() { // menu: ngân hàng, số tài khoản, chủ tài khoản, khoá API SePay; kiểm tra khoá, tạo khoá webhook, hiện link webhook
+  var ui = SpreadsheetApp.getUi(), pr = PropertiesService.getScriptProperties();
+  var hoi = function (t, nd) { var x = ui.prompt('Cài thanh toán online (' + t + ')', nd, ui.ButtonSet.OK_CANCEL); return x.getSelectedButton() === ui.Button.OK ? String(x.getResponseText() || '').trim() : null; };
+  var bank = hoi('1/4', 'Mã ngân hàng nhận tiền theo VietQR, ví dụ: VCB, MB, TCB, ACB, VPB, BIDV, ICB (VietinBank), TPB.\nĐể trống rồi bấm OK để tắt thanh toán online.'); if (bank === null) return;
+  if (!bank) { ['SEPAY_TOKEN', 'TT_BANK', 'TT_STK', 'TT_CHU'].forEach(function (k) { pr.deleteProperty(k); }); ui.alert('Đã tắt thanh toán online.'); return; }
+  if (!/^[A-Za-z0-9]{2,12}$/.test(bank)) { ui.alert('Mã ngân hàng không hợp lệ.'); return; }
+  var stk = hoi('2/4', 'Số tài khoản nhận tiền (đã liên kết với SePay).'); if (stk === null) return;
+  if (!/^[0-9]{6,20}$/.test(stk)) { ui.alert('Số tài khoản chỉ gồm chữ số (6–20 số).'); return; }
+  var chu = hoi('3/4', 'Tên chủ tài khoản, viết hoa không dấu (ví dụ: NGUYEN VAN A).'); if (chu === null) return;
+  var tk = hoi('4/4', 'Khoá API SePay (my.sepay.vn → Cấu hình công ty → API Access → Thêm API).'); if (tk === null) return;
+  var kt = goiSePay(tk, '/transactions/list?limit=1');
+  if (!kt.ok) { ui.alert('Khoá API SePay không dùng được: ' + kt.loi); return; }
+  pr.setProperty('TT_BANK', bank.toUpperCase()); pr.setProperty('TT_STK', stk); pr.setProperty('TT_CHU', cat(khongDauHoa(chu), 50)); pr.setProperty('SEPAY_TOKEN', tk);
+  if (!pr.getProperty('TT_KHOA_WEBHOOK')) pr.setProperty('TT_KHOA_WEBHOOK', maNgauNhien(24));
+  var url = ScriptApp.getService().getUrl() + '?nguon=sepay&k=' + pr.getProperty('TT_KHOA_WEBHOOK');
+  var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p><b>Đã bật thanh toán online.</b></p>' +
+    '<p>Bước cuối: vào my.sepay.vn → Tích hợp WebHooks → Thêm webhook, sự kiện "Có tiền vào", dán link dưới đây vào ô "Gọi đến URL", kiểu chứng thực "Không chứng thực":</p>' +
+    '<textarea style="width:100%;height:90px" onclick="this.select()">' + url + '</textarea>' +
+    '<p style="color:#666">Không có webhook thì trang thanh toán vẫn tự kiểm tra mỗi vài giây, chỉ chậm hơn một chút.</p></div>').setWidth(520).setHeight(300);
+  ui.showModalDialog(html, 'Thanh toán online');
+}
+function khongDauHoa(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+function goiSePay(tk, duong) {
+  try {
+    var r = UrlFetchApp.fetch('https://my.sepay.vn/userapi' + duong, { headers: { Authorization: 'Bearer ' + tk }, muteHttpExceptions: true });
+    var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+    if (r.getResponseCode() !== 200) return { ok: false, loi: (j.messages && j.messages.error) || j.error || ('mã ' + r.getResponseCode()) };
+    return { ok: true, j: j };
+  } catch (e) { return { ok: false, loi: String(e) }; }
+}
+function tienVN(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+function dongDon(ma) {
+  var sh = trang(TAB.TT), v = sh.getDataRange().getValues();
+  for (var i = v.length - 1; i >= 1; i--) if (String(v[i][1]) === ma) return { dong: i + 1, v: v[i] };
+  return null;
+}
+function thongTinDon(d) {
+  var c = cauHinhTT(), v = d.v, noiDung = String(v[1]);
+  return { maDon: noiDung, goi: String(v[3]), tenGoi: GOI[v[3]] || '', soTien: Number(v[4]), trangThai: String(v[5]), nganHang: c.bank, stk: c.stk, chuTk: c.chu, noiDung: noiDung,
+    qr: 'https://img.vietqr.io/image/' + encodeURIComponent(c.bank) + '-' + encodeURIComponent(c.stk) + '-compact2.png?amount=' + Number(v[4]) +
+      '&addInfo=' + encodeURIComponent(noiDung) + '&accountName=' + encodeURIComponent(c.chu) };
+}
+/* khách chọn gói trong trang sửa thiệp: tạo đơn (dùng lại đơn đang chờ của cùng thiệp, cùng gói) */
+function taoDonTT(d, id) {
+  var dong = dungKhoa(id, d.khoa);
+  if (!dong) return { ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' };
+  var c = cauHinhTT(); if (!batTT(c)) return { ok: false, loi: 'Cửa hàng chưa bật thanh toán online.' };
+  if (dong.goi !== 'thu') return { ok: false, loi: 'Thiệp đã được kích hoạt.' };
+  var goi = String(d.goi || ''); if (!GOI.hasOwnProperty(goi) || !(Number(c.gia[goi]) > 0)) return { ok: false, loi: 'Gói không hợp lệ.' };
+  var sh = trang(TAB.TT), v = sh.getDataRange().getValues(), moc = Date.now() - GIO_GIU_DON * 3600e3;
+  for (var i = v.length - 1; i >= 1; i--) {
+    if (String(v[i][2]) === id && String(v[i][3]) === goi && String(v[i][5]) === 'cho' && docNgayGio(v[i][0]) > moc && Number(v[i][4]) === Number(c.gia[goi]))
+      return Object.assign({ ok: true }, thongTinDon({ dong: i + 1, v: v[i] }));
+  }
+  var ma, lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var co = {}; v.forEach(function (x) { co[String(x[1])] = 1; });
+    do { ma = 'TCV' + maNgauNhien(6).toUpperCase().replace(/[^A-Z0-9]/g, 'X'); } while (co[ma]);
+    datTieuDe(TAB.TT);
+    sh.appendRow([new Date(), ma, id, goi, Number(c.gia[goi]), 'cho', '', '', '', dong.gmailChu || '', '', '']);
+  } finally { lock.releaseLock(); }
+  return Object.assign({ ok: true }, thongTinDon(dongDon(ma)));
+}
+function docNgayGio(v) { return Object.prototype.toString.call(v) === '[object Date]' ? v.getTime() : 0; }
+/* trang khách hỏi trạng thái đơn (cần mã sửa); chưa trả thì hỏi SePay tối đa mỗi 15 giây một lần */
+function trangThaiDonTT(p) {
+  var id = cat(p.id, 60), dong = dungKhoa(id, p.khoa);
+  if (!dong) return { ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' };
+  var d = dongDon(String(p.ma || '').toUpperCase());
+  if (!d || String(d.v[2]) !== id) return { ok: false, loi: 'Không tìm thấy đơn.' };
+  if (String(d.v[5]) === 'cho') {
+    var bo = CacheService.getScriptCache(), k = 'tt-hoi-' + d.v[1];
+    if (!bo.get(k)) { bo.put(k, '1', 15); doiSoatSePay(); d = dongDon(String(d.v[1])); }
+    if (String(d.v[5]) === 'cho' && docNgayGio(d.v[0]) < Date.now() - GIO_GIU_DON * 3600e3) { trang(TAB.TT).getRange(d.dong, 6).setValue('het-han'); d = dongDon(String(d.v[1])); }
+  }
+  var kq = thongTinDon(d); kq.ok = true;
+  if (kq.trangThai === 'da-tra') { var tt = thongTinGoi(timDong(id)); kq.tenGoiThiep = tt.tenGoi; kq.goiThiep = tt.goi; }
+  return kq;
+}
+/* lấy giao dịch tiền vào gần đây từ SePay và xử lý những giao dịch có mã đơn */
+function doiSoatSePay() {
+  var c = cauHinhTT(); if (!batTT(c)) return 0;
+  var kq = goiSePay(c.token, '/transactions/list?limit=40&account_number=' + encodeURIComponent(c.stk));
+  if (!kq.ok) return 0;
+  var n = 0;
+  (kq.j.transactions || []).forEach(function (g) { if (Number(g.amount_in) > 0 && xuLyGiaoDich({ id: String(g.id), tien: Number(g.amount_in), noiDung: String(g.transaction_content || '') })) n++; });
+  return n;
+}
+/* webhook SePay: chỉ dùng mã giao dịch trong thông báo, hỏi lại SePay để lấy số tiền, nội dung thật */
+function nhanWebhookSePay(e, d) {
+  var c = cauHinhTT();
+  if (!c.khoa || String((e.parameter || {}).k || '') !== c.khoa) return { success: false };
+  if (String(d.transferType || '') !== 'in' || !d.id) return { success: true };
+  var kq = goiSePay(c.token, '/transactions/details/' + encodeURIComponent(String(d.id)));
+  var g = kq.ok && kq.j.transaction;
+  if (!g || String(g.account_number || c.stk) !== c.stk) return { success: true };
+  var khop = xuLyGiaoDich({ id: String(g.id), tien: Number(g.amount_in), noiDung: String(g.transaction_content || '') });
+  if (!khop && Number(g.amount_in) > 0) guiTelegram('Có tiền vào nhưng không khớp đơn nào\nSố tiền: ' + tienVN(Number(g.amount_in)) + '\nNội dung: ' + cat(g.transaction_content, 200));
+  return { success: true };
+}
+/* một giao dịch tiền vào: tìm mã đơn trong nội dung, đủ tiền thì cấp mã gói và kích hoạt thiệp; trả true nếu khớp đơn */
+function xuLyGiaoDich(g) {
+  var m = String(g.noiDung).toUpperCase().replace(/\s+/g, '').match(/TCV[A-Z0-9]{6}/); if (!m) return false;
+  var d, viec = '', lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = trang(TAB.TT), v = sh.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) if (String(v[i][7]) === g.id) return true; // giao dịch đã xử lý
+    d = dongDon(m[0]); if (!d) return false;
+    if (String(d.v[5]) === 'da-tra' || String(d.v[5]) === 'dang-kich-hoat') return true;
+    if (g.tien < Number(d.v[4])) {
+      sh.getRange(d.dong, 6, 1, 4).setValues([['thieu', new Date(), g.id, g.tien]]); viec = 'thieu';
+    } else { sh.getRange(d.dong, 6, 1, 4).setValues([['dang-kich-hoat', new Date(), g.id, g.tien]]); viec = 'kich-hoat'; }
+  } finally { lock.releaseLock(); }
+  var id = String(d.v[2]), goi = String(d.v[3]);
+  if (viec === 'thieu') {
+    guiTelegram('Khách chuyển thiếu tiền\nĐơn: ' + d.v[1] + ' (gói ' + GOI[goi] + ')\nCần: ' + tienVN(Number(d.v[4])) + ', đã nhận: ' + tienVN(g.tien) + '\nThiệp: ' + id + '\nVui lòng liên hệ khách để xử lý.');
+    return true;
+  }
+  var dong = timDong(id), gmail = (dong && dong.gmailChu) || String(d.v[9] || '');
+  var cm = capMa({ goi: goi, soThang: THANG_GOI[goi], gmail: gmail, ghiChu: 'Thanh toán online ' + d.v[1] + ' (' + tienVN(g.tien) + ')' });
+  var kh = cm.ok ? kichHoatNoiBo(id, cm.ma, 'thanh toán online ' + d.v[1] + ', ' + tienVN(g.tien)) : cm;
+  var sh2 = trang(TAB.TT);
+  if (kh.ok) sh2.getRange(d.dong, 6).setValue('da-tra');
+  else sh2.getRange(d.dong, 6).setValue('da-tra-chua-kich-hoat');
+  sh2.getRange(d.dong, 11, 1, 2).setValues([[cm.ma || '', kh.ok ? '' : chongCongThuc(cat(kh.loi, 200))]]);
+  if (!kh.ok) guiTelegram('Đã nhận ' + tienVN(g.tien) + ' cho đơn ' + d.v[1] + ' nhưng chưa kích hoạt được: ' + kh.loi + '\nMã đã cấp: ' + (cm.ma || 'chưa có') + '\nThiệp: ' + id);
+  return true;
 }
 /* quản trị gia hạn dùng thử cho một thiệp (khách xin thêm thời gian) */
 function giaHanThu(id, soNgay) {
@@ -745,6 +896,7 @@ function thuMucThiep(id) {
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
+    if ((e.parameter || {}).nguon === 'sepay') return traVe(nhanWebhookSePay(e, d));
     var id = cat(d.id, 60);
     if (d.loai === 'taoThiep') return traVe(khachTaoThiep(d));
     if (d.loai === 'quanTri') return traVe(xuLyQuanTri(d));
@@ -754,6 +906,7 @@ function doPost(e) {
     if (d.loai === 'dungThu') return traVe(taoThiepDungThu(d));
     if (d.loai === 'kichHoat') return traVe(kichHoatGoi(d, id));
     if (d.loai === 'danhGia') return traVe(nhanDanhGia(d, id));
+    if (d.loai === 'taoDonTT') return traVe(taoDonTT(d, id));
     var dong = timDong(id);
     if (!dong) return traVe({ ok: false, loi: 'Thiệp không tồn tại.' });
     var khoaT = loiXemThiep(id, dong); if (khoaT) return traVe({ ok: false, loi: khoaT });
@@ -836,6 +989,8 @@ function doGet(e) {
       var tt = thongTinGoi(dong);
       return traVe({ ok: true, duLieu: du, thu: tt.thu, hanThu: tt.hanThu });
     }
+    if (p.action === 'donTT') return traVe(trangThaiDonTT(p));
+    if (p.action === 'cauHinhTT') { var c = cauHinhTT(); return traVe({ ok: true, bat: batTT(c), gia: c.gia, thang: THANG_GOI }); }
     if (p.action === 'kiemtra') { // trang tạo thiệp kiểm tra mã sửa
       var dk = dungKhoa(id, p.khoa);
       if (!dk) return traVe({ ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' });

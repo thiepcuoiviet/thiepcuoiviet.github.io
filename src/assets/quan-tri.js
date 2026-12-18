@@ -706,8 +706,75 @@
   var hk = $('hop-kich-hoat'), fk = $('form-kich-hoat');
   function moKichHoat() {
     if (!idHienTai || !hk) return;
-    fk.reset(); $('loi-kich-hoat').textContent = ''; $('kh-nhap').hidden = false; $('kh-xong').hidden = true;
-    hk.showModal(); fk.ma.focus();
+    fk.reset(); $('loi-kich-hoat').textContent = ''; $('kh-xong').hidden = true; $('tab-kh').hidden = true; $('kh-tt').hidden = true; $('kh-nhap').hidden = false;
+    hk.showModal();
+    var batDau = function () {
+      if (cauHinhTT && cauHinhTT.bat) { $('tab-kh').hidden = false; veGoiTT(); chonTabKH('tt'); if (donTT) hienDonTT(donTT); else { $('tt-chon').hidden = false; $('tt-qr').hidden = true; } }
+      else fk.ma.focus();
+    };
+    if (cauHinhTT) return batDau();
+    docWeb('action=cauHinhTT').then(function (j) { cauHinhTT = j; }).catch(function () { cauHinhTT = { bat: false }; }).then(batDau);
+  }
+  /* thanh toán online trong hộp kích hoạt: chọn gói → mã QR VietQR → hỏi trạng thái mỗi 5 giây → kích hoạt tự động */
+  var cauHinhTT = null, donTT = null, henTT = 0, goiTT = 'nang-cao';
+  function tienVN(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+  function chonTabKH(t) {
+    $('tab-kh').querySelectorAll('[data-kh]').forEach(function (b) { b.classList.toggle('dang', b.dataset.kh === t); });
+    $('kh-tt').hidden = t !== 'tt'; $('kh-nhap').hidden = t !== 'ma';
+  }
+  function veGoiTT() {
+    var THANG = (cauHinhTT && cauHinhTT.thang) || {}, gia = cauHinhTT.gia || {};
+    $('tt-goi').innerHTML = [['co-ban', 'Cơ Bản'], ['nang-cao', 'Nâng Cao'], ['cao-cap', 'Cao Cấp']].filter(function (g) { return gia[g[0]] > 0; }).map(function (g) {
+      return '<label class="tt-the"><input type="radio" name="tt-goi" value="' + g[0] + '"' + (g[0] === goiTT ? ' checked' : '') + '><span><b>' + g[1] + '</b><em>' + tienVN(gia[g[0]]) + '</em>' +
+        (THANG[g[0]] ? '<small>Lưu trữ ' + THANG[g[0]] + ' tháng</small>' : '') + '</span></label>';
+    }).join('');
+  }
+  function dungHoiTT() { clearTimeout(henTT); henTT = 0; }
+  function hienDonTT(d) {
+    donTT = d; $('tt-chon').hidden = true; $('tt-qr').hidden = false;
+    $('tt-anh-qr').src = d.qr; $('tt-so-tien').textContent = tienVN(d.soTien) + ' · gói ' + d.tenGoi; $('tt-noi-dung').textContent = d.noiDung;
+    $('tt-ngan-hang').textContent = d.nganHang; $('tt-stk').textContent = d.stk; $('tt-chu').textContent = d.chuTk;
+    hoiTT();
+  }
+  function hoiTT() {
+    dungHoiTT();
+    if (!donTT || !hk.open) return;
+    henTT = setTimeout(function () {
+      docWeb('action=donTT&id=' + encodeURIComponent(idHienTai) + '&khoa=' + encodeURIComponent(khoaSua) + '&ma=' + encodeURIComponent(donTT.maDon))
+        .then(function (j) {
+          if (j.trangThai === 'da-tra') return xongKichHoat({ goi: j.goiThiep, tenGoi: j.tenGoiThiep, han: '', coSheet: false }, true);
+          if (j.trangThai === 'het-han') { $('tt-cho').textContent = 'Mã thanh toán đã hết hạn. Bấm Đổi gói để tạo mã mới.'; return; }
+          if (j.trangThai === 'thieu') { $('tt-cho').textContent = 'Đã nhận tiền nhưng chưa đủ số tiền của gói. Cửa hàng sẽ liên hệ để hỗ trợ.'; return; }
+          if (j.trangThai === 'da-tra-chua-kich-hoat') { $('tt-cho').textContent = 'Đã nhận tiền. Cửa hàng đang kích hoạt gói và sẽ liên hệ nếu cần.'; return; }
+          hoiTT();
+        })
+        .catch(function () { hoiTT(); });
+    }, 5000);
+  }
+  function xongKichHoat(j, quaTT) {
+    dungHoiTT(); donTT = null;
+    goiHienTai = { goi: j.goi, thu: false, tenGoi: j.tenGoi, hanThu: '', hetHanThu: false }; veGoi();
+    $('kh-xong-chu').innerHTML = (quaTT ? 'Đã nhận thanh toán. ' : '') + 'Đã kích hoạt <b>gói ' + esc(j.tenGoi) + '</b>' + (j.han ? ', lưu trữ thiệp đến hết ngày ' + esc(ngayVN(j.han)) : '') +
+      '. Link thiệp đã gỡ dải "Bản xem thử", link mời theo tên khách dùng được ngay.' +
+      (j.coSheet || quaTT ? ' Google Sheet xác nhận tham dự và lời chúc được chia sẻ vào Gmail của bạn.' : '');
+    $('tab-kh').hidden = true; $('kh-tt').hidden = true; $('kh-nhap').hidden = true; $('kh-xong').hidden = false;
+    trangThai('Đã kích hoạt gói ' + j.tenGoi);
+  }
+  if (hk) {
+    hk.addEventListener('close', dungHoiTT);
+    $('tab-kh').querySelectorAll('[data-kh]').forEach(function (b) { b.onclick = function () { chonTabKH(b.dataset.kh); }; });
+    $('tt-goi').addEventListener('change', function (e) { goiTT = e.target.value; });
+    $('nut-doi-goi').onclick = function () { dungHoiTT(); donTT = null; $('tt-qr').hidden = true; $('tt-chon').hidden = false; };
+    hk.querySelectorAll('[data-chep]').forEach(function (b) {
+      b.onclick = function () { var t = $(b.dataset.chep).textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Đã chép'; setTimeout(function () { b.textContent = 'Chép'; }, 1500); }, function () {}); };
+    });
+    $('nut-tao-don').onclick = function () {
+      var nut = this; nut.disabled = true; dangTai(nut, true); $('loi-tt').textContent = '';
+      goiWeb({ loai: 'taoDonTT', id: idHienTai, khoa: khoaSua, goi: goiTT })
+        .then(hienDonTT)
+        .catch(function (er) { $('loi-tt').textContent = er.message; })
+        .then(function () { nut.disabled = false; dangTai(nut, false); });
+    };
   }
   if (hk) {
     $('nut-kich-hoat').onclick = moKichHoat;
@@ -717,14 +784,7 @@
       if ($('kh-nhap').hidden || !kiemTraForm(fk)) return;
       var nut = $('kh-nhap').querySelector('.nut-chinh'); nut.disabled = true; dangTai(nut, true); $('loi-kich-hoat').textContent = '';
       goiWeb({ loai: 'kichHoat', id: idHienTai, khoa: khoaSua, ma: fk.ma.value.trim() })
-        .then(function (j) {
-          goiHienTai = { goi: j.goi, thu: false, tenGoi: j.tenGoi, hanThu: '', hetHanThu: false }; veGoi();
-          $('kh-xong-chu').innerHTML = 'Đã kích hoạt <b>gói ' + esc(j.tenGoi) + '</b>' + (j.han ? ', lưu trữ thiệp đến hết ngày ' + esc(ngayVN(j.han)) : '') +
-            '. Link thiệp đã gỡ dải "Bản xem thử", link mời theo tên khách dùng được ngay.' +
-            (j.coSheet ? ' Google đã gửi email mời mở Google Sheet xác nhận tham dự và lời chúc vào Gmail của bạn.' : '');
-          $('kh-nhap').hidden = true; $('kh-xong').hidden = false;
-          trangThai('Đã kích hoạt gói ' + j.tenGoi);
-        })
+        .then(function (j) { xongKichHoat(j, false); })
         .catch(function (er) { $('loi-kich-hoat').textContent = er.message; })
         .then(function () { nut.disabled = false; dangTai(nut, false); });
     });

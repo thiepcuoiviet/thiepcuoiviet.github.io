@@ -57,8 +57,21 @@ Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheet
      "Kết nối với dịch vụ bên ngoài", dùng để hỏi Google kiểm tra phiên đăng nhập) → triển khai phiên bản mới.
      Chạy `caiDat` không đủ: Google chỉ hỏi những quyền mà hàm đang chạy có dùng.
    - Chưa đặt Client ID thì tab Dùng thử tự ẩn, trang chạy như cũ.
-8. Thử trên máy không cần Google: `node scripts/may-chu-gia.mjs` (máy chủ giả, mật khẩu quản trị `matkhau123`) rồi
+8. Thử trên máy không cần Google: `node scripts/may-chu-gia.mjs` (máy chủ giả, mật khẩu quản trị `matkhau123`, thanh toán giả:
+   mở `http://127.0.0.1:8687/__tien-vao?ma=TCV...&tien=...` để giả lập chuyển khoản) rồi
    `API_URL=http://127.0.0.1:8687/ GOOGLE_CLIENT_ID=gia GIA_GOOGLE=1 node scripts/build.mjs`; test máy chủ: `node scripts/thu-may-chu.mjs`.
+
+**Thanh toán online (VietQR + SePay, kích hoạt tự động):**
+1. Đăng ký tài khoản tại my.sepay.vn, liên kết tài khoản ngân hàng nhận tiền, tạo khoá API (Cấu hình công ty → API Access).
+2. Google Sheet quản lý → menu **Thiệp cưới → Cài thanh toán online (SePay)** → nhập mã ngân hàng VietQR (VCB, MB, TCB, ACB…),
+   số tài khoản, tên chủ tài khoản, khoá API. Khoá lưu ở Script Properties (`SEPAY_TOKEN`), không ghi vào mã.
+3. Hộp thoại hiện link webhook (có khoá bí mật `k`): dán vào my.sepay.vn → Tích hợp WebHooks → sự kiện "Có tiền vào", "Không chứng thực".
+   Không có webhook thì trang thanh toán vẫn tự hỏi SePay mỗi 15 giây.
+4. Khách dùng thử: trang sửa thiệp → **Kích hoạt gói** → tab **Thanh toán online** → chọn gói → quét mã QR (nội dung `TCV…` riêng từng đơn).
+   Đủ tiền: máy chủ hỏi lại SePay để kiểm tra giao dịch, tự cấp mã gói (thời hạn theo `THANG_GOI`), kích hoạt thiệp, báo Telegram.
+   Thiếu tiền hoặc tiền vào không khớp đơn: chỉ báo Telegram để bạn tự xử lý. Đơn giữ 24 giờ (`GIO_GIU_DON`).
+5. Giá gói: `GIA_GOI` trong Code.gs, hoặc Script Properties `GIA_GOI` dạng `{"co-ban":199000,"nang-cao":349000,"cao-cap":499000}`.
+6. Xem đơn ở trang quản trị → tab **Thanh toán** (trang tính `ThanhToan`).
 
 **Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp:**
 1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập lần lượt
