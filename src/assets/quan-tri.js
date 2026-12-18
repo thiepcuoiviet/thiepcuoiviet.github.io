@@ -13,13 +13,14 @@
       { p: 'hieuUng.bay', n: 'Hiệu ứng bay', moTa: 'Hình rơi, bay trên nền thiệp', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['hoa', 'Cánh hoa rơi'], ['tim', 'Trái tim bay'], ['hoa-tim', 'Hoa và tim'], ['la', 'Lá rơi'], ['sao', 'Ánh sao'], ['tuyet', 'Tuyết rơi'], ['khong', 'Không']] },
       { p: 'hieuUng.matDo', n: 'Mật độ', moTa: 'Số lượng hình bay', loai: 'chon-the', macDinh: 'vua', ds: [['it', 'Ít'], ['vua', 'Vừa'], ['nhieu', 'Nhiều']] },
       { p: 'hieuUng.moBia', n: 'Kiểu mở bìa', moTa: 'Khi khách bấm Mở thiệp', loai: 'chon-the', macDinh: 'mo-dan', ds: [['mo-dan', 'Mờ dần'], ['truot-len', 'Trượt lên'], ['phong-to', 'Phóng to'], ['vong-tron', 'Thu vòng tròn']] },
-      { p: 'hieuUng.cuon', n: 'Khi kéo trang', moTa: 'Cách từng phần hiện ra', loai: 'chon-the', macDinh: 'mo-dan', ds: [['mo-dan', 'Hiện dần'], ['truot', 'Trượt hai bên'], ['phong-to', 'Phóng to'], ['lat', 'Lật nhẹ'], ['khong', 'Không']] },
+      { p: 'hieuUng.cuon', n: 'Khi kéo trang', moTa: 'Cách từng phần hiện ra', loai: 'chon-the', macDinh: 'mo-dan', ds: [['mo-dan', 'Hiện dần'], ['truot', 'Trượt hai bên'], ['phong-to', 'Phóng to'], ['lat', 'Lật nhẹ'], ['hai-ben', 'Hai bên vào giữa'], ['mo-ro', 'Rõ dần'], ['khong', 'Không']] },
+      { p: 'hieuUng.anhAlbum', n: 'Ảnh album xuất hiện', moTa: 'Khi kéo tới album dạng lưới', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['hai-ben', 'Trượt từ hai bên'], ['noi-len', 'Nổi lên'], ['phong-to', 'Phóng to dần'], ['xoay', 'Rơi nghiêng'], ['man-che', 'Mở màn'], ['lat', 'Lật ảnh'], ['khong', 'Không']] },
       { p: 'hieuUng.lapLai', n: 'Chạy lại khi kéo lên', moTa: 'Phần đã xem hiện lại hiệu ứng', loai: 'tich', macDinh: true },
       { p: 'hieuUng.banTim', n: 'Bung tim', moTa: 'Khi mở thiệp và khi gửi xác nhận', loai: 'tich', macDinh: true },
       { muc: 'Giao diện' },
       { p: 'giaoDien.anhDau', n: 'Ảnh đầu thiệp', moTa: 'Trình chiếu ảnh bìa và ảnh album', loai: 'chon-the', macDinh: 'mot', ds: [['mot', 'Một ảnh'], ['mo-dan', 'Mờ dần'], ['ken-burns', 'Phóng chậm'], ['truot', 'Trượt ngang'], ['mo-rem', 'Mở rèm'], ['phong-to', 'Thu nhỏ dần'], ['tron', 'Mở vòng tròn']] },
       { p: 'giaoDien.tocDoAnhDau', n: 'Tốc độ chuyển ảnh', loai: 'chon-the', macDinh: 'vua', ds: [['nhanh', 'Nhanh'], ['vua', 'Vừa'], ['cham', 'Chậm']] },
-      { p: 'giaoDien.album', n: 'Kiểu album ảnh', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le']] },
+      { p: 'giaoDien.album', n: 'Kiểu album ảnh', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le'], ['lech', 'Hai cột lệch'], ['nghieng', 'Ảnh nghiêng xen kẽ']] },
       { p: 'giaoDien.chuyenTinh', n: 'Kiểu chuyện tình yêu', moTa: 'Cách xếp các cột mốc', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['truc-giua', 'Trục giữa'], ['uon-luon', 'Đường uốn lượn'], ['le-trai', 'Dòng bên trái'], ['the-anh', 'Thẻ ảnh'], ['nhat-ky', 'Nhật ký polaroid']] },
       { p: 'giaoDien.fontTen', n: 'Phông chữ tên, tiêu đề', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'ten', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_TEN_DS || {}).map(function (k) { return [k, window.FONT_TEN_DS[k]]; })) },
       { p: 'giaoDien.fontChu', n: 'Phông chữ nội dung', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'chu', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_CHU_DS || {}).map(function (k) { return [k, window.FONT_CHU_DS[k]]; })) },
@@ -205,7 +206,7 @@
               '<button type="button" data-album="trai" data-i="' + i + '" aria-label="Đưa lên trước">‹</button>' +
               '<button type="button" data-album="xoa" data-i="' + i + '" aria-label="Bỏ ảnh">✕</button>' +
               '<button type="button" data-album="phai" data-i="' + i + '" aria-label="Đưa ra sau">›</button></div></div>';
-          }).join('') + '</div><p class="dem-anh" id="dem-album">' + ds.length + ' ảnh · gói Cơ bản tối đa 6, Tiêu chuẩn tối đa 20</p>';
+          }).join('') + '</div><p class="dem-anh" id="dem-album">' + (laThu() ? ds.length + ' / ' + TOI_DA_THU + ' ảnh · bản dùng thử tải được tối đa ' + TOI_DA_THU + ' ảnh album' : ds.length + ' ảnh') + '</p>';
       case 'nhac':
         var coTrongDs = !giaTri || dsNhac.some(function (b) { return b.duongDan === giaTri; });
         var bai = function (duongDan, tenBai, phu) {
@@ -387,8 +388,16 @@
     if ($('chu-luu')) $('chu-luu').textContent = dang ? 'Đang tải ảnh lên, vui lòng chờ…' : 'Có thay đổi chưa lưu';
     if (bar) bar.hidden = !(coThayDoi || dang);
   }
+  /* bản dùng thử: 1 ảnh bìa, tối đa TOI_DA_THU ảnh album và TOI_DA_THU ảnh chuyện tình yêu (máy chủ cũng chặn) */
+  var TOI_DA_THU = 8;
+  function laThu() { return ONLINE && typeof goiHienTai !== 'undefined' && goiHienTai && goiHienTai.thu; }
+  function soAnhChuyenTinh(boQua) { return (duLieu.chuyenTinhYeu || []).filter(function (c, i) { return c && c.anh && i !== boQua; }).length; }
   function taiAnhVao(ten, file, tien, qr) {
     if (!canMaThiep()) return;
+    var mCt = /^chuyenTinhYeu\.(\d+)\.anh$/.exec(ten);
+    if (laThu() && mCt && soAnhChuyenTinh(+mCt[1]) >= TOI_DA_THU) {
+      alert('Bản dùng thử tải được tối đa ' + TOI_DA_THU + ' ảnh cho chuyện tình yêu. Kích hoạt gói để thêm ảnh.'); return;
+    }
     var o = form.querySelector('[data-o-anh="' + ten + '"]'), tt = o && o.querySelector('.tien-trinh');
     var xem = o && o.querySelector('.xem-anh'), nut = o && o.querySelector('[data-tai-anh]'), cu = xem ? xem.style.backgroundImage : '';
     var tam = URL.createObjectURL(file);
@@ -409,6 +418,11 @@
   }
   function themVaoAlbum(files) {
     if (!files.length || !canMaThiep()) return;
+    if (laThu()) {
+      var con = TOI_DA_THU - (lay(duLieu, 'anh.album') || []).length;
+      if (con <= 0) { alert('Bản dùng thử tải được tối đa ' + TOI_DA_THU + ' ảnh album. Kích hoạt gói để thêm ảnh.'); return; }
+      if (files.length > con) { alert('Bản dùng thử còn thêm được ' + con + ' ảnh album; chỉ tải ' + con + ' ảnh đầu. Kích hoạt gói để thêm ảnh.'); files = files.slice(0, con); }
+    }
     var dem = $('dem-album'), xong = 0, loi = [];
     dangTai(dem, true); soAnhDangTai++; capNhatNutLuu();
     var chay = files.reduce(function (p, f) {

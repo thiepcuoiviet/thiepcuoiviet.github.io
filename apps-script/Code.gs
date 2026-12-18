@@ -43,6 +43,7 @@ var DIA_CHI_WEB = 'https://thiepcuoiviet.github.io';
 // trong du-lieu/cau-hinh.json. Để trống thì tắt dùng thử bằng Google. Có thể đặt bằng Script Properties GOOGLE_CLIENT_ID.
 var GOOGLE_CLIENT_ID = '1065109364077-jcvv0d22ka9inoispah3hnm75lsl696i.apps.googleusercontent.com';
 var SO_NGAY_THU = 7, TOI_DA_THU_MOI_GMAIL = 3;
+var TOI_DA_ANH_THU = 8, TOI_DA_FILE_THU = 40; // bản dùng thử: 1 ảnh bìa, tối đa 8 ảnh album, 8 ảnh chuyện tình yêu; tối đa 40 file tải lên
 var GOI = { 'co-ban': 'Cơ Bản', 'nang-cao': 'Nâng Cao', 'cao-cap': 'Cao Cấp' };
 
 var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe', DG: 'DanhGia' };
@@ -534,6 +535,25 @@ function timChatTelegram(tk) {
   }
   return { loi: 'Chưa thấy tin nhắn nào gửi tới bot. Mở bot trên Telegram, bấm Start (hoặc gửi /start), rồi chạy lại mục này.' };
 }
+/* chạy tay trong trình soạn thảo khi bot không báo: xem đã lưu token, chat chưa (không in token), bot còn hoạt động không, gửi tin thử */
+function kiemTraTelegram() {
+  var pr = PropertiesService.getScriptProperties(), tk = pr.getProperty('TG_TOKEN'), chat = pr.getProperty('TG_CHAT');
+  Logger.log('Token: ' + (tk ? 'đã lưu' : 'chưa lưu') + '. Chat: ' + (chat ? 'đã lưu' : 'chưa lưu') + '.');
+  if (!tk) { Logger.log('Chạy menu Thiệp cưới → Cài thông báo Telegram trong Google Sheet.'); return; }
+  var me = {}; try { me = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/getMe', { muteHttpExceptions: true }).getContentText()); } catch (e) {}
+  Logger.log(me.ok ? 'Bot hoạt động: @' + me.result.username : 'Token không dùng được: ' + (me.description || 'không rõ lỗi'));
+  if (!me.ok) return;
+  if (!chat) {
+    var kq = timChatTelegram(tk);
+    Logger.log(kq.loi || 'Tìm thấy chat của ' + kq.ten + ', đã lưu.');
+    if (!kq.chat) return;
+    pr.setProperty('TG_CHAT', kq.chat); chat = kq.chat;
+  }
+  var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/sendMessage', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ chat_id: chat, text: 'Tin thử từ máy chủ thiệp cưới ' + DIA_CHI_WEB + '. Thông báo đang hoạt động.' }) });
+  var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  Logger.log(j.ok ? 'Đã gửi tin thử.' : 'Gửi thất bại (' + r.getResponseCode() + '): ' + (j.description || ''));
+}
 /* gửi tin cho chủ cửa hàng; chưa cài thì bỏ qua; lỗi mạng không làm hỏng việc chính */
 function guiTelegram(noiDung) {
   var pr = PropertiesService.getScriptProperties(), tk = pr.getProperty('TG_TOKEN'), chat = pr.getProperty('TG_CHAT');
@@ -765,11 +785,17 @@ function nhanLienHe(d) {
   return { ok: true };
 }
 
+function gioiHanThu(du) { // bỏ ảnh vượt giới hạn của bản dùng thử
+  if (du.anh && Array.isArray(du.anh.album)) du.anh.album = du.anh.album.slice(0, TOI_DA_ANH_THU);
+  var n = 0;
+  (Array.isArray(du.chuyenTinhYeu) ? du.chuyenTinhYeu : []).forEach(function (c) { if (c && c.anh && ++n > TOI_DA_ANH_THU) delete c.anh; });
+}
 function xuLyThiep(d, id) {
   var dong = dungKhoa(id, d.khoa);
   if (!dong) return { ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' };
   var khoaT = loiKhoaThiep(id); if (khoaT) return { ok: false, loi: khoaT };
   if (d.loai === 'luuThiep') {
+    if (dong.goi === 'thu') gioiHanThu(d.duLieu || {});
     var json = JSON.stringify(d.duLieu || {});
     if (json.length > TOI_DA_DU_LIEU) return { ok: false, loi: 'Nội dung thiệp quá dài.' };
     // không dùng khoá chung: mỗi thiệp chỉ ghi vào dòng của chính nó trong QuanLy
@@ -779,6 +805,11 @@ function xuLyThiep(d, id) {
     return { ok: true };
   }
   // taiFile: ảnh, nhạc dạng base64
+  if (dong.goi === 'thu') {
+    var dem = 0, it = thuMucThiep(id).getFiles();
+    while (it.hasNext() && dem < TOI_DA_FILE_THU) { it.next(); dem++; }
+    if (dem >= TOI_DA_FILE_THU) return { ok: false, loi: 'Bản dùng thử đã tải lên quá nhiều file. Kích hoạt gói để tải thêm ảnh.' };
+  }
   var kieu = String(d.kieu || ''), toiDa = KIEU_FILE[kieu];
   if (!toiDa) return { ok: false, loi: 'Chỉ nhận ảnh JPG/PNG/WEBP hoặc nhạc MP3/M4A.' };
   var b64 = String(d.base64 || '');

@@ -22,7 +22,9 @@
     'to-duyen':  { ten: 'Tơ Duyên',    font: 'Imperial+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif:wght@400;600' },
     'vuon-kinh': { ten: 'Vườn Kính',   font: 'Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500' },
     'mai-lan':   { ten: 'Mai Lan',     font: 'Alex+Brush&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&family=Noto+Serif:wght@400;600' },
-    'vong-hoa':  { ten: 'Vòng Hoa',    font: 'Great+Vibes&family=Bellota+Text:wght@400;700&family=Baloo+Paaji+2:wght@400;500' }
+    'vong-hoa':  { ten: 'Vòng Hoa',    font: 'Great+Vibes&family=Bellota+Text:wght@400;700&family=Baloo+Paaji+2:wght@400;500' },
+    'thu-moi':   { ten: 'Thư Mời',     font: 'Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500' },
+    'anh-lon':   { ten: 'Ảnh Lớn',     font: 'Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400' }
   };
   /* phông chữ chọn thêm (đều có dấu tiếng Việt) */
   var FONT_TEN = {
@@ -42,7 +44,7 @@
     'cormorant': ["'Cormorant Garamond', serif", 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400']
   };
   window.FONT_TEN = FONT_TEN; window.FONT_CHU = FONT_CHU;
-  var ALBUM_THEO_MAU = { 'han-quoc': 'luoi', 'xanh-reu': 'xoay-3d', 'do-do': 'xoay-3d', 'song-hac': 'xoay-3d', 'to-duyen': 'polaroid', 'vuon-kinh': 'truot', 'mai-lan': 'xoay-3d', 'vong-hoa': 'luoi', 'linh-lan': 'truot', 'hien-dai': 'phim', 'hoa-pastel': 'so-le' };
+  var ALBUM_THEO_MAU = { 'thu-moi': 'lech', 'anh-lon': 'nghieng', 'han-quoc': 'luoi', 'xanh-reu': 'xoay-3d', 'do-do': 'xoay-3d', 'song-hac': 'xoay-3d', 'to-duyen': 'polaroid', 'vuon-kinh': 'truot', 'mai-lan': 'xoay-3d', 'vong-hoa': 'luoi', 'linh-lan': 'truot', 'hien-dai': 'phim', 'hoa-pastel': 'so-le' };
   window.DANH_SACH_MAU = MAU;
 
   var THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -312,6 +314,8 @@
       case 'vuon-kinh': return '<div class="ngan ngan-vk"><span></span>' + canhHoaTrang() + '<span></span></div>';
       case 'mai-lan': return '<div class="ngan ngan-ml"><span></span><svg viewBox="-12 -12 24 24" aria-hidden="true">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cy="-6" rx="4.4" ry="5.6" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="2.6" fill="#f6d77d"/></svg><span></span></div>';
       case 'vong-hoa': return '<div class="ngan ngan-vh"><span></span>' + nhanhHoa() + '<span></span></div>';
+      case 'thu-moi': return '<div class="ngan ngan-tm"><span></span>' + canhLily(false, true) + '<span></span></div>';
+      case 'anh-lon': return '<div class="ngan ngan-al"><span></span><i>&amp;</i><span></span></div>';
       default: return '<div class="ngan"><span></span></div>';
     }
   }
@@ -329,8 +333,22 @@
       case 'vuon-kinh': return '<div class="vk-mo vk-mo1"></div><div class="vk-mo vk-mo2"></div><div class="vk-mo vk-mo3"></div><div class="vk-mo vk-mo4"></div><div class="vk-mo vk-mo5"></div>';
       case 'mai-lan': return '<div class="ml-sang"></div><div class="ml-mai ml-mai-tren">' + canhMai() + '</div><div class="ml-mai ml-mai-duoi">' + canhMai(true) + '</div>';
       case 'vong-hoa': return '<div class="vh-goc vh-goc-tren">' + nhanhHoa() + '</div><div class="vh-goc vh-goc-duoi">' + nhanhHoa(true) + '</div>';
+      case 'thu-moi': return '<div class="tm-goc tm-goc-trai">' + canhLily() + '</div><div class="tm-goc tm-goc-phai">' + canhLily(true) + '</div>';
+      case 'anh-lon': return '<div class="tt-khung-manh"></div>';
       default: return '';
     }
+  }
+
+  /* cành hoa lily nét bút mảnh: thân cong, ba bông chuông, hai lá dài (vẽ bằng nét, không tô) */
+  function canhLily(lat, nho) {
+    var bong = function (x, y, g) {
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + g + ')"><path d="M0 0C-5 2 -7 9 -6 14C-3 12 -1 13 0 15C1 13 3 12 6 14C7 9 5 2 0 0Z"/><path d="M0 0V-6" class="lily-cuong"/></g>';
+    };
+    return '<svg class="lily' + (lat ? ' lily-lat' : '') + '" viewBox="0 0 90 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M18 118C26 92 34 64 52 40C60 29 70 22 80 18"/>' +
+      (nho ? '' : '<path d="M20 116C10 96 8 74 16 54C22 70 24 92 20 116Z"/><path d="M24 116C36 100 50 90 66 86C56 98 42 108 24 116Z"/>') +
+      bong(44, 52, -20) + bong(58, 34, -40) + bong(71, 25, -62) +
+      '<path d="M36 64C40 62 44 60 44 52M50 46C54 42 56 40 58 34M64 30C66 28 68 27 71 25" class="lily-cuong"/></g></svg>';
   }
 
   /* ---------- các phần của thiệp ---------- */
@@ -399,6 +417,20 @@
       '<div class="vh-khung"><div class="vh-anh">' + (anh ? '<img src="' + esc(anh) + '" alt="Ảnh cưới" fetchpriority="high">' : '<div class="vh-trong"></div>') + '</div>' + vongHoa() + '</div>' +
       (t ? '<p class="vh-so">' + hai(t.d) + '.' + hai(t.mo) + '</p>' : '') +
       '<div class="dau-chu">' + ten + '<p class="vh-cuoi">We are getting married</p>' + ngay + (cfg.cauNoi ? '<p class="dau-cau">' + nl2br(cfg.cauNoi) + '</p>' : '') + '</div></header>';
+    if (cfg.mau === 'thu-moi') { // hai ảnh in nghiêng chồng lên nhau, cành lily nét mảnh
+      var anh2 = ((cfg.anh && cfg.anh.album) || [])[0] || '';
+      return '<header class="dau dau-tm"><p class="dau-nhan">' + esc(cfg.tieuDeDau || 'We are getting married') + '</p>' + ten +
+        '<div class="tm-anh' + (anh && anh2 ? ' tm-hai' : '') + '">' +
+          (anh ? '<figure class="tm-in tm-in-1"><img src="' + esc(anh) + '" alt="Ảnh cưới" fetchpriority="high"></figure>' : '<figure class="tm-in tm-in-1 tm-trong"></figure>') +
+          (anh && anh2 ? '<figure class="tm-in tm-in-2"><img src="' + esc(anh2) + '" alt="Ảnh cưới" loading="lazy"></figure>' : '') +
+          '<span class="tm-hoa tm-hoa-trai">' + canhLily() + '</span><span class="tm-hoa tm-hoa-phai">' + canhLily(true) + '</span></div>' +
+        '<div class="dau-chu">' + ngay + (cfg.cauNoi ? '<p class="dau-cau">' + nl2br(cfg.cauNoi) + '</p>' : '') + '</div></header>';
+    }
+    if (cfg.mau === 'anh-lon') return '<header class="dau dau-al">' + // ảnh tràn màn hình, tên và ngày đặt trên ảnh
+      '<div class="al-khung">' + (anh ? '<img src="' + esc(anh) + '" alt="Ảnh cưới" fetchpriority="high">' : '') +
+      '<div class="al-phu"><p class="dau-nhan">' + esc(cfg.tieuDeDau || 'Save the date') + '</p>' + ten +
+      (t ? '<p class="al-ngay"><span>' + hai(t.d) + '</span><i></i><span>' + hai(t.mo) + '</span><i></i><span>' + t.y + '</span></p>' : '') + '</div></div>' +
+      '<div class="dau-chu">' + ngay + (cfg.cauNoi ? '<p class="dau-cau">' + nl2br(cfg.cauNoi) + '</p>' : '') + '</div></header>';
     if (cfg.mau === 'linh-lan') return '<header class="dau dau-in"><div class="in-vom"><div class="in-hoa">' + canhLinhLan() + '</div>' +
       (t ? '<div class="in-ngay-doc"><span>' + hai(t.d) + '</span><span>' + hai(t.mo) + '</span><span>' + String(t.y).slice(2) + '</span></div>' : '') +
       '<p class="in-ten"><span>' + esc(cfg.chuRe.ten) + ' &amp;</span><span>' + esc(cfg.coDau.ten) + '</span></p></div>' +
@@ -499,6 +531,8 @@
     var than;
     if (kieu === 'xoay-3d') than = '<div class="al-3d" data-album="xoay-3d"><div class="al-san">' + ds.map(function (a, i) { return o(a, i, ' cf-o'); }).join('') + '</div>' + nut + cham + '</div>';
     else if (kieu === 'truot') than = '<div class="al-truot" data-album="truot"><div class="al-ray">' + ds.map(function (a, i) { return o(a, i, ' tr-o'); }).join('') + '</div>' + nut + cham + '</div>';
+    else if (kieu === 'lech') than = '<div class="album-luoi al-lech"><div class="al-cot">' + ds.map(function (a, i) { return i % 2 ? '' : o(a, i); }).join('') +
+      '</div><div class="al-cot al-cot-2">' + ds.map(function (a, i) { return i % 2 ? o(a, i) : ''; }).join('') + '</div></div>';
     else if (kieu === 'phim') than = '<div class="al-phim"><div class="al-cuon">' + ds.map(function (a, i) { return o(a, i, ' phim-o'); }).join('') + '</div></div><p class="al-goi-y">Vuốt ngang để xem thêm</p>';
     else than = '<div class="album-luoi al-' + kieu + '">' + ds.map(function (a, i) { return o(a, i); }).join('') + '</div>';
     return '<section class="phan album hien-dan"><h3 class="tieu-de">Album ảnh cưới</h3>' + than + '</section>';
@@ -682,10 +716,13 @@
   }
 
   /* ---------- cài đặt hiệu ứng, giao diện ---------- */
-  var BAY_THEO_MAU = { 'song-hy': 'hoa', 'toi-gian': 'tim', 'hoa-pastel': 'hoa-tim', 'co-dien': 'hoa', 'hien-dai': 'tim', 'han-quoc': 'hoa', 'vuon-xanh': 'la', 'dem-sao': 'sao', 'linh-lan': 'hoa', 'do-do': 'tim', 'xanh-reu': 'la', 'song-hac': 'hoa', 'to-duyen': 'tim', 'vuon-kinh': 'hoa', 'mai-lan': 'hoa', 'vong-hoa': 'hoa' };
+  var BAY_THEO_MAU = { 'song-hy': 'hoa', 'toi-gian': 'tim', 'hoa-pastel': 'hoa-tim', 'co-dien': 'hoa', 'hien-dai': 'tim', 'han-quoc': 'hoa', 'vuon-xanh': 'la', 'dem-sao': 'sao', 'linh-lan': 'hoa', 'do-do': 'tim', 'xanh-reu': 'la', 'song-hac': 'hoa', 'to-duyen': 'tim', 'vuon-kinh': 'hoa', 'mai-lan': 'hoa', 'vong-hoa': 'hoa', 'thu-moi': 'hoa', 'anh-lon': 'tim' };
   /* kiểu trình bày chuyện tình yêu */
   var KIEU_CT = { 'truc-giua': 1, 'uon-luon': 1, 'le-trai': 1, 'the-anh': 1, 'nhat-ky': 1 };
-  var CT_THEO_MAU = { 'vong-hoa': 'uon-luon' };
+  var CT_THEO_MAU = { 'vong-hoa': 'uon-luon', 'thu-moi': 'the-anh' };
+  /* cách ảnh album (dạng lưới) xuất hiện khi cuộn tới */
+  var KIEU_AA = { 'hai-ben': 1, 'noi-len': 1, 'phong-to': 1, 'xoay': 1, 'man-che': 1, 'lat': 1, 'khong': 1 };
+  var AA_THEO_MAU = { 'anh-lon': 'xoay', 'to-duyen': 'xoay', 'han-quoc': 'man-che' };
   var KIEU_TC = { 'mot': 1, 'mo-dan': 1, 'ken-burns': 1, 'truot': 1, 'mo-rem': 1, 'phong-to': 1, 'tron': 1 };
   var henTC = 0, roTC = null;
   /* Trình chiếu ảnh đầu thiệp: phủ các lớp ảnh đúng khung ảnh của từng mẫu, ảnh gốc giữ chỗ bên dưới */
@@ -735,6 +772,7 @@
       matDo: h.matDo || 'vua', cuon: h.cuon || 'mo-dan', lapLai: h.lapLai !== false, moBia: h.moBia || 'mo-dan', banTim: h.banTim !== false,
       mauNhan: /^#[0-9a-f]{6}$/i.test(g.mauNhan || '') ? g.mauNhan : '', coChu: g.coChu || 'vua',
       album: !g.album || g.album === 'theo-mau' ? (ALBUM_THEO_MAU[cfg.mau] || 'luoi') : g.album,
+      anhAlbum: KIEU_AA[h.anhAlbum] ? h.anhAlbum : (AA_THEO_MAU[cfg.mau] || 'hai-ben'),
       chuyenTinh: KIEU_CT[g.chuyenTinh] ? g.chuyenTinh : (CT_THEO_MAU[cfg.mau] || 'truc-giua'),
       fontTen: FONT_TEN[g.fontTen] ? g.fontTen : '', fontChu: FONT_CHU[g.fontChu] ? g.fontChu : '',
       anhDau: KIEU_TC[g.anhDau] ? g.anhDau : 'mot', tocDoAnhDau: { nhanh: 3200, cham: 6500 }[g.tocDoAnhDau] || 4800
@@ -910,7 +948,9 @@
     'to-duyen': { m: ['chi', 'hoa5'], c: '#b8202c', o: .07, bia: ['#b8202c', .06] },
     'vuon-kinh': { m: ['la', 'hoa5'], c: '#3e5b3b', o: .08, bia: ['#ffffff', .16] },
     'mai-lan': { m: ['mai'], c: '#7d1a2e', o: .08, bia: ['#e2bf78', .09], cuoi: ['#e2bf78', .1] },
-    'vong-hoa': { m: ['hoa5', 'la'], c: '#a88290', o: .1 }
+    'vong-hoa': { m: ['hoa5', 'la'], c: '#a88290', o: .1 },
+    'thu-moi': { m: ['chuong', 'la'], c: '#8f8168', o: .055, bia: ['#8f8168', .05] },
+    'anh-lon': { m: ['hoa5'], c: '#9b7b5b', o: .05 }
   };
   /* 6 vị trí rải đều trong ô 320×320, mỗi vị trí một hoạ tiết xoay khác nhau */
   var VI_TRI_NEN = [[70, 60, -15, 1.25], [230, 40, 30, 1], [160, 150, 70, 1.4], [40, 220, 160, 1.05], [270, 230, -60, 1.25], [150, 290, 20, .95]];
@@ -1057,14 +1097,14 @@
 
   /* ---------- hiệu ứng khi kéo xuống / kéo lên ---------- */
   var ioCuon = null, huongCuon = 1, yTruoc = 0, cuonHien = 'mo-dan';
-  var CON = '.hai-ho .ho, .doi > *, .kinh-moi, .lich, .the-sk, .dn-o > div, .dong-tg li, .album-luoi .album-o, .al-3d, .al-truot, .al-phim, .bieu-mau > *, .the-qr, #nut-mung, .tieu-de, .mo-ta';
+  var CON = '.hai-ho .ho, .doi > *, .kinh-moi, .lich, .the-sk, .dn-o > div, .dong-tg li, .al-3d, .al-truot, .al-phim, .bieu-mau > *, .the-qr, #nut-mung, .tieu-de, .mo-ta';
   function hieuUngCuon(hu) {
     if (ioCuon) ioCuon.disconnect();
     cuonHien = GIAM_CHUYEN_DONG ? 'khong' : hu.cuon;
     var cac = document.querySelectorAll('.hien-dan');
     cac.forEach(function (sec, i) {
       sec.classList.add(i % 2 ? 'tu-phai' : 'tu-trai');
-      sec.querySelectorAll(CON).forEach(function (c, j) { c.classList.add('hd-con'); c.style.setProperty('--i', Math.min(j, 8)); });
+      sec.querySelectorAll(CON).forEach(function (c, j) { c.classList.add('hd-con', j % 2 ? 'hd-phai' : 'hd-trai'); c.style.setProperty('--i', Math.min(j, 8)); });
     });
     if (cuonHien === 'khong' || !('IntersectionObserver' in window)) { cac.forEach(function (x) { x.classList.add('hien'); }); return; }
     // Theo dõi một lớp bọc đứng yên, không theo dõi chính phần đang dịch chuyển: tránh vòng lặp
@@ -1082,6 +1122,33 @@
     }, { threshold: [0, 0.12, 0.3] });
     document.querySelectorAll('.boc-cuon').forEach(function (b) { ioCuon.observe(b); });
     hieuUngChuyenTinh(hu);
+    hieuUngAlbum(hu);
+  }
+  /* Album dạng lưới (lưới, so le, polaroid): từng ảnh trượt vào khi lọt vào màn hình — cột trái từ bên trái, cột phải
+     từ bên phải, ảnh nằm giữa nổi lên từ dưới; kéo lên khỏi ảnh rồi kéo xuống lại thì chạy lại (nếu bật "Chạy lại khi kéo lên") */
+  var ioAl = null;
+  function hieuUngAlbum(hu) {
+    if (ioAl) { ioAl.disconnect(); ioAl = null; }
+    var khung = document.querySelector('.album-luoi'); if (!khung) return;
+    var oS = [].slice.call(khung.querySelectorAll('.album-o'));
+    khung.setAttribute('data-aa', hu.anhAlbum || 'hai-ben');
+    oS.forEach(function (o) { o.classList.remove('al-cho', 'al-vao'); });
+    if (cuonHien === 'khong' || hu.anhAlbum === 'khong' || !('IntersectionObserver' in window)) return;
+    var rk = khung.getBoundingClientRect(), giua = rk.left + rk.width / 2;
+    oS.forEach(function (o) {
+      var r = o.getBoundingClientRect(), tam = r.left + r.width / 2, ben = tam < giua - r.width * .15 ? 'al-trai' : tam > giua + r.width * .15 ? 'al-phai' : 'al-duoi';
+      o.classList.remove('al-trai', 'al-phai', 'al-duoi', 'al-vao');
+      o.classList.add('al-cho', ben);
+      o.style.setProperty('--tre', (ben === 'al-phai' ? 110 : 0) + 'ms');
+      o.style.setProperty('--le', [].indexOf.call(o.parentNode.children, o) % 2 ? 1 : -1); // nghiêng trái/phải xen kẽ (kiểu Rơi nghiêng)
+    });
+    ioAl = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (x.isIntersecting) x.target.classList.add('al-vao');
+        else if (hu.lapLai && x.boundingClientRect.top > 0) x.target.classList.remove('al-vao'); // chỉ ẩn ảnh đã ra khỏi mép dưới
+      });
+    }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+    oS.forEach(function (o) { ioAl.observe(o); });
   }
   /* Chuyện tình yêu: từng cột mốc hiện riêng khi lọt vào màn hình (ảnh mở theo hướng kéo, nút nảy, chữ hiện dần),
      ảnh trôi nhẹ theo thanh cuộn */

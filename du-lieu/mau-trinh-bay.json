@@ -52,13 +52,14 @@
   "anh": {
     "bia": "/assets/demo/bia.jpg",
     "album": [
-      "/assets/demo/anh-1.jpg",
-      "/assets/demo/anh-2.jpg",
-      "/assets/demo/anh-3.jpg",
-      "/assets/demo/anh-4.jpg",
-      "/assets/demo/anh-5.jpg",
-      "/assets/demo/anh-6.jpg",
-      "/assets/demo/anh-7.jpg"
+      "/assets/demo/album-01.jpg",
+      "/assets/demo/album-02.jpg",
+      "/assets/demo/album-03.jpg",
+      "/assets/demo/album-04.jpg",
+      "/assets/demo/album-05.jpg",
+      "/assets/demo/album-06.jpg",
+      "/assets/demo/album-07.jpg",
+      "/assets/demo/album-08.jpg"
     ]
   },
   "nhac": {
@@ -70,20 +71,56 @@
     {
       "moc": "Tháng 9 / 2019",
       "tieuDe": "Lần đầu gặp gỡ",
-      "noiDung": "Chúng mình gặp nhau trong buổi sinh hoạt câu lạc bộ sách của trường đại học.",
-      "anh": "/assets/demo/anh-8.jpg"
+      "noiDung": "Chúng mình gặp nhau trong buổi sinh hoạt câu lạc bộ sách của trường đại học. Anh mượn em cuốn sách, rồi mượn luôn cả nụ cười.",
+      "anh": "/assets/demo/chuyen-01.jpg"
+    },
+    {
+      "moc": "Tháng 12 / 2019",
+      "tieuDe": "Buổi hẹn đầu tiên",
+      "noiDung": "Một ly cà phê trứng trong con hẻm nhỏ phố cổ, câu chuyện kéo dài đến khi quán lên đèn.",
+      "anh": "/assets/demo/chuyen-02.jpg"
     },
     {
       "moc": "Tháng 2 / 2021",
       "tieuDe": "Lời tỏ tình",
       "noiDung": "Một chiều mưa phùn bên hồ Tây, anh ngỏ lời và em đã gật đầu.",
-      "anh": "/assets/demo/anh-3.jpg"
+      "anh": "/assets/demo/chuyen-03.jpg"
+    },
+    {
+      "moc": "Tháng 8 / 2021",
+      "tieuDe": "Chuyến đi đầu tiên",
+      "noiDung": "Lần đầu cùng nhau về Hội An, đi dọc bờ sông Hoài, nghe tiếng mái chèo và hẹn sẽ quay lại.",
+      "anh": "/assets/demo/chuyen-04.jpg"
+    },
+    {
+      "moc": "Tháng 2 / 2022",
+      "tieuDe": "Tết đầu tiên bên nhau",
+      "noiDung": "Anh lì xì em phong bao đỏ đầu tiên, em gói tặng anh chiếc khăn len tự đan.",
+      "anh": "/assets/demo/chuyen-05.jpg"
+    },
+    {
+      "moc": "Tháng 6 / 2023",
+      "tieuDe": "Ra mắt hai bên gia đình",
+      "noiDung": "Bữa cơm chung đầu tiên của hai nhà, ai cũng cười khi biết hai đứa đã thương nhau bốn năm.",
+      "anh": "/assets/demo/chuyen-06.jpg"
+    },
+    {
+      "moc": "Tháng 9 / 2024",
+      "tieuDe": "Những ngày xa nhau",
+      "noiDung": "Anh đi công tác một năm. Mỗi tối một cuộc gọi, mỗi tuần một lá thư tay, khoảng cách chỉ làm chúng mình thương nhau hơn.",
+      "anh": "/assets/demo/chuyen-07.jpg"
     },
     {
       "moc": "Tháng 10 / 2026",
       "tieuDe": "Lời cầu hôn",
-      "noiDung": "Sau bảy năm bên nhau, chúng mình quyết định về chung một nhà.",
-      "anh": "/assets/demo/anh-5.jpg"
+      "noiDung": "Trên cây cầu cũ nơi lần đầu cùng đi Hội An, anh quỳ xuống và hỏi em có muốn về chung một nhà.",
+      "anh": "/assets/demo/chuyen-08.jpg"
+    },
+    {
+      "moc": "Tháng 1 / 2027",
+      "tieuDe": "Về chung một nhà",
+      "noiDung": "Sau bảy năm bên nhau, chúng mình chính thức nắm tay nhau bước vào một chặng đường mới.",
+      "anh": "/assets/demo/chuyen-09.jpg"
     }
   ],
   "rsvp": {

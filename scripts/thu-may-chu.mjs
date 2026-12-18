@@ -30,6 +30,13 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   r = get({ action: 'kiemtra', id: t1.id, khoa: t1.khoa });
   kt('kiểm tra mã sửa trả gói', r.ok && r.goi === 'thu' && r.tenGoi === 'Dùng thử' && !r.hetHanThu, r);
   kt('lưu thiệp thử', post({ loai: 'luuThiep', id: t1.id, khoa: t1.khoa, duLieu: { chuRe: { ten: 'A' }, coDau: { ten: 'B' } } }).ok);
+  const anh = (n) => Array.from({ length: n }, (_, i) => 'https://anh/' + i + '.jpg');
+  post({ loai: 'luuThiep', id: t1.id, khoa: t1.khoa, duLieu: { chuRe: { ten: 'A' }, coDau: { ten: 'B' }, anh: { bia: 'b.jpg', album: anh(12) },
+    chuyenTinhYeu: anh(10).map((a, i) => ({ tieuDe: 'Mốc ' + i, anh: a })) } });
+  const luuThu = JSON.parse(so.QuanLy.find((x) => x[0] === t1.id)[4]);
+  kt('bản thử: album tối đa 8 ảnh', luuThu.anh.album.length === 8 && luuThu.anh.bia === 'b.jpg', luuThu.anh);
+  kt('bản thử: chuyện tình yêu tối đa 8 ảnh, giữ chữ', luuThu.chuyenTinhYeu.filter((c) => c.anh).length === 8 && luuThu.chuyenTinhYeu.length === 10, luuThu.chuyenTinhYeu.map((c) => !!c.anh));
+  post({ loai: 'luuThiep', id: t1.id, khoa: t1.khoa, duLieu: { chuRe: { ten: 'A' }, coDau: { ten: 'B' } } });
   kt('khách mời xác nhận trên thiệp thử', post({ loai: 'rsvp', id: t1.id, ten: 'Khách', thamDu: 'co' }).ok);
   r = post({ loai: 'dangNhapGoogle', token: tk });
   kt('đăng nhập lại thấy thiệp của mình', r.thiep.length === 1 && r.thiep[0].id === t1.id && r.thiep[0].khoa === t1.khoa && r.conLuotThu === 2, r);
@@ -76,6 +83,8 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('mã ghi thiệp đã dùng và Gmail chủ', mkDong[4] === t1.id && mkDong[2] === 'khach@gmail.com' && mkDong[6] === 'A', mkDong);
   r = get({ action: 'thiep', id: t1.id });
   kt('thiệp đã kích hoạt không còn cờ thu', r.ok && r.thu === false, r);
+  post({ loai: 'luuThiep', id: t1.id, khoa: t1.khoa, duLieu: { chuRe: { ten: 'A' }, coDau: { ten: 'B' }, anh: { album: Array.from({ length: 15 }, (_, i) => 'x' + i) } } });
+  kt('đã mua gói: không giới hạn 8 ảnh', JSON.parse(so.QuanLy.find((x) => x[0] === t1.id)[4]).anh.album.length === 15);
   kt('kích hoạt lần hai bị chặn', !post({ loai: 'kichHoat', id: t1.id, khoa: t1.khoa, ma: maNC }).ok);
   const t2 = post({ loai: 'dangNhapGoogle', token: tk }).thiep.find((t) => t.goi === 'thu');
   r = post({ loai: 'kichHoat', id: t2.id, khoa: t2.khoa, ma: maNC });
