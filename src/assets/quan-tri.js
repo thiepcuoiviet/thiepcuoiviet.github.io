@@ -716,7 +716,20 @@
     docWeb('action=cauHinhTT').then(function (j) { cauHinhTT = j; }).catch(function () { cauHinhTT = { bat: false }; }).then(batDau);
   }
   /* thanh toán online trong hộp kích hoạt: chọn gói → mã QR VietQR → hỏi trạng thái mỗi 5 giây → kích hoạt tự động */
-  var cauHinhTT = null, donTT = null, henTT = 0, goiTT = 'nang-cao';
+  var cauHinhTT = null, donTT = null, henTT = 0, goiTT = 'nang-cao', demTT = 0;
+  function hai(n) { return (n < 10 ? '0' : '') + n; }
+  function veHanTT() { // đếm ngược thời hạn mã QR
+    var el = $('tt-han'); if (!donTT || !donTT.hetHanMs || !el) return;
+    var con = donTT.hetHanMs - Date.now(), luc = new Date(donTT.hetHanMs);
+    if (con <= 0) {
+      clearInterval(demTT); dungHoiTT(); el.classList.add('het');
+      el.textContent = 'Mã thanh toán đã hết hạn. Bấm Đổi gói để tạo mã mới.'; $('tt-cho').hidden = true; return;
+    }
+    var gio = Math.floor(con / 3600e3), phut = Math.floor(con % 3600e3 / 60e3), giay = Math.floor(con % 60e3 / 1e3);
+    el.classList.remove('het');
+    el.innerHTML = 'Mã còn hiệu lực <b>' + hai(gio) + ':' + hai(phut) + ':' + hai(giay) + '</b>' +
+      '<small>Hết hạn lúc ' + hai(luc.getHours()) + ':' + hai(luc.getMinutes()) + ' ngày ' + hai(luc.getDate()) + '/' + hai(luc.getMonth() + 1) + '/' + luc.getFullYear() + '</small>';
+  }
   function tienVN(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
   function chonTabKH(t) {
     $('tab-kh').querySelectorAll('[data-kh]').forEach(function (b) { b.classList.toggle('dang', b.dataset.kh === t); });
@@ -730,10 +743,13 @@
     }).join('');
   }
   function dungHoiTT() { clearTimeout(henTT); henTT = 0; }
+  function dungDemTT() { clearInterval(demTT); demTT = 0; }
   function hienDonTT(d) {
     donTT = d; $('tt-chon').hidden = true; $('tt-qr').hidden = false;
     $('tt-anh-qr').src = d.qr; $('tt-so-tien').textContent = tienVN(d.soTien) + ' · gói ' + d.tenGoi; $('tt-noi-dung').textContent = d.noiDung;
     $('tt-ngan-hang').textContent = d.nganHang; $('tt-stk').textContent = d.stk; $('tt-chu').textContent = d.chuTk;
+    $('tt-cho').hidden = false;
+    clearInterval(demTT); veHanTT(); demTT = setInterval(veHanTT, 1000);
     hoiTT();
   }
   function hoiTT() {
@@ -752,7 +768,7 @@
     }, 5000);
   }
   function xongKichHoat(j, quaTT) {
-    dungHoiTT(); donTT = null;
+    dungHoiTT(); dungDemTT(); donTT = null;
     goiHienTai = { goi: j.goi, thu: false, tenGoi: j.tenGoi, hanThu: '', hetHanThu: false }; veGoi();
     $('kh-xong-chu').innerHTML = (quaTT ? 'Đã nhận thanh toán. ' : '') + 'Đã kích hoạt <b>gói ' + esc(j.tenGoi) + '</b>' + (j.han ? ', lưu trữ thiệp đến hết ngày ' + esc(ngayVN(j.han)) : '') +
       '. Link thiệp đã gỡ dải "Bản xem thử", link mời theo tên khách dùng được ngay.' +
@@ -761,10 +777,10 @@
     trangThai('Đã kích hoạt gói ' + j.tenGoi);
   }
   if (hk) {
-    hk.addEventListener('close', dungHoiTT);
+    hk.addEventListener('close', function () { dungHoiTT(); dungDemTT(); });
     $('tab-kh').querySelectorAll('[data-kh]').forEach(function (b) { b.onclick = function () { chonTabKH(b.dataset.kh); }; });
     $('tt-goi').addEventListener('change', function (e) { goiTT = e.target.value; });
-    $('nut-doi-goi').onclick = function () { dungHoiTT(); donTT = null; $('tt-qr').hidden = true; $('tt-chon').hidden = false; };
+    $('nut-doi-goi').onclick = function () { dungHoiTT(); dungDemTT(); donTT = null; $('tt-qr').hidden = true; $('tt-chon').hidden = false; };
     hk.querySelectorAll('[data-chep]').forEach(function (b) {
       b.onclick = function () { var t = $(b.dataset.chep).textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Đã chép'; setTimeout(function () { b.textContent = 'Chép'; }, 1500); }, function () {}); };
     });

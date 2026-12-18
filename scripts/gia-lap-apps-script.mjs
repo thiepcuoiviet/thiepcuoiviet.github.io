@@ -80,7 +80,8 @@ export function taoMoiTruong() {
         return { getResponseCode: () => (p ? 200 : 400), getContentText: () => JSON.stringify(p || { error: 'invalid_token' }) };
       }
     },
-    Session: { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh' },
+    Session: { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh', getEffectiveUser: () => ({ getEmail: () => 'chu.cua.hang@gmail.com' }) },
+    MailApp: { thu: [], sendEmail: (o) => { g.MailApp.thu.push(o); }, getRemainingDailyQuota: () => 99 },
     ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/GIA/exec' }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => ({ noiDung: s }) }) },
     HtmlService: {}

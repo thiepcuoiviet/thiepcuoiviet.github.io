@@ -368,3 +368,7 @@ fieldset.dg-nhom legend::before { content: none; }
 .tt-cho { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 10px 12px; border-radius: 10px; background: #fff6e0; color: #4a3a12; font-size: .86rem; }
 .tt-cho .dang-tai::before { margin-right: 0; }
 @media (max-width: 480px) { .tt-tt div { grid-template-columns: 92px minmax(0, 1fr); } .tt-the span { padding: 10px 4px; } }
+.tt-han { margin: -2px 0 12px; text-align: center; font-size: .9rem; color: #4d423d; }
+.tt-han b { color: var(--nhan); font-variant-numeric: tabular-nums; }
+.tt-han small { display: block; margin-top: 2px; font-size: .78rem; color: var(--phu); }
+.tt-han.het { padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #6b1d17; }

@@ -256,5 +256,34 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('đổi giá bằng Script Properties', get({ action: 'cauHinhTT' }).gia['co-ban'] === 150000);
 }
 
+// ---------- email gửi khách ----------
+{
+  const { post, g, pr, maGoogle } = taoMoiTruong();
+  const thu = () => g.MailApp.thu, cuoi = () => thu()[thu().length - 1];
+  const t = post({ loai: 'dungThu', token: maGoogle('khach.mail@gmail.com'), chuRe: 'Khang<b>', coDau: 'Hân' });
+  kt('dùng thử: gửi email cho Gmail đăng nhập', thu().length === 1 && cuoi().to === 'khach.mail@gmail.com' && /dùng thử/.test(cuoi().subject) && cuoi().name === 'Thiệp Hỷ Online', cuoi() && cuoi().subject);
+  kt('email dùng thử có link sửa, link xem, hạn', cuoi().htmlBody.indexOf('/tao-thiep/?id=' + t.id + '&amp;khoa=' + t.khoa) > 0 && cuoi().htmlBody.indexOf('/t/?id=' + t.id) > 0 && /Hạn dùng thử/.test(cuoi().htmlBody) && /\d{2}\/\d{2}\/\d{4}/.test(cuoi().body));
+  kt('email chống chèn HTML từ tên', cuoi().htmlBody.indexOf('Khang<b>') < 0 && cuoi().htmlBody.indexOf('Khang&lt;b&gt;') > 0);
+  kt('email có bản chữ thường', /Các bước tiếp theo:/.test(cuoi().body) && /Mở trang sửa thiệp: https/.test(cuoi().body));
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
+  const ma = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'capMa', duLieu: { goi: 'nang-cao' } }).ma;
+  post({ loai: 'kichHoat', id: t.id, khoa: t.khoa, ma });
+  kt('nhập mã: gửi email xác nhận kích hoạt', thu().length === 2 && /Xác nhận kích hoạt gói Nâng Cao/.test(cuoi().subject) && /Trang quản lý khách mời/.test(cuoi().htmlBody) && cuoi().htmlBody.indexOf('/quan-ly/?id=' + t.id) > 0 && !/Số tiền đã nhận/.test(cuoi().htmlBody), cuoi().subject);
+  [['SEPAY_TOKEN', 'SP-DUNG'], ['TT_BANK', 'MB'], ['TT_STK', '0123456789'], ['TT_CHU', 'NGUYEN VAN A']].forEach(([k, v]) => pr.set(k, v));
+  const t2 = post({ loai: 'dungThu', token: maGoogle('khach.mail@gmail.com') });
+  const d = post({ loai: 'taoDonTT', id: t2.id, khoa: t2.khoa, goi: 'co-ban' });
+  kt('đơn có thời điểm hết hạn sau 24 giờ', Math.abs(d.hetHanMs - Date.now() - 24 * 3600e3) < 60e3, d.hetHanMs);
+  g.UrlFetchApp.gdSePay = [{ id: 1, account_number: '0123456789', amount_in: '199000', transaction_content: d.maDon }];
+  g.doiSoatSePay();
+  kt('thanh toán: email có mã đơn và số tiền', /Đã nhận thanh toán/.test(cuoi().htmlBody) && cuoi().htmlBody.indexOf(d.maDon) > 0 && /199\.000đ/.test(cuoi().htmlBody) && /gói Cơ Bản/.test(cuoi().subject), cuoi().subject);
+  const ma2 = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'capMa', duLieu: { goi: 'cao-cap', chuRe: 'An', coDau: 'Bình', gmail: 'an.binh@gmail.com' } }).ma;
+  const n = thu().length; post({ loai: 'taoThiep', maCuaHang: ma2 });
+  kt('tạo bằng mã có Gmail: gửi email thông tin thiệp', thu().length === n + 1 && cuoi().to === 'an.binh@gmail.com' && /Thông tin thiệp cưới của An & Bình/.test(cuoi().subject) && /Cao Cấp/.test(cuoi().htmlBody));
+  g.guiEmailMau = g.guiEmailMau; // menu cần SpreadsheetApp.getUi, chỉ thử phần dựng nội dung
+  kt('mẫu email dựng được không cần dữ liệu thật', /Thiệp dùng thử đã sẵn sàng/.test(g.noiDungEmailDungThu({ id: 'x', khoa: 'y', ten: 'A & B', hanThu: new Date() }).html));
+  g.MailApp.sendEmail = () => { throw new Error('Hết hạn mức'); };
+  kt('gửi email lỗi không làm hỏng tạo thiệp', post({ loai: 'dungThu', token: maGoogle('khach.mail2@gmail.com') }).ok);
+}
+
 console.log((truot ? '✘' : '✔') + ' ' + dat + ' đạt, ' + truot + ' trượt');
 process.exit(truot ? 1 : 0);

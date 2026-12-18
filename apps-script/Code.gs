@@ -38,6 +38,8 @@
 
 // ĐỊA CHỈ TRANG WEB CỦA BẠN (không có dấu / ở cuối) — dùng để tạo link gửi khách
 var DIA_CHI_WEB = 'https://thiepcuoiviet.github.io';
+// tên cửa hàng và Zalo hỗ trợ ghi trong email gửi khách (Script Properties TEN_CUA_HANG, ZALO_CUA_HANG ghi đè)
+var TEN_CUA_HANG = 'Thiệp Hỷ Online', ZALO_CUA_HANG = '0384400647';
 
 // Mã ứng dụng OAuth (Google Cloud → API và dịch vụ → Thông tin xác thực) dùng cho nút Đăng nhập Google; phải trùng googleClientId
 // trong du-lieu/cau-hinh.json. Để trống thì tắt dùng thử bằng Google. Có thể đặt bằng Script Properties GOOGLE_CLIENT_ID.
@@ -98,6 +100,7 @@ function onOpen() {
     .addItem('Đặt mật khẩu trang quản trị cửa hàng', 'datMatKhauQuanTri')
     .addItem('Cài thông báo Telegram', 'caiTelegram')
     .addItem('Cài thanh toán online (SePay)', 'caiThanhToan')
+    .addItem('Gửi email mẫu cho tôi (xem thử, cấp quyền gửi email)', 'guiEmailMau')
     .addToUi();
 }
 
@@ -490,6 +493,7 @@ function khachTaoThiep(d) {
     }
   } finally { lock.releaseLock(); }
   bo.put('so-tao', String(soTao + 1), 3600);
+  if (gmail) emailKichHoat(gmail, { id: t.id, khoa: t.khoa, ten: chuRe + ' & ' + coDau, tenGoi: mk && GOI[mk.goi] ? GOI[mk.goi] : '', han: mk ? mk.han : '', taoMoi: true });
   guiTelegram('Thiệp mới tạo bằng mã\nMã: ' + (mk ? nhap.toUpperCase() : 'mã cửa hàng') + (mk && GOI[mk.goi] ? ' (gói ' + GOI[mk.goi] + ')' : '') +
     '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + (gmail ? '\nGmail: ' + gmail : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(t.id));
   return { ok: true, id: t.id, khoa: t.khoa, coSheet: !!gmail && !t.loiChiaSe };
@@ -635,6 +639,7 @@ function taoThiepDungThu(d) {
     var t = taoThiep(chuRe, coDau, cat(d.mau, 20), '', '', { thu: true, gmailChu: gg.email });
   } finally { lock.releaseLock(); }
   bo.put('so-thu', String(soTao + 1), 3600);
+  emailDungThu(gg.email, { id: t.id, khoa: t.khoa, ten: chuRe + ' & ' + coDau, hanThu: t.hanThu });
   guiTelegram('Thiệp dùng thử mới\nGmail: ' + gg.email + '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + '\nMã thiệp: ' + t.id +
     '\nHết hạn dùng thử: ' + ngayVN(t.hanThu) + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(t.id));
   return { ok: true, id: t.id, khoa: t.khoa, hanThu: ngayIso(t.hanThu), soNgayThu: SO_NGAY_THU };
@@ -655,7 +660,7 @@ function kichHoatGoi(d, id) {
   return kichHoatNoiBo(id, ma, '');
 }
 /* gắn mã vào thiệp dùng thử (đã kiểm tra mã hợp lệ): dùng chung cho nhập mã và thanh toán online */
-function kichHoatNoiBo(id, ma, nguon) {
+function kichHoatNoiBo(id, ma, nguon, thanhToan) {
   var mk, dong, ql, gmail;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -679,10 +684,98 @@ function kichHoatNoiBo(id, ma, nguon) {
     coSheet = !!gmail && !chiaSeSheet(ss, gmail);
   } catch (e) {}
   var tt = thongTinGoi({ goi: mk.goi || '' });
+  if (gmail) emailKichHoat(gmail, { id: id, khoa: dong.khoa, ten: String(ql.getRange(dong.dong, 3).getValue() || id), tenGoi: tt.tenGoi, han: mk.han, thanhToan: thanhToan || null });
   guiTelegram('Kích hoạt gói ' + tt.tenGoi + (nguon ? ' (' + nguon + ')' : '') + '\nMã: ' + ma + '\nThiệp: ' + id + (gmail ? '\nGmail: ' + gmail : '') +
     (mk.han ? '\nLưu trữ đến: ' + ngayVN(mk.han) : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id));
   return { ok: true, goi: tt.goi, tenGoi: tt.tenGoi, han: ngayIso(mk.han), coSheet: coSheet };
 }
+/* ---------- email gửi khách (mẫu chuẩn, HTML kèm bản chữ thường) ---------- */
+function tenCuaHang() { return PropertiesService.getScriptProperties().getProperty('TEN_CUA_HANG') || TEN_CUA_HANG; }
+function zaloCuaHang() { return String(PropertiesService.getScriptProperties().getProperty('ZALO_CUA_HANG') || ZALO_CUA_HANG).replace(/\D/g, ''); }
+function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function linkThiepCua(id, khoa) {
+  return { sua: DIA_CHI_WEB + '/tao-thiep/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa), xem: DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id),
+    ql: DIA_CHI_WEB + '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa) };
+}
+/* o = { tieuDe, moDau: [đoạn], nut: [[chữ, link, chính?]], bang: [[nhãn, giá trị]], buoc: [chữ], luuY: [chữ] } */
+function mauEmail(o) {
+  var ch = tenCuaHang(), zalo = zaloCuaHang();
+  var nut = (o.nut || []).map(function (n) {
+    return '<a href="' + escH(n[1]) + '" style="display:inline-block;margin:0 6px 10px 0;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;' +
+      (n[2] ? 'background:#a8243a;color:#ffffff;border:1px solid #a8243a;' : 'background:#ffffff;color:#a8243a;border:1px solid #e2c9cd;') + '">' + escH(n[0]) + '</a>';
+  }).join('');
+  var bang = (o.bang || []).length ? '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:6px 0 18px;border-collapse:collapse;font-size:14px">' +
+    o.bang.map(function (b) { return '<tr><td style="padding:9px 0;border-bottom:1px solid #f0e6df;color:#7d6f68;width:42%">' + escH(b[0]) + '</td><td style="padding:9px 0;border-bottom:1px solid #f0e6df;color:#2b2523;font-weight:600">' + escH(b[1]) + '</td></tr>'; }).join('') + '</table>' : '';
+  var buoc = (o.buoc || []).length ? '<p style="margin:18px 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a8243a">Các bước tiếp theo</p><ol style="margin:0 0 16px;padding-left:20px;color:#3d3430;font-size:14px;line-height:1.6">' +
+    o.buoc.map(function (b) { return '<li style="margin:0 0 6px">' + escH(b) + '</li>'; }).join('') + '</ol>' : '';
+  var luuY = (o.luuY || []).length ? '<div style="margin:16px 0 0;padding:12px 14px;border-radius:8px;background:#fff6e0;color:#4a3a12;font-size:13px;line-height:1.55">' +
+    o.luuY.map(function (x) { return '<p style="margin:0 0 4px">' + escH(x) + '</p>'; }).join('') + '</div>' : '';
+  var html = '<!doctype html><html lang="vi"><body style="margin:0;padding:0;background:#f4f1ee">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ee;padding:24px 12px"><tr><td align="center">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">' +
+    '<tr><td style="background:#231c1b;padding:18px 24px;color:#ffffff;font-size:16px;font-weight:700">' + escH(ch) + '</td></tr>' +
+    '<tr><td style="padding:26px 24px 8px">' +
+      '<h1 style="margin:0 0 14px;font-size:21px;line-height:1.35;color:#2b2523;font-family:Georgia,serif;font-weight:600">' + escH(o.tieuDe) + '</h1>' +
+      (o.moDau || []).map(function (x) { return '<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#3d3430">' + escH(x) + '</p>'; }).join('') +
+      bang + (nut ? '<div style="margin:4px 0 6px">' + nut + '</div>' : '') + buoc + luuY +
+    '</td></tr>' +
+    '<tr><td style="padding:18px 24px 24px;color:#8a7d76;font-size:12px;line-height:1.6;border-top:1px solid #f0e6df">' +
+      'Cần hỗ trợ: Zalo ' + escH(zalo) + ' · <a href="' + escH(DIA_CHI_WEB) + '" style="color:#a8243a">' + escH(DIA_CHI_WEB.replace(/^https?:\/\//, '')) + '</a><br>' +
+      'Email này được gửi tự động từ ' + escH(ch) + '. Vui lòng không chia sẻ link sửa thiệp cho người khác.' +
+    '</td></tr></table></td></tr></table></body></html>';
+  var chu = [o.tieuDe, ''].concat(o.moDau || []).concat((o.bang || []).map(function (b) { return b[0] + ': ' + b[1]; })).concat([''])
+    .concat((o.nut || []).map(function (n) { return n[0] + ': ' + n[1]; })).concat((o.buoc || []).length ? ['', 'Các bước tiếp theo:'] : [])
+    .concat((o.buoc || []).map(function (b, i) { return (i + 1) + '. ' + b; })).concat(o.luuY || []).concat(['', 'Cần hỗ trợ: Zalo ' + zalo + ' · ' + DIA_CHI_WEB]).join('\n');
+  return { html: html, chu: chu };
+}
+function guiEmail(den, tieuDe, m) {
+  if (!laEmail(den)) return false;
+  try { MailApp.sendEmail({ to: den, subject: tieuDe, htmlBody: m.html, body: m.chu, name: tenCuaHang() }); return true; }
+  catch (e) { return false; } // chưa cấp quyền gửi email hoặc hết hạn mức trong ngày: không làm hỏng việc chính
+}
+function noiDungEmailDungThu(t) {
+  var l = linkThiepCua(t.id, t.khoa), han = ngayVN(t.hanThu);
+  return mauEmail({
+    tieuDe: 'Thiệp dùng thử đã sẵn sàng',
+    moDau: ['Chào anh chị,', tenCuaHang() + ' xin gửi thông tin thiệp cưới dùng thử của ' + t.ten + '. Anh chị được dùng đầy đủ tính năng' + (han ? ' đến hết ngày ' + han : '') + ', không cần thanh toán.'],
+    bang: [['Mã thiệp', t.id], ['Hạn dùng thử', han || 'Theo thông báo trên trang']],
+    nut: [['Mở trang sửa thiệp', l.sua, true], ['Xem thiệp', l.xem]],
+    buoc: ['Mở trang sửa thiệp, chọn mẫu, nhập thông tin hai bên gia đình, sự kiện và tải ảnh.', 'Bấm Lưu thiệp sau mỗi lần sửa.',
+      'Bấm Xem thiệp để kiểm tra trên điện thoại.', 'Khi ưng ý, bấm Kích hoạt gói trong trang sửa thiệp để thanh toán online; thiệp giữ nguyên nội dung và đường link.'],
+    luuY: ['Bản dùng thử có dải "Bản xem thử" trên thiệp và chưa dùng được link mời theo tên khách.',
+      'Anh chị có thể mở lại thiệp bất cứ lúc nào bằng link trên, hoặc đăng nhập Google tại ' + DIA_CHI_WEB.replace(/^https?:\/\//, '') + '/tao-thiep/.']
+  });
+}
+function noiDungEmailKichHoat(o) {
+  var l = linkThiepCua(o.id, o.khoa), han = ngayVN(o.han), bang = [['Mã thiệp', o.id]];
+  if (o.tenGoi) bang.push(['Gói', o.tenGoi]);
+  if (o.thanhToan) { bang.push(['Mã đơn', o.thanhToan.maDon]); bang.push(['Số tiền đã nhận', tienVN(o.thanhToan.soTien)]); }
+  bang.push(['Lưu trữ thiệp đến', han || 'Không giới hạn']);
+  return mauEmail({
+    tieuDe: o.taoMoi ? 'Thiệp cưới đã được tạo' : (o.thanhToan ? 'Đã nhận thanh toán, thiệp đã được kích hoạt' : 'Thiệp đã được kích hoạt'),
+    moDau: ['Chào anh chị,', o.taoMoi ? tenCuaHang() + ' xin gửi thông tin thiệp cưới của ' + o.ten + '.'
+      : tenCuaHang() + ' xác nhận thiệp cưới của ' + o.ten + ' đã được kích hoạt' + (o.tenGoi ? ' gói ' + o.tenGoi : '') + '. Dải "Bản xem thử" đã được gỡ, link mời theo tên khách dùng được ngay.'],
+    bang: bang,
+    nut: [['Mở trang sửa thiệp', l.sua, true], ['Trang quản lý khách mời', l.ql], ['Xem thiệp', l.xem]],
+    buoc: ['Mở Trang quản lý khách mời, nhập danh sách khách (mỗi dòng một khách), bấm Tạo link để có link mời theo tên từng người.',
+      'Gửi link cho khách mời qua Zalo, Messenger hoặc tin nhắn.', 'Theo dõi khách xác nhận tham dự và lời chúc tại Trang quản lý khách mời hoặc Google Sheet riêng đã chia sẻ vào Gmail này.',
+      'Anh chị có thể tiếp tục sửa thiệp' + (han ? ' đến hết ngày ' + han : '') + '; khách mời mở lại link sẽ thấy nội dung mới.'],
+    luuY: ['Link thiệp gửi khách mời: ' + l.xem, 'Giữ riêng link sửa thiệp và trang quản lý; ai có link đều sửa được thiệp.']
+  });
+}
+function emailDungThu(den, t) { return guiEmail(den, 'Thiệp cưới dùng thử của ' + t.ten + ' đã sẵn sàng', noiDungEmailDungThu(t)); }
+function emailKichHoat(den, o) {
+  var td = o.taoMoi ? 'Thông tin thiệp cưới của ' + o.ten : 'Xác nhận kích hoạt' + (o.tenGoi ? ' gói ' + o.tenGoi : '') + ' – thiệp cưới ' + o.ten;
+  return guiEmail(den, td, noiDungEmailKichHoat(o));
+}
+function guiEmailMau() { // menu: gửi 2 email mẫu về Gmail chủ cửa hàng để xem thử (lần đầu Google hỏi quyền gửi email)
+  var den = Session.getEffectiveUser().getEmail(), han = new Date(); han.setDate(han.getDate() + 7);
+  var a = emailDungThu(den, { id: 'minh-khang-ngoc-han-1234', khoa: 'MAUTHU', ten: 'Minh Khang & Ngọc Hân', hanThu: han });
+  var luu = new Date(); luu.setMonth(luu.getMonth() + 12);
+  var b = emailKichHoat(den, { id: 'minh-khang-ngoc-han-1234', khoa: 'MAUTHU', ten: 'Minh Khang & Ngọc Hân', tenGoi: 'Nâng Cao', han: luu, thanhToan: { maDon: 'TCVMAU123', soTien: 349000 } });
+  SpreadsheetApp.getUi().alert(a && b ? 'Đã gửi 2 email mẫu tới ' + den + '. Còn ' + MailApp.getRemainingDailyQuota() + ' email trong hạn mức hôm nay.' : 'Chưa gửi được email. Kiểm tra quyền gửi email của dự án.');
+}
+
 /* ---------- thanh toán online: VietQR + SePay (báo có tự động) ---------- */
 function cauHinhTT() {
   var pr = PropertiesService.getScriptProperties(), gia = GIA_GOI;
@@ -729,7 +822,8 @@ function dongDon(ma) {
 }
 function thongTinDon(d) {
   var c = cauHinhTT(), v = d.v, noiDung = String(v[1]);
-  return { maDon: noiDung, goi: String(v[3]), tenGoi: GOI[v[3]] || '', soTien: Number(v[4]), trangThai: String(v[5]), nganHang: c.bank, stk: c.stk, chuTk: c.chu, noiDung: noiDung,
+  var het = docNgayGio(v[0]) + GIO_GIU_DON * 3600e3;
+  return { hetHanMs: het, maDon: noiDung, goi: String(v[3]), tenGoi: GOI[v[3]] || '', soTien: Number(v[4]), trangThai: String(v[5]), nganHang: c.bank, stk: c.stk, chuTk: c.chu, noiDung: noiDung,
     qr: 'https://img.vietqr.io/image/' + encodeURIComponent(c.bank) + '-' + encodeURIComponent(c.stk) + '-compact2.png?amount=' + Number(v[4]) +
       '&addInfo=' + encodeURIComponent(noiDung) + '&accountName=' + encodeURIComponent(c.chu) };
 }
@@ -811,7 +905,7 @@ function xuLyGiaoDich(g) {
   }
   var dong = timDong(id), gmail = (dong && dong.gmailChu) || String(d.v[9] || '');
   var cm = capMa({ goi: goi, soThang: THANG_GOI[goi], gmail: gmail, ghiChu: 'Thanh toán online ' + d.v[1] + ' (' + tienVN(g.tien) + ')' });
-  var kh = cm.ok ? kichHoatNoiBo(id, cm.ma, 'thanh toán online ' + d.v[1] + ', ' + tienVN(g.tien)) : cm;
+  var kh = cm.ok ? kichHoatNoiBo(id, cm.ma, 'thanh toán online ' + d.v[1] + ', ' + tienVN(g.tien), { maDon: String(d.v[1]), soTien: g.tien }) : cm;
   var sh2 = trang(TAB.TT);
   if (kh.ok) sh2.getRange(d.dong, 6).setValue('da-tra');
   else sh2.getRange(d.dong, 6).setValue('da-tra-chua-kich-hoat');

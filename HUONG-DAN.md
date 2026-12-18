@@ -73,6 +73,15 @@ Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheet
 5. Giá gói: `GIA_GOI` trong Code.gs, hoặc Script Properties `GIA_GOI` dạng `{"co-ban":199000,"nang-cao":349000,"cao-cap":499000}`.
 6. Xem đơn ở trang quản trị → tab **Thanh toán** (trang tính `ThanhToan`).
 
+**Email gửi khách (tự động):**
+- Gửi khi: tạo thiệp dùng thử (link sửa, link xem, hạn dùng thử, các bước làm thiệp), kích hoạt gói bằng mã hoặc thanh toán
+  (gói, mã đơn, số tiền, hạn lưu trữ, link trang quản lý khách mời, cách tạo link mời theo tên), tạo thiệp bằng mã có ghi Gmail.
+- Bật một lần: Google Sheet → menu **Thiệp cưới → Gửi email mẫu cho tôi** → cấp quyền gửi email (tích đủ các ô).
+  Menu gửi 2 email mẫu về Gmail của bạn để xem trước. Chưa cấp quyền thì máy chủ bỏ qua bước gửi email, không ảnh hưởng việc khác.
+- Gửi từ Gmail chủ Apps Script, tên người gửi là `TEN_CUA_HANG`; Zalo hỗ trợ trong chân email là `ZALO_CUA_HANG` (đổi trong Code.gs
+  hoặc Script Properties cùng tên). Gmail thường gửi tối đa khoảng 100 email mỗi ngày.
+- Sửa nội dung: hàm `noiDungEmailDungThu`, `noiDungEmailKichHoat`; khung chung: `mauEmail`.
+
 **Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp:**
 1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập lần lượt
    tên chú rể, tên cô dâu, Gmail của khách, ghi chú (Zalo, gói), thời hạn lưu trữ (số tháng, để trống là 12, nhập 0 là
