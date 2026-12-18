@@ -53,8 +53,9 @@ Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheet
      và `http://localhost:8686` (để thử ở máy). Không cần *redirect URI*.
    - Chép **Client ID** (dạng `…apps.googleusercontent.com`) vào `googleClientId` trong `du-lieu/cau-hinh.json` và
      `GOOGLE_CLIENT_ID` trong `apps-script/Code.gs` (hoặc Script Properties `GOOGLE_CLIENT_ID`). Client ID không phải mật khẩu.
-   - Dán Code.gs mới vào Apps Script → chạy hàm `caiDat` một lần (cấp thêm quyền "kết nối dịch vụ bên ngoài", dùng để
-     hỏi Google kiểm tra phiên đăng nhập) → triển khai phiên bản mới.
+   - Dán Code.gs mới vào Apps Script → chọn hàm `capQuyenKetNoi` → **Run** → cấp quyền, **tích đủ các ô** (nhất là
+     "Kết nối với dịch vụ bên ngoài", dùng để hỏi Google kiểm tra phiên đăng nhập) → triển khai phiên bản mới.
+     Chạy `caiDat` không đủ: Google chỉ hỏi những quyền mà hàm đang chạy có dùng.
    - Chưa đặt Client ID thì tab Dùng thử tự ẩn, trang chạy như cũ.
 8. Thử trên máy không cần Google: `node scripts/may-chu-gia.mjs` (máy chủ giả, mật khẩu quản trị `matkhau123`) rồi
    `API_URL=http://127.0.0.1:8687/ GOOGLE_CLIENT_ID=gia GIA_GOOGLE=1 node scripts/build.mjs`; test máy chủ: `node scripts/thu-may-chu.mjs`.

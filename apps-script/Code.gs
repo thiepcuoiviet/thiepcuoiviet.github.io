@@ -502,6 +502,11 @@ function hienLink(id, khoa) {
 }
 
 /* ---------- dùng thử bằng tài khoản Google ---------- */
+/* chạy tay một lần trong trình soạn thảo Apps Script để cấp quyền "Kết nối với dịch vụ bên ngoài" (tích đủ các ô quyền khi Google hỏi) */
+function capQuyenKetNoi() {
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=kiem-tra', { muteHttpExceptions: true });
+  Logger.log('Đã có quyền kết nối dịch vụ bên ngoài (mã phản hồi ' + r.getResponseCode() + ').');
+}
 function clientIdGoogle() { return String(PropertiesService.getScriptProperties().getProperty('GOOGLE_CLIENT_ID') || GOOGLE_CLIENT_ID || '').trim(); }
 /* kiểm tra mã đăng nhập (ID token) Google gửi từ trình duyệt: đúng ứng dụng, đúng người, còn hạn, Gmail đã xác minh */
 function xacThucGoogle(token) {
