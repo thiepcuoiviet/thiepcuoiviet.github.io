@@ -65,6 +65,8 @@ try { if (!sessionStorage.getItem('daChao') && !matchMedia('(prefers-reduced-mot
 (function () { // màn chào: đôi hạc bay vào mũi nắp → nắp mở → bức thư (chính là trang) rút ra, phong thư rơi đi → thư mở thành trang; chạm để bỏ qua
   var goc = document.documentElement, chao = document.getElementById('chao');
   if (!goc.classList.contains('co-chao')) { chao.remove(); return; }
+  // khung chưa có kích thước (tab ẩn, khung nhúng, máy chụp ảnh): vẽ phong thư sẽ ra NaN và bức thư kẹt lại chồng lên trang → bỏ màn chào
+  if (innerWidth < 200 || innerHeight < 200) { goc.classList.remove('co-chao'); chao.remove(); return; }
   chao.querySelector('.chao-hac').innerHTML = document.querySelector('.dt-hac').innerHTML; // dùng lại đôi hạc của đầu trang
   veBi(innerWidth, innerHeight); // shortcut: vẽ theo cỡ màn hình lúc vào trang, xoay máy trong 3 giây màn chào thì hình giãn theo
   var hen = setTimeout(mo, 1700);
@@ -96,7 +98,7 @@ try { if (!sessionStorage.getItem('daChao') && !matchMedia('(prefers-reduced-mot
     function so(x, y) { return Math.round(x * 10) / 10 + ' ' + Math.round(y * 10) / 10; }
     // mép ren từ (x1,y1) tới (x2,y2): chuỗi nửa vòng tròn; quet 0 = phồng sang phải hướng đi, 1 = sang trái
     function ren(x1, y1, x2, y2, quet) {
-      var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), n = Math.max(2, Math.round(L / (2 * r))), d = '', lo = '', i;
+      var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, n = Math.max(2, Math.round(L / (2 * r))), d = '', lo = '', i;
       var nx = (quet ? dy : -dy) / L, ny = (quet ? -dx : dx) / L; // pháp tuyến hướng ra ngoài (phía vỏ sò phồng)
       for (i = 1; i <= n; i++) {
         d += 'A' + r + ' ' + r + ' 0 0 ' + quet + ' ' + so(x1 + dx * i / n, y1 + dy * i / n);

@@ -12,3 +12,6 @@ _goc/
 # thư viện nhạc (cần quyền sử dụng riêng)
 src/nhac/*
 !src/nhac/DOC-TRUOC.txt
+
+# skill Taste Skill cài ở máy (github.com/Leonxlnx/taste-skill), không commit
+.claude/skills/
