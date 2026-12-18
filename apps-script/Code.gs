@@ -48,7 +48,7 @@ var SO_NGAY_THU = 7, TOI_DA_THU_MOI_GMAIL = 3;
 var TOI_DA_ANH_THU = 8, TOI_DA_FILE_THU = 40; // bản dùng thử: 1 ảnh bìa, tối đa 8 ảnh album, 8 ảnh chuyện tình yêu; tối đa 40 file tải lên
 var GOI = { 'co-ban': 'Cơ Bản', 'nang-cao': 'Nâng Cao', 'cao-cap': 'Cao Cấp' };
 
-var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe', DG: 'DanhGia', TT: 'ThanhToan' };
+var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe', DG: 'DanhGia', TT: 'ThanhToan', XOA: 'NhatKyXoa' };
 /* thanh toán online: giá (đồng) và thời hạn lưu trữ (tháng) của từng gói; đổi giá ở đây hoặc Script Properties GIA_GOI (JSON) */
 var GIA_GOI = { 'co-ban': 199000, 'nang-cao': 349000, 'cao-cap': 499000 };
 var THANG_GOI = { 'co-ban': 6, 'nang-cao': 12, 'cao-cap': 24 };
@@ -60,7 +60,8 @@ var COT = {
   LuuBut: ['thoi_gian', 'id', 'ten', 'loi_chuc', 'hien'],
   LienHe: ['thoi_gian', 'ho_ten', 'lien_lac', 'chu_de', 'loi_nhan', 'da_xu_ly'],
   DanhGia: ['thoi_gian', 'id_thiep', 'gmail', 'loai', 'so_sao', 'thich', 'can_cai_thien', 'noi_dung', 'goi'],
-  ThanhToan: ['thoi_gian', 'ma_don', 'id_thiep', 'goi', 'so_tien', 'trang_thai', 'thoi_gian_tra', 'ma_gd', 'so_tien_nhan', 'gmail', 'ma_kich_hoat', 'ghi_chu']
+  ThanhToan: ['thoi_gian', 'ma_don', 'id_thiep', 'goi', 'so_tien', 'trang_thai', 'thoi_gian_tra', 'ma_gd', 'so_tien_nhan', 'gmail', 'ma_kich_hoat', 'ghi_chu'],
+  NhatKyXoa: ['thoi_gian', 'id_thiep', 'ten_thiep', 'goi', 'gmail', 'ma_khach', 'ly_do', 'so_xac_nhan', 'so_loi_chuc', 'so_danh_gia', 'drive']
 };
 var C_DU_LIEU = 5, C_NGAY_SUA = 6, C_SHEET = 7, C_GOI = 8, C_GMAIL_CHU = 9, C_HAN_THU = 10; // cột của QuanLy (đánh số từ 1)
 // Google Sheet riêng của từng thiệp: tên trang tính và tiêu đề cột (đọc theo vị trí cột, không đổi thứ tự)
@@ -242,6 +243,7 @@ function xuLyQuanTri(d) {
   if (viec === 'suaMa') return suaMa(String(d.ma || '').trim().toUpperCase(), d.duLieu || {});
   if (viec === 'capLaiMa') return capLaiMa(String(d.ma || '').trim().toUpperCase());
   if (viec === 'giaHanThu') return giaHanThu(cat(d.id, 60), parseInt(d.soNgay, 10));
+  if (viec === 'xoaThiep') return xoaThiep(cat(d.id, 60), cat(d.lyDo, 300), String(d.xacNhan || '').trim());
   if (viec === 'chiaSe') {
     var id = cat(d.id, 60), gmail = String(d.gmail || '').trim(), dong = timDong(id);
     if (!dong) return { ok: false, loi: 'Không tìm thấy thiệp.' };
@@ -277,6 +279,65 @@ function dsQuanTri() {
   for (var q = Math.max(1, vt.length - 300); q < vt.length; q++) if (vt[q][1]) don.push({ thoiGian: gio(vt[q][0]), ma: String(vt[q][1]), id: String(vt[q][2]), goi: String(vt[q][3]),
     soTien: Number(vt[q][4]) || 0, trangThai: String(vt[q][5]), thoiGianTra: gio(vt[q][6]), soTienNhan: Number(vt[q][8]) || 0, gmail: String(vt[q][9] || ''), maKichHoat: String(vt[q][10] || ''), ghiChu: String(vt[q][11] || '') });
   return { ok: true, ma: ma.reverse(), thiep: the.reverse(), danhGia: dg.reverse(), donTT: don.reverse(), batTT: batTT(), diaChiWeb: DIA_CHI_WEB, soNgayThu: SO_NGAY_THU };
+}
+/* xoá hẳn một thiệp: thư mục Drive (ảnh, nhạc, Google Sheet riêng) vào thùng rác, xoá dòng QuanLy và dữ liệu khách mời
+   (RSVP, LuuBut), đánh giá của thiệp; khoá mã khách đã dùng; ghi NhatKyXoa. Giữ ThanhToan để đối soát tiền. */
+var DO_DAI_LY_DO_XOA = 5;
+function xoaThiep(id, lyDo, xacNhan) {
+  if (!id) return { ok: false, loi: 'Thiếu mã thiệp.' };
+  if (xacNhan !== id) return { ok: false, loi: 'Mã thiệp nhập để xác nhận không khớp.' };
+  if (lyDo.length < DO_DAI_LY_DO_XOA) return { ok: false, loi: 'Vui lòng nhập lý do xoá (tối thiểu ' + DO_DAI_LY_DO_XOA + ' ký tự).' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var kq;
+  try { kq = xoaThiepNoiBo(id, lyDo); } finally { lock.releaseLock(); }
+  if (kq.ok) guiTelegram('Đã xoá thiệp ' + id + (kq.ten ? ' (' + kq.ten + ')' : '') + '\nLý do: ' + lyDo +
+    '\nĐã xoá ' + kq.soXacNhan + ' xác nhận, ' + kq.soLoiChuc + ' lời chúc; Drive: ' + kq.drive);
+  return kq;
+}
+function xoaThiepNoiBo(id, lyDo) {
+  var dong = timDong(id);
+  if (!dong) return { ok: false, loi: 'Không tìm thấy thiệp ' + id + '. Có thể thiệp đã bị xoá.' };
+  var ql = trang(TAB.QL), ten = String(ql.getRange(dong.dong, 3).getValue() || '');
+  // 1. Drive trước: lỗi thì dừng, chưa xoá dữ liệu nào để còn thử lại
+  var drive = 'không có thư mục';
+  try {
+    var it = DriveApp.getFoldersByName(THU_MUC_GOC);
+    if (it.hasNext()) {
+      var con = it.next().getFoldersByName(id), so = 0;
+      while (con.hasNext()) { con.next().setTrashed(true); so++; }
+      if (so) drive = 'đã chuyển thư mục vào thùng rác';
+    }
+    if (dong.sheet) { try { DriveApp.getFileById(dong.sheet).setTrashed(true); } catch (e1) {} } // Sheet riêng nằm ngoài thư mục (bản cũ)
+  } catch (e) {
+    return { ok: false, loi: 'Không xoá được ảnh trên Google Drive: ' + (e && e.message || e) + '. Chưa xoá dữ liệu nào, vui lòng thử lại.' };
+  }
+  // 2. dữ liệu trong Sheet quản lý
+  var soXacNhan = xoaDongTheoId(TAB.RSVP, 2, id), soLoiChuc = xoaDongTheoId(TAB.LB, 2, id), soDanhGia = xoaDongTheoId(TAB.DG, 2, id);
+  ql.deleteRow(dong.dong);
+  var mk = maCuaThiep(id), maKhach = '';
+  if (mk) {
+    var sh = trang(TAB.MK), ghiChu = String(sh.getRange(mk.dong, 2).getValue() || '');
+    maKhach = String(sh.getRange(mk.dong, 1).getValue() || '');
+    datTieuDeMaKhach();
+    sh.getRange(mk.dong, 10).insertCheckboxes(); sh.getRange(mk.dong, 10).setValue(false);
+    sh.getRange(mk.dong, 2).setValue(chongCongThuc(cat((ghiChu ? ghiChu + ' – ' : '') + 'Đã xoá thiệp ' + id, 120)));
+  }
+  var tk = trang(TAB.XOA);
+  if (tk.getRange(1, COT.NhatKyXoa.length).getValue() !== COT.NhatKyXoa[COT.NhatKyXoa.length - 1]) tk.getRange(1, 1, 1, COT.NhatKyXoa.length).setValues([COT.NhatKyXoa]);
+  tk.appendRow([new Date(), id, chongCongThuc(ten), thongTinGoi(dong).tenGoi, dong.gmailChu || (mk ? mk.gmail : ''), maKhach, chongCongThuc(lyDo),
+    soXacNhan, soLoiChuc, soDanhGia, drive]);
+  return { ok: true, id: id, ten: ten, soXacNhan: soXacNhan, soLoiChuc: soLoiChuc, soDanhGia: soDanhGia, drive: drive, maKhach: maKhach };
+}
+/* xoá các dòng có cột `cot` = id; gom các dòng liền nhau để gọi deleteRows ít lần */
+function xoaDongTheoId(ten, cot, id) {
+  var sh = trang(ten), n = sh.getLastRow(); if (n < 2) return 0;
+  var v = sh.getRange(2, cot, n - 1, 1).getValues(), so = 0, cuoi = -1;
+  for (var i = v.length - 1; i >= -1; i--) {
+    var trung = i >= 0 && String(v[i][0]).trim() === id;
+    if (trung) { if (cuoi < 0) cuoi = i; continue; }
+    if (cuoi >= 0) { sh.deleteRows(i + 3, cuoi - i); so += cuoi - i; cuoi = -1; }
+  }
+  return so;
 }
 /* cấp lại mã cho khách (mất mã, lộ mã): mã mới giữ tên, Gmail, ghi chú, hạn, mã thiệp đặt trước; mã cũ bị khoá */
 function capLaiMa(ma) {
@@ -728,10 +789,11 @@ function mauEmail(o) {
     .concat((o.buoc || []).map(function (b, i) { return (i + 1) + '. ' + b; })).concat(o.luuY || []).concat(['', 'Cần hỗ trợ: Zalo ' + zalo + ' · ' + DIA_CHI_WEB]).join('\n');
   return { html: html, chu: chu };
 }
+var LOI_EMAIL = '';
 function guiEmail(den, tieuDe, m) {
-  if (!laEmail(den)) return false;
+  if (!laEmail(den)) { LOI_EMAIL = 'Địa chỉ email không hợp lệ.'; return false; }
   try { MailApp.sendEmail({ to: den, subject: tieuDe, htmlBody: m.html, body: m.chu, name: tenCuaHang() }); return true; }
-  catch (e) { return false; } // chưa cấp quyền gửi email hoặc hết hạn mức trong ngày: không làm hỏng việc chính
+  catch (e) { LOI_EMAIL = String(e && e.message || e); return false; } // chưa cấp quyền gửi email hoặc hết hạn mức trong ngày: không làm hỏng việc chính
 }
 function noiDungEmailDungThu(t) {
   var l = linkThiepCua(t.id, t.khoa), han = ngayVN(t.hanThu);
@@ -769,11 +831,14 @@ function emailKichHoat(den, o) {
   return guiEmail(den, td, noiDungEmailKichHoat(o));
 }
 function guiEmailMau() { // menu: gửi 2 email mẫu về Gmail chủ cửa hàng để xem thử (lần đầu Google hỏi quyền gửi email)
+  // gọi thẳng, không bắt lỗi: chưa có quyền thì Google hiện hộp cấp quyền thay vì lỗi bị nuốt
+  var conLai = MailApp.getRemainingDailyQuota();
+  if (conLai < 2) { SpreadsheetApp.getUi().alert('Đã hết hạn mức gửi email hôm nay của Gmail (còn ' + conLai + '). Thử lại vào ngày mai.'); return; }
   var den = Session.getEffectiveUser().getEmail(), han = new Date(); han.setDate(han.getDate() + 7);
   var a = emailDungThu(den, { id: 'minh-khang-ngoc-han-1234', khoa: 'MAUTHU', ten: 'Minh Khang & Ngọc Hân', hanThu: han });
   var luu = new Date(); luu.setMonth(luu.getMonth() + 12);
   var b = emailKichHoat(den, { id: 'minh-khang-ngoc-han-1234', khoa: 'MAUTHU', ten: 'Minh Khang & Ngọc Hân', tenGoi: 'Nâng Cao', han: luu, thanhToan: { maDon: 'TCVMAU123', soTien: 349000 } });
-  SpreadsheetApp.getUi().alert(a && b ? 'Đã gửi 2 email mẫu tới ' + den + '. Còn ' + MailApp.getRemainingDailyQuota() + ' email trong hạn mức hôm nay.' : 'Chưa gửi được email. Kiểm tra quyền gửi email của dự án.');
+  SpreadsheetApp.getUi().alert(a && b ? 'Đã gửi 2 email mẫu tới ' + den + '. Còn ' + MailApp.getRemainingDailyQuota() + ' email trong hạn mức hôm nay.' : 'Chưa gửi được email: ' + LOI_EMAIL);
 }
 
 /* ---------- thanh toán online: VietQR + SePay (báo có tự động) ---------- */

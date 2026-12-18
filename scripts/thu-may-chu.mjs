@@ -285,5 +285,51 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('gửi email lỗi không làm hỏng tạo thiệp', post({ loai: 'dungThu', token: maGoogle('khach.mail2@gmail.com') }).ok);
 }
 
+// ---------- xoá thiệp (quản trị) ----------
+{
+  const { post, so, g, pr, maGoogle } = taoMoiTruong();
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
+  pr.set('TG_TOKEN', 'TK-DUNG'); pr.set('TG_CHAT', '1');
+  const qt = (viec, o) => post({ loai: 'quanTri', matKhau: 'matkhau123', viec, ...o });
+  const ma = qt('capMa', { duLieu: { goi: 'cao-cap', chuRe: 'An', coDau: 'Bình', gmail: 'an.binh@gmail.com' } }).ma;
+  const t = post({ loai: 'taoThiep', maCuaHang: ma });
+  const khac = post({ loai: 'dungThu', token: maGoogle('khac@gmail.com') });
+  kt('tạo thiệp để thử xoá', t.ok && khac.ok, t);
+  // ảnh trong thư mục Drive của thiệp
+  const goc = g.DriveApp.getFoldersByName('Thiep cuoi online').next();
+  const thuMuc = goc.getFoldersByName(t.id).hasNext() ? goc.getFoldersByName(t.id).next() : goc.createFolder(t.id);
+  const anh = thuMuc.createFile({ ten: 'bia.jpg' });
+  const thuMucKhac = goc.createFolder(khac.id);
+  ['A', 'B', 'C'].forEach((ten) => post({ loai: 'rsvp', id: t.id, ten, thamDu: 'co' }));
+  post({ loai: 'rsvp', id: khac.id, ten: 'Giữ', thamDu: 'co' });
+  post({ loai: 'luuBut', id: khac.id, ten: 'Giữ', loiChuc: 'Chúc mừng' });
+  const rsvpTruoc = (so.RSVP || []).length;
+  let r = qt('xoaThiep', { id: t.id, lyDo: 'Khách yêu cầu xoá', xacNhan: 'sai' });
+  kt('xoá: mã xác nhận sai bị chặn', !r.ok && /không khớp/.test(r.loi), r);
+  r = qt('xoaThiep', { id: t.id, lyDo: 'abc', xacNhan: t.id });
+  kt('xoá: lý do quá ngắn bị chặn', !r.ok && /lý do/.test(r.loi), r);
+  kt('xoá: sai mật khẩu bị chặn', !post({ loai: 'quanTri', matKhau: 'sai', viec: 'xoaThiep', id: t.id, lyDo: 'Khách yêu cầu', xacNhan: t.id }).ok);
+  kt('chưa xoá gì khi bị chặn', so.QuanLy.some((x) => x[0] === t.id) && !thuMuc.trashed);
+  const tgTruoc = g.UrlFetchApp.tinTG.length;
+  r = qt('xoaThiep', { id: t.id, lyDo: 'Khách yêu cầu xoá', xacNhan: t.id });
+  kt('xoá thiệp thành công', r.ok && r.id === t.id, r);
+  kt('xoá: dòng QuanLy đã mất, thiệp khác còn', !so.QuanLy.some((x) => x[0] === t.id) && so.QuanLy.some((x) => x[0] === khac.id));
+  kt('xoá: thư mục Drive và ảnh vào thùng rác', thuMuc.trashed && anh.isTrashed() && !thuMucKhac.trashed);
+  const rsvpConLai = (so.RSVP || []).filter((x) => x[1] === t.id).length;
+  kt('xoá: dữ liệu khách mời của thiệp đã xoá, thiệp khác giữ', rsvpConLai === 0 && (so.RSVP || []).some((x) => x[1] === khac.id) || !(so.RSVP || []).some((x) => x[1] === t.id), { rsvpTruoc, sau: (so.RSVP || []).length });
+  const dongMa = so.MaKhach.find((x) => x[0] === ma);
+  kt('xoá: mã khách bị khoá và ghi chú', dongMa[9] === false && /Đã xoá thiệp/.test(dongMa[1]), dongMa);
+  const nk = so.NhatKyXoa;
+  kt('xoá: ghi nhật ký có lý do', nk && nk.length === 2 && nk[1][1] === t.id && nk[1][6] === 'Khách yêu cầu xoá' && nk[1][5] === ma, nk);
+  kt('xoá: báo Telegram', g.UrlFetchApp.tinTG.length === tgTruoc + 1 && /Đã xoá thiệp/.test(g.UrlFetchApp.tinTG[tgTruoc].text));
+  kt('xoá: thiệp đã xoá không mở được', !post({ loai: 'luuThiep', id: t.id, khoa: t.khoa, duLieu: {} }).ok);
+  r = qt('xoaThiep', { id: t.id, lyDo: 'Khách yêu cầu xoá', xacNhan: t.id });
+  kt('xoá lại thiệp đã xoá báo không tìm thấy', !r.ok && /Không tìm thấy/.test(r.loi), r);
+  kt('danh sách quản trị không còn thiệp đã xoá', !qt('ds').thiep.some((x) => x.id === t.id));
+  // gom dòng: xoá xen kẽ giữ đúng dòng khác
+  so.RSVP = [so.RSVP[0], [1, 'x', 'a'], [1, 'y', 'b'], [1, 'x', 'c'], [1, 'x', 'd'], [1, 'y', 'e'], [1, 'x', 'f']];
+  kt('xoaDongTheoId gom dòng đúng', g.xoaDongTheoId('RSVP', 2, 'x') === 4 && so.RSVP.slice(1).map((x) => x[2]).join('') === 'be', so.RSVP);
+}
+
 console.log((truot ? '✘' : '✔') + ' ' + dat + ' đạt, ' + truot + ' trượt');
 process.exit(truot ? 1 : 0);

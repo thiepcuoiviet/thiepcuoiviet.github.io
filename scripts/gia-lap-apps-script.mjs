@@ -31,6 +31,8 @@ export function taoMoiTruong() {
     getLastRow() { return so[this.ten].length; }
     getDataRange() { const d = so[this.ten]; return new Range(this, 1, 1, d.length, Math.max(1, ...d.map((x) => x.length))); }
     appendRow(row) { so[this.ten].push(row.slice()); }
+    deleteRow(r) { so[this.ten].splice(r - 1, 1); }
+    deleteRows(r, n) { so[this.ten].splice(r - 1, n); }
     setFrozenRows() {} setColumnWidth() {}
   }
   const ssChinh = { getSheetByName: (t) => (so[t] ? new Sheet(t) : null), insertSheet: (t) => new Sheet(t) };
@@ -48,7 +50,18 @@ export function taoMoiTruong() {
         sheetRieng[id] = s; return s; },
       openById: (id) => { if (!sheetRieng[id]) throw new Error('không có'); return sheetRieng[id]; }
     },
-    DriveApp: { getFileById: () => ({ moveTo() {} }), getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({ getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({}) }) },
+    DriveApp: (() => { // Drive giả có trạng thái: thư mục theo tên, file theo id, cờ thùng rác
+      const tep = {}, thuMuc = [];
+      const lap = (ds) => { const a = ds.slice(); return { hasNext: () => a.length > 0, next: () => a.shift() }; };
+      const mkTep = (id, cha) => (tep[id] = tep[id] || { id, cha, trashed: false, getId: () => id, moveTo(f) { this.cha = f; }, setTrashed(v) { this.trashed = !!v; }, isTrashed() { return this.trashed || !!(this.cha && this.cha.trashed); } });
+      const mkThuMuc = (ten, cha) => { const f = { ten, cha, trashed: false, getName: () => ten, setTrashed(v) { f.trashed = !!v; }, isTrashed: () => f.trashed,
+        getFoldersByName: (t) => lap(thuMuc.filter((x) => x.cha === f && x.ten === t && !x.trashed)), createFolder: (t) => mkThuMuc(t, f),
+        getFiles: () => lap(Object.values(tep).filter((x) => x.cha === f && !x.trashed)),
+        createFile: (b) => { const x = mkTep('tep' + Object.keys(tep).length, f); x.ten = b && b.ten; return Object.assign(x, { setSharing() {}, getUrl: () => 'https://drive/' + x.id }); } };
+        thuMuc.push(f); return f; };
+      return { tep, thuMuc, getFileById: (id) => mkTep(id, null),
+        getFoldersByName: (t) => lap(thuMuc.filter((x) => !x.cha && x.ten === t && !x.trashed)), createFolder: (t) => mkThuMuc(t, null) };
+    })(),
     CacheService: { getScriptCache: () => ({ // có hạn như Google: put(k, v, giây)
       get: (k) => { const x = bo.get(k); if (!x) return null; if (x.het && x.het < Date.now()) { bo.delete(k); return null; } return x.v; },
       put: (k, v, giay) => bo.set(k, { v: String(v), het: giay ? Date.now() + giay * 1000 : 0 }) }) },
