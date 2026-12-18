@@ -1299,7 +1299,7 @@
     if (document.getElementById('dai-thu')) return;
     var ch = window.CAU_HINH || {}, d = document.createElement('div');
     d.id = 'dai-thu'; d.className = 'dai-thu'; d.setAttribute('role', 'note');
-    d.innerHTML = '<span>Bản xem thử</span><a href="' + esc(ch.duongDanCuaHang || '/') + '" target="_blank" rel="noopener">Tạo thiệp tại ' + esc(ch.tenCuaHang || 'cửa hàng') + '</a>';
+    d.innerHTML = '<span>Bản xem thử</span><a href="' + esc(ch.duongDanCuaHang || '/') + '" target="_blank" rel="noopener" title="' + esc(ch.tenCuaHang || '') + '">Tạo thiệp như thế này</a>';
     document.body.appendChild(d);
   }
   if (nguon) {

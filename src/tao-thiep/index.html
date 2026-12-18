@@ -21,7 +21,7 @@
   </div>
   <div class="thanh-phai">
     <span class="trang-thai" id="trang-thai" role="status">—</span>
-    <button type="button" class="nut" id="nut-gop-y" hidden title="Gửi góp ý cho cửa hàng"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Góp ý</button>
+    <button type="button" class="nut" id="nut-gop-y" hidden title="Gửi góp ý cho cửa hàng" aria-label="Góp ý"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="chu-nut">Góp ý</span></button>
     <button type="button" class="nut nut-chinh" id="nut-luu" hidden data-chu-tai="Đang lưu…">Lưu thiệp</button>
     <a class="nut" id="mo-thiep" href="#" target="_blank" rel="noopener">Xem thiệp</a>
     <details class="them"><summary class="nut" aria-label="Thêm thao tác">⋯</summary>
@@ -40,7 +40,7 @@
 
 <div class="bao-goi" id="bao-goi" hidden role="status">
   <p id="bao-goi-chu"></p>
-  <div class="hang-nut"><a class="nut" href="/#bang-gia" target="_blank" rel="noopener">Xem bảng giá</a><button type="button" class="nut nut-chinh" id="nut-kich-hoat">Kích hoạt gói</button></div>
+  <div class="hang-nut"><a class="nut" href="/#bang-gia" target="_blank" rel="noopener">Bảng giá</a><button type="button" class="nut nut-chinh" id="nut-kich-hoat">Kích hoạt gói</button></div>
 </div>
 
 <div class="tab-dt" role="tablist"><button type="button" class="dang" data-tab="soan">Soạn</button><button type="button" data-tab="xem">Xem trước</button></div>
@@ -62,13 +62,19 @@
   <div class="hop">
     <button type="button" class="dong-hop" id="dong-vao" aria-label="Đóng" title="Đóng">×</button>
     <div class="tab-vao" role="tablist">
-      <button type="button" class="dang" data-vao="thu">Dùng thử miễn phí</button>
-      <button type="button" data-vao="tao">Tạo bằng mã</button>
-      <button type="button" data-vao="mo">Sửa thiệp đã tạo</button>
+      <button type="button" class="dang" data-vao="thu">Dùng thử<span class="chu-dai"> miễn phí</span></button>
+      <button type="button" data-vao="tao"><span class="chu-du">Tạo bằng mã</span><span class="chu-ngan">Có mã</span></button>
+      <button type="button" data-vao="mo">Sửa thiệp<span class="chu-dai"> đã tạo</span></button>
     </div>
     <div id="phan-thu" class="phan-vao">
-      <p class="mo-ta-nhom">Đăng nhập bằng tài khoản Google để tạo thiệp và dùng thử đầy đủ tính năng trong <b data-so-ngay-thu>7</b> ngày, không cần thanh toán.
-        Thiệp dùng thử có dải "Bản xem thử" và chưa dùng được link mời theo tên khách. Khi mua gói, thiệp giữ nguyên nội dung và đường link.</p>
+      <div class="gioi-thieu-thu">
+        <p class="mo-ta-nhom">Đăng nhập bằng tài khoản Google để tạo thiệp, không cần thanh toán.</p>
+        <ul class="ds-y">
+          <li class="co">Dùng đủ tính năng trong <b data-so-ngay-thu>7</b> ngày</li>
+          <li class="co">Mua gói: giữ nguyên nội dung và đường link</li>
+          <li>Bản thử có dải "Bản xem thử", chưa dùng link mời theo tên khách</li>
+        </ul>
+      </div>
       <div id="thu-dang-nhap">
         <div class="nut-google" id="nut-google" aria-live="polite"></div>
         <p class="goi-y-nhom" id="thu-chua-bat" hidden>Cửa hàng chưa bật dùng thử bằng tài khoản Google. Vui lòng nhắn Zalo để được hỗ trợ.</p>
@@ -83,11 +89,11 @@
         </div>
         <form id="form-thu" novalidate>
           <p class="nhan-nhom">Tạo thiệp dùng thử mới</p>
-          <div class="luoi2">
-            <label class="o"><span>Tên chú rể</span><input name="chuRe" maxlength="40" placeholder="Minh Khang"></label>
-            <label class="o"><span>Tên cô dâu</span><input name="coDau" maxlength="40" placeholder="Ngọc Hân"></label>
+          <div class="luoi2 hai-cot">
+            <label class="o"><span>Tên chú rể</span><input name="chuRe" maxlength="40" placeholder="Minh Khang" autocomplete="off"></label>
+            <label class="o"><span>Tên cô dâu</span><input name="coDau" maxlength="40" placeholder="Ngọc Hân" autocomplete="off"></label>
           </div>
-          <p class="goi-y-nhom">Có thể để trống và nhập sau trong trang soạn thiệp.</p>
+          <p class="goi-y-nhom">Không bắt buộc, có thể nhập sau trong trang soạn thiệp.</p>
           <p class="loi" id="loi-thu" role="alert"></p>
           <div class="hang-nut"><button class="nut nut-chinh" data-chu-tai="Đang tạo thiệp…">Tạo thiệp dùng thử</button></div>
         </form>
@@ -161,7 +167,7 @@
       </div>
       <fieldset class="dg-nhom" id="dg-thich"><legend>Điều bạn thích</legend><div class="dg-the"></div></fieldset>
       <fieldset class="dg-nhom" id="dg-can-cai"><legend>Cần cải thiện</legend><div class="dg-the"></div></fieldset>
-      <label class="o"><span id="dg-nhan-noi-dung">Góp ý thêm</span><textarea name="noiDung" rows="3" maxlength="1000" placeholder="Điều bạn muốn cửa hàng thay đổi hoặc bổ sung"></textarea></label>
+      <label class="o"><span id="dg-nhan-noi-dung">Góp ý thêm</span><textarea name="noiDung" rows="2" maxlength="1000" placeholder="Điều bạn muốn cửa hàng thay đổi hoặc bổ sung"></textarea></label>
       <p class="loi" id="loi-danh-gia" role="alert"></p>
       <div class="hang-nut"><button type="button" class="nut" data-dong id="dg-bo-qua">Bỏ qua</button><button class="nut nut-chinh" data-chu-tai="Đang gửi…">Gửi</button></div>
     </div>

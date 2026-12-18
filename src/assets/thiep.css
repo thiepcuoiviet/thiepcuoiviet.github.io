@@ -1203,3 +1203,4 @@ button.dang-tai { cursor: progress; }
 .dai-thu a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 body:has(.dai-thu) { padding-bottom: 46px; }
 body:has(.dai-thu) .nut-nhac { bottom: 62px; }
+@media (max-width: 380px) { .dai-thu { gap: 8px; padding-left: 10px; padding-right: 10px; font-size: 12px; flex-wrap: nowrap; white-space: nowrap; } }

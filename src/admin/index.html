@@ -123,6 +123,15 @@
   .dg-dong { display: block; font-size: .84rem; } .dg-dong + .dg-dong { margin-top: 3px; }
   .dg-dong em { font-style: normal; color: var(--phu); }
   .dg-loi { white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    .tom-dg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 2px; }
+    .tom-dg > div { padding: 10px 10px 10px 13px; }
+    .tom-dg > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .tom-dg b { font-size: 1.35rem; }
+    .tom-dg small { font-size: .72rem; line-height: 1.3; }
+    .xep-hang { padding: 8px 12px 2px; gap: 8px; }
+    td.nd-dg { min-width: 0; max-width: none; }
+  }
   .goi-ma { font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-weight: 500; }
 
   /* ===== Khối nội dung, tab, công cụ ===== */
@@ -209,6 +218,9 @@
     .cuon .nhom-nut .nut { flex: 1 1 calc(50% - 6px); }
     .cuon .nut-bt { width: auto; padding: 0 11px !important; }
     .cuon .nut-bt .chu { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    .cuon .nut-bt { white-space: normal; height: auto; min-height: 36px; padding: 6px 11px !important; text-align: center; line-height: 1.3; }
+    .cuon .nut-bt .chu { white-space: normal; }
+    .cuon .nut-sua { white-space: nowrap; }
     .cuon td.trong { display: block; text-align: center; border: 0; }
     .cuon tr:has(td.trong) { grid-column: 1 / -1; }
     .cuon td.trong::before { content: none; }
@@ -230,7 +242,13 @@
   .dong-hop { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; color: #6b5e58; }
   .dong-hop:hover { background: var(--vien-nhat); }
   .luoi2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  @media (max-width: 520px) { .luoi2 { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .luoi2 { gap: 0 10px; } /* giữ 2 cột: các cặp ô ngắn (tên, gói, thời hạn) */
+    .hop-than { padding: 14px 16px 2px; }
+    .hop-than .o { margin-bottom: 12px; }
+    #form-cap-ma .goi-y { font-size: .74rem; }
+  }
+  @media (max-width: 340px) { .luoi2 { grid-template-columns: 1fr; } }
   .the-ma { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 12px; background: var(--nhan-nhat); border: 1px dashed #e3b7bf; }
   .ma-lon { font: 700 1.5rem ui-monospace, Menlo, Consolas, monospace; color: var(--nhan); letter-spacing: .05em; }
 </style>
@@ -327,7 +345,7 @@
         <label class="o"><span>Tên chú rể</span><input name="chuRe" maxlength="40" placeholder="Minh Khang"></label>
         <label class="o"><span>Tên cô dâu</span><input name="coDau" maxlength="40" placeholder="Ngọc Hân"></label>
       </div>
-      <label class="o"><span>Gmail nhận Google Sheet xác nhận tham dự và lời chúc</span><input name="gmail" type="email" maxlength="80" placeholder="tenkhach@gmail.com" data-ten-truong="Gmail"></label>
+      <label class="o"><span>Gmail của khách (nhận Google Sheet xác nhận, lời chúc)</span><input name="gmail" type="email" maxlength="80" placeholder="tenkhach@gmail.com" data-ten-truong="Gmail"></label>
       <label class="o"><span>Ghi chú</span><input name="ghiChu" maxlength="120" placeholder="Zalo 0912xxxxxx – gói Cao cấp"></label>
       <div class="luoi2">
         <label class="o"><span>Gói</span>
@@ -336,7 +354,7 @@
           <select name="soThang"><option value="3">3 tháng</option><option value="6">6 tháng</option><option value="12">12 tháng</option><option value="24" selected>24 tháng</option><option value="0">Không giới hạn</option></select></label>
       </div>
       <label class="o"><span>Mã thiệp đặt trước (link đẹp)</span><input name="idThiep" maxlength="40" placeholder="khang-han" autocapitalize="off" data-ten-truong="mã thiệp"></label>
-      <p class="goi-y">Ô nào chưa biết thì để trống, khách tự điền khi tạo thiệp. Khách đã có thiệp dùng thử thì chỉ cần gửi mã, khách tự kích hoạt trong trang sửa thiệp; khi đó bỏ trống mã thiệp đặt trước.</p>
+      <p class="goi-y">Ô chưa biết thì để trống. Khách đã có thiệp dùng thử chỉ cần nhận mã để tự kích hoạt; khi đó bỏ trống mã thiệp đặt trước.</p>
       <p class="bao-loi" id="tb-cap-ma" role="alert"></p>
     </div>
     <div class="hop-chan"><button type="button" class="nut vien" data-dong>Huỷ</button><button class="nut" type="submit" data-chu-tai="Đang cấp mã…">Cấp mã</button></div>

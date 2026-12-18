@@ -684,9 +684,9 @@
     if (!g.thu) return;
     var con = soNgayCon(g.hanThu);
     $('bao-goi-chu').innerHTML = g.hetHanThu
-      ? '<b>Bản dùng thử đã hết hạn ngày ' + esc(ngayVN(g.hanThu)) + '.</b> Khách mời không mở được thiệp. Nhập mã kích hoạt để tiếp tục sử dụng; nội dung thiệp vẫn được giữ nguyên.'
-      : '<b>Bản dùng thử, ' + (con > 0 ? 'còn ' + con + ' ngày' : 'hết hạn trong hôm nay') + '</b> (đến hết ngày ' + esc(ngayVN(g.hanThu)) + '). ' +
-        'Link thiệp có dải "Bản xem thử" và chưa dùng được link mời theo tên khách.';
+      ? '<b>Bản dùng thử đã hết hạn ngày ' + esc(ngayVN(g.hanThu)) + '.</b> Khách mời không mở được thiệp.<span class="goi-chi-tiet"> Nhập mã kích hoạt để tiếp tục sử dụng; nội dung thiệp vẫn được giữ nguyên.</span>'
+      : '<b>Bản dùng thử, ' + (con > 0 ? 'còn ' + con + ' ngày' : 'hết hạn trong hôm nay') + '</b><span class="goi-ngay"> (đến hết ngày ' + esc(ngayVN(g.hanThu)) + ').</span>' +
+        '<span class="goi-chi-tiet"> Link thiệp có dải "Bản xem thử" và chưa dùng được link mời theo tên khách.</span>';
   }
   // hộp kích hoạt gói
   var hk = $('hop-kich-hoat'), fk = $('form-kich-hoat');
@@ -856,6 +856,7 @@
     }
     function veLaiDangNhap(loi) {
       tokenGG = ''; $('thu-da-dang-nhap').hidden = true; $('thu-dang-nhap').hidden = false; $('loi-google').textContent = loi || '';
+      $('phan-thu').classList.remove('da-dang-nhap');
       if (trangGG === 2) veNutGoogle();
     }
     function moTaGoi(t) {
@@ -865,6 +866,7 @@
     }
     function hienTaiKhoan(j) {
       $('thu-dang-nhap').hidden = true; $('thu-da-dang-nhap').hidden = false; $('thu-email').textContent = j.email;
+      $('phan-thu').classList.add('da-dang-nhap');
       document.querySelectorAll('[data-so-ngay-thu]').forEach(function (x) { x.textContent = j.soNgayThu; });
       $('thu-ds').hidden = !j.thiep.length;
       $('thu-ds-ul').innerHTML = j.thiep.map(function (t, i) {
