@@ -60,7 +60,14 @@ export function taoMoiTruong() {
     },
     UrlFetchApp: {
       soLan: 0,
-      fetch(url) {
+      tinTG: [],
+      fetch(url, tc) {
+        if (url.indexOf('https://api.telegram.org/bot') === 0) { // giả lập Telegram: ghi lại tin đã gửi
+          const ok = /\/botTK-DUNG\//.test(url);
+          if (/sendMessage$/.test(url) && ok) g.UrlFetchApp.tinTG.push(JSON.parse(tc.payload));
+          const kq = !ok ? { ok: false } : /getUpdates$/.test(url) ? { ok: true, result: g.UrlFetchApp.capNhatTG || [] } : { ok: true };
+          return { getResponseCode: () => (ok ? 200 : 401), getContentText: () => JSON.stringify(kq) };
+        }
         g.UrlFetchApp.soLan++;
         const t = decodeURIComponent(url.split('id_token=')[1] || ''), p = ma[t] || (/^gia:[^@\s]+@[^@\s]+$/.test(t) ? { aud: CLIENT, iss: 'accounts.google.com', email: t.slice(4), email_verified: true, exp: String(Math.floor(Date.now() / 1000) + 3600), name: 'Khách thử' } : null);
         return { getResponseCode: () => (p ? 200 : 400), getContentText: () => JSON.stringify(p || { error: 'invalid_token' }) };
@@ -70,7 +77,7 @@ export function taoMoiTruong() {
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => ({ noiDung: s }) }) },
     HtmlService: {}
   };
-  g.Utilities.formatDate = (d, _tz, f) => { const p = (n) => String(n).padStart(2, '0'); const ngay = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); return /HH/.test(f) ? ngay + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) : ngay; };
+  g.Utilities.formatDate = (d, _tz, f) => { const p = (n) => String(n).padStart(2, '0'); const ngay = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); if (f === 'dd/MM/yyyy') return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); return /HH/.test(f) ? ngay + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) : ngay; };
   vm.createContext(g);
   vm.runInContext(readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8'), g);
   g.GOOGLE_CLIENT_ID = ''; // chỉ dùng Client ID giả trong Script Properties, không dùng Client ID thật ghi trong Code.gs

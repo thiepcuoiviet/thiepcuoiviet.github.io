@@ -21,6 +21,10 @@
  *   LienHe : lời nhắn từ mục Liên hệ của trang bán hàng (tạo khi có lời nhắn đầu tiên; tích da_xu_ly khi đã trả lời).
  *   DanhGia: đánh giá, góp ý của khách làm thiệp và lý do chưa mua khi hết hạn dùng thử (xem ở trang quản trị, tab Đánh giá).
  *
+ * Thông báo Telegram: menu "Thiệp cưới → Cài thông báo Telegram" (dán token bot, lưu ở Script Properties TG_TOKEN, TG_CHAT;
+ * không ghi token vào mã). Báo khi: khách mới đăng nhập Google, tạo thiệp dùng thử, tạo thiệp bằng mã, kích hoạt gói,
+ * gửi yêu cầu đặt thiệp hoặc lời nhắn liên hệ.
+ *
  * Dùng thử: khách đăng nhập Google ở /tao-thiep/ để tạo thiệp dùng thử (không cần mã), hạn SO_NGAY_THU ngày;
  * link thiệp có dải "Bản xem thử" và chưa dùng được link mời theo tên khách. Mua gói thì nhập mã kích hoạt ngay trong
  * trang sửa thiệp: thiệp giữ nguyên nội dung và link. Đăng nhập Google cần GOOGLE_CLIENT_ID (xem HUONG-DAN.md).
@@ -86,6 +90,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Đặt mã cửa hàng (để khách tự tạo thiệp)', 'datMaCuaHang')
     .addItem('Đặt mật khẩu trang quản trị cửa hàng', 'datMatKhauQuanTri')
+    .addItem('Cài thông báo Telegram', 'caiTelegram')
     .addToUi();
 }
 
@@ -475,6 +480,8 @@ function khachTaoThiep(d) {
     }
   } finally { lock.releaseLock(); }
   bo.put('so-tao', String(soTao + 1), 3600);
+  guiTelegram('Thiệp mới tạo bằng mã\nMã: ' + (mk ? nhap.toUpperCase() : 'mã cửa hàng') + (mk && GOI[mk.goi] ? ' (gói ' + GOI[mk.goi] + ')' : '') +
+    '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + (gmail ? '\nGmail: ' + gmail : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(t.id));
   return { ok: true, id: t.id, khoa: t.khoa, coSheet: !!gmail && !t.loiChiaSe };
 }
 
@@ -499,6 +506,43 @@ function hienLink(id, khoa) {
     '<p>Sao chép tin nhắn dưới đây gửi cho khách qua Zalo:</p><textarea style="width:100%;height:220px" onclick="this.select()">' +
     tinNhan.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea></div>').setWidth(520).setHeight(380);
   SpreadsheetApp.getUi().showModalDialog(html, 'Link thiệp cho khách');
+}
+
+/* ---------- thông báo Telegram cho chủ cửa hàng ---------- */
+function ngayVN(v) { var d = docNgay(v); return d ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd/MM/yyyy') : ''; }
+function caiTelegram() { // menu: dán token bot, tự tìm chat của chủ cửa hàng từ tin nhắn /start gần nhất, gửi tin thử
+  var ui = SpreadsheetApp.getUi(), pr = PropertiesService.getScriptProperties();
+  var r = ui.prompt('Cài thông báo Telegram', 'Bước 1: mở bot trên Telegram, bấm Start (hoặc gửi /start).\n' +
+    'Bước 2: dán token bot do BotFather cấp vào ô dưới rồi bấm OK.\nĐể trống rồi bấm OK để tắt thông báo.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var tk = String(r.getResponseText() || '').trim();
+  if (!tk) { pr.deleteProperty('TG_TOKEN'); pr.deleteProperty('TG_CHAT'); ui.alert('Đã tắt thông báo Telegram.'); return; }
+  var kq = timChatTelegram(tk);
+  if (kq.loi) { ui.alert(kq.loi); return; }
+  pr.setProperty('TG_TOKEN', tk); pr.setProperty('TG_CHAT', kq.chat);
+  var daGui = guiTelegram('Đã bật thông báo cho ' + DIA_CHI_WEB + '. Bot sẽ báo khi có khách đăng nhập dùng thử, tạo thiệp, kích hoạt gói, đặt thiệp hoặc gửi lời nhắn.');
+  ui.alert(daGui ? 'Đã bật thông báo Telegram cho ' + kq.ten + '. Bot vừa gửi một tin thử.' : 'Đã lưu nhưng chưa gửi được tin thử. Kiểm tra lại bot.');
+}
+function timChatTelegram(tk) {
+  if (!/^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(tk)) return { loi: 'Token không đúng định dạng (dạng 123456789:ABC...).' };
+  var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/getUpdates', { muteHttpExceptions: true }), j = {};
+  try { j = JSON.parse(res.getContentText()); } catch (e) {}
+  if (!j.ok) return { loi: 'Token không đúng hoặc bot đã bị xoá. Kiểm tra lại token trong BotFather.' };
+  for (var i = (j.result || []).length - 1; i >= 0; i--) {
+    var m = j.result[i].message || j.result[i].edited_message;
+    if (m && m.chat && m.chat.type === 'private') return { chat: String(m.chat.id), ten: [m.chat.first_name, m.chat.last_name].filter(Boolean).join(' ') || 'tài khoản Telegram của bạn' };
+  }
+  return { loi: 'Chưa thấy tin nhắn nào gửi tới bot. Mở bot trên Telegram, bấm Start (hoặc gửi /start), rồi chạy lại mục này.' };
+}
+/* gửi tin cho chủ cửa hàng; chưa cài thì bỏ qua; lỗi mạng không làm hỏng việc chính */
+function guiTelegram(noiDung) {
+  var pr = PropertiesService.getScriptProperties(), tk = pr.getProperty('TG_TOKEN'), chat = pr.getProperty('TG_CHAT');
+  if (!tk || !chat) return false;
+  try {
+    var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/sendMessage', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ chat_id: chat, text: String(noiDung).slice(0, 4000), disable_web_page_preview: true }) });
+    return r.getResponseCode() === 200;
+  } catch (e) { return false; }
 }
 
 /* ---------- dùng thử bằng tài khoản Google ---------- */
@@ -544,6 +588,10 @@ function soThiepThu(ds) { return ds.filter(function (t) { return t.goi === 'thu'
 function dangNhapGoogle(d) {
   var gg = xacThucGoogle(d.token); if (gg.loi) return { ok: false, loi: gg.loi, dangNhapLai: true };
   var ds = thiepCuaGmail(gg.email);
+  if (!ds.length) { // tài khoản chưa có thiệp: báo một lần mỗi 6 giờ cho mỗi Gmail
+    var bo = CacheService.getScriptCache(), k = 'tg-dn-' + bam(gg.email).slice(0, 32);
+    if (!bo.get(k)) { bo.put(k, '1', 21600); guiTelegram('Khách mới đăng nhập Google để dùng thử\nGmail: ' + gg.email + (gg.ten ? '\nTên: ' + gg.ten : '')); }
+  }
   return { ok: true, email: gg.email, ten: gg.ten, thiep: ds, conLuotThu: Math.max(0, TOI_DA_THU_MOI_GMAIL - soThiepThu(ds)), soNgayThu: SO_NGAY_THU };
 }
 function taoThiepDungThu(d) {
@@ -558,6 +606,8 @@ function taoThiepDungThu(d) {
     var t = taoThiep(chuRe, coDau, cat(d.mau, 20), '', '', { thu: true, gmailChu: gg.email });
   } finally { lock.releaseLock(); }
   bo.put('so-thu', String(soTao + 1), 3600);
+  guiTelegram('Thiệp dùng thử mới\nGmail: ' + gg.email + '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + '\nMã thiệp: ' + t.id +
+    '\nHết hạn dùng thử: ' + ngayVN(t.hanThu) + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(t.id));
   return { ok: true, id: t.id, khoa: t.khoa, hanThu: ngayIso(t.hanThu), soNgayThu: SO_NGAY_THU };
 }
 /* khách nhập mã kích hoạt trong trang sửa thiệp: thiệp dùng thử thành thiệp theo gói của mã, giữ nguyên nội dung và link */
@@ -594,6 +644,8 @@ function kichHoatGoi(d, id) {
     coSheet = !!gmail && !chiaSeSheet(ss, gmail);
   } catch (e) {}
   var tt = thongTinGoi({ goi: mk.goi || '' });
+  guiTelegram('Kích hoạt gói ' + tt.tenGoi + '\nMã: ' + ma + '\nThiệp: ' + id + (gmail ? '\nGmail: ' + gmail : '') +
+    (mk.han ? '\nLưu trữ đến: ' + ngayVN(mk.han) : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id));
   return { ok: true, goi: tt.goi, tenGoi: tt.tenGoi, han: ngayIso(mk.han), coSheet: coSheet };
 }
 /* quản trị gia hạn dùng thử cho một thiệp (khách xin thêm thời gian) */
@@ -708,6 +760,8 @@ function nhanLienHe(d) {
   var ten = cat(d.ten, 80), lienLac = cat(d.lienLac, 100), chuDe = cat(d.chuDe, 40), loiNhan = cat(d.loiNhan, 1000);
   if (ten.length < 2 || !lienLac || !chuDe || loiNhan.length < 10) return { ok: false, loi: 'Thiếu thông tin.' };
   trang(TAB.LH).appendRow([new Date(), chongCongThuc(ten), chongCongThuc(lienLac), chongCongThuc(chuDe), chongCongThuc(loiNhan), false]);
+  guiTelegram((/^Đặt thiệp/.test(chuDe) ? 'Yêu cầu đặt thiệp mới' : 'Lời nhắn liên hệ mới') + '\nHọ tên: ' + ten + '\nLiên lạc: ' + lienLac +
+    '\nChủ đề: ' + chuDe + '\n\n' + loiNhan);
   return { ok: true };
 }
 

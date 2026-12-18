@@ -138,5 +138,50 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('tiêu đề QuanLy có cột mới', so.QuanLy[0].slice(7).join() === 'goi,gmail_chu,han_thu', so.QuanLy[0]);
 }
 
+// ---------- thông báo Telegram ----------
+{
+  const { post, g, pr, maGoogle } = taoMoiTruong();
+  const tin = () => g.UrlFetchApp.tinTG;
+  const tk = maGoogle('moi@gmail.com');
+  post({ loai: 'dungThu', token: tk });
+  kt('chưa cài Telegram thì không gửi', tin().length === 0);
+  // cài: token sai, chưa có tin /start, rồi đúng
+  kt('token sai định dạng', /định dạng/.test(g.timChatTelegram('abc').loi));
+  kt('token không đúng', /không đúng/.test(g.timChatTelegram('123456789:' + 'x'.repeat(35)).loi));
+  const TK = 'TK-DUNG';
+  g.timChatTelegram = ((goc) => (t) => goc(t === TK ? TK : t))(g.timChatTelegram);
+  pr.set('TG_TOKEN', TK); pr.set('TG_CHAT', '777');
+  g.UrlFetchApp.capNhatTG = [{ message: { chat: { id: 777, type: 'private', first_name: 'Thành' } } }];
+  const tim = g.UrlFetchApp.fetch('https://api.telegram.org/bot' + TK + '/getUpdates', {});
+  kt('getUpdates giả lập trả chat', JSON.parse(tim.getContentText()).result[0].message.chat.id === 777);
+  const tk2 = maGoogle('khachmoi@gmail.com', { name: 'Hà' });
+  post({ loai: 'dangNhapGoogle', token: tk2 });
+  kt('báo khách mới đăng nhập Google', tin().length === 1 && /đăng nhập Google/.test(tin()[0].text) && /khachmoi@gmail.com/.test(tin()[0].text) && tin()[0].chat_id === '777', tin());
+  post({ loai: 'dangNhapGoogle', token: tk2 });
+  kt('không báo lặp khi đăng nhập lại', tin().length === 1);
+  const t = post({ loai: 'dungThu', token: tk2, chuRe: 'Tuấn', coDau: 'Lan' });
+  const m = tin()[tin().length - 1].text;
+  kt('báo thiệp dùng thử mới', /Thiệp dùng thử mới/.test(m) && /Tuấn & Lan/.test(m) && m.indexOf(t.id) > 0 && /\d{2}\/\d{2}\/\d{4}/.test(m), m);
+  kt('đã có thiệp thì đăng nhập không báo', (post({ loai: 'dangNhapGoogle', token: maGoogle('khachmoi@gmail.com') }), tin().length === 2));
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
+  const ma = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'capMa', duLieu: { goi: 'cao-cap' } }).ma;
+  post({ loai: 'kichHoat', id: t.id, khoa: t.khoa, ma });
+  const m2 = tin()[tin().length - 1].text;
+  kt('báo kích hoạt gói', /Kích hoạt gói Cao Cấp/.test(m2) && m2.indexOf(ma) > 0 && /khachmoi@gmail.com/.test(m2), m2);
+  const ma2 = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'capMa', duLieu: { goi: 'co-ban', chuRe: 'A', coDau: 'B' } }).ma;
+  post({ loai: 'taoThiep', maCuaHang: ma2 });
+  const m3 = tin()[tin().length - 1].text;
+  kt('báo tạo thiệp bằng mã', /tạo bằng mã/.test(m3) && m3.indexOf(ma2) > 0 && /Cơ Bản/.test(m3), m3);
+  post({ loai: 'lienHe', ten: 'Nguyễn Thu Hà', lienLac: '0912345678', chuDe: 'Đặt thiệp — Gói Nâng Cao', loiNhan: 'Gói: Gói Nâng Cao\nNgày cưới: 20/01/2027' });
+  const m4 = tin()[tin().length - 1].text;
+  kt('báo yêu cầu đặt thiệp', /^Yêu cầu đặt thiệp mới/.test(m4) && /Nguyễn Thu Hà/.test(m4) && /0912345678/.test(m4) && /Ngày cưới: 20\/01\/2027/.test(m4), m4);
+  post({ loai: 'lienHe', ten: 'Minh', lienLac: 'minh@gmail.com', chuDe: 'Hỏi giá', loiNhan: 'Cho tôi hỏi giá gói cao cấp' });
+  kt('báo lời nhắn liên hệ', /^Lời nhắn liên hệ mới/.test(tin()[tin().length - 1].text));
+  const n = tin().length; post({ loai: 'lienHe', website: 'spam', ten: 'Bot', lienLac: 'x', chuDe: 'y', loiNhan: 'zzzzzzzzzzzz' });
+  kt('ô bẫy không báo', tin().length === n);
+  pr.set('TG_TOKEN', 'sai'); 
+  kt('Telegram lỗi không làm hỏng việc chính', post({ loai: 'lienHe', ten: 'Minh', lienLac: 'a@b.co', chuDe: 'Hỏi', loiNhan: 'Nội dung đủ dài' }).ok);
+}
+
 console.log((truot ? '✘' : '✔') + ' ' + dat + ' đạt, ' + truot + ' trượt');
 process.exit(truot ? 1 : 0);

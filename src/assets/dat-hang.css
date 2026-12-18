@@ -102,3 +102,32 @@
   .dh *, .dh *::before, .dh *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .dh-cam-on-nhan * { stroke-dashoffset: 0; }
 }
+
+/* chọn gói: 3 thẻ như ô chọn trên thiệp, thay cho ô chọn mặc định của trình duyệt */
+.dh-an { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); border: 0 !important; opacity: 0; pointer-events: none; }
+.dh-nhan { display: block; text-transform: uppercase; letter-spacing: .16em; font-size: .68rem; font-weight: 600; color: var(--nau-phu); transition: color .3s; }
+.dh-o--goi:focus-within .dh-nhan { color: var(--vang-chu); }
+.dh-goi-chon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; padding: 0; border-radius: 6px; }
+.dh-o .dh-goi-the { position: relative; display: block; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 400; color: var(--nau-dam); cursor: pointer; }
+.dh-goi-the input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.dh-goi-noi { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 74px; padding: 14px 8px 12px; text-align: center; border: 1px solid var(--vien-thiep); border-radius: 6px;
+  background: rgba(255, 253, 249, .7); transition: border-color .25s, background-color .25s, box-shadow .25s, transform .25s var(--em); }
+.dh-goi-noi b { font: italic 500 1.12rem/1.2 var(--tieu); }
+.dh-goi-noi small { font: 500 .8rem var(--than); color: var(--nau-phu); letter-spacing: .02em; }
+.dh-goi-noi i { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: var(--vang-am); color: #fff;
+  font: 600 .6rem/1.6 var(--than); font-style: normal; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.dh-goi-the:hover .dh-goi-noi { border-color: var(--sam-panh); }
+.dh-goi-the input:checked + .dh-goi-noi { border-color: var(--vang-am); background: #fbf3e4; box-shadow: 0 0 0 1px var(--vang-am) inset, 0 10px 22px -16px rgba(81, 68, 59, .6); }
+.dh-goi-the input:checked + .dh-goi-noi::after { content: ''; position: absolute; top: 8px; right: 9px; width: 9px; height: 5px; border-left: 2px solid var(--vang-chu); border-bottom: 2px solid var(--vang-chu); transform: rotate(-45deg); }
+.dh-goi-the input:focus-visible + .dh-goi-noi { outline: 2px solid var(--vang-chu); outline-offset: 2px; }
+.dh-goi-chon[aria-invalid="true"] .dh-goi-noi { border-color: #c98e98; }
+.dh-o--goi.dh-vua-chon { background: none; animation: none; }
+.dh-o--goi.dh-vua-chon .dh-goi-chon { animation: dh-nhu 1.6s var(--em) .5s; }
+@media (max-width: 380px) {
+  .dh-goi-chon { gap: 6px; }
+  .dh-goi-noi { min-height: 66px; padding: 13px 4px 10px; }
+  .dh-goi-noi b { font-size: 1rem; }
+  .dh-goi-noi small { font-size: .74rem; }
+  .dh-goi-noi i { font-size: .54rem; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .dh-goi-noi { transition: none; } }

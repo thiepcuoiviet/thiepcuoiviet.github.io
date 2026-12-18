@@ -450,9 +450,15 @@ try { if (!sessionStorage.getItem('daChao') && !matchMedia('(prefers-reduced-mot
             <input id="dh-email" name="email" type="email" autocomplete="email" maxlength="80" aria-describedby="dh-loi-email" placeholder="ban@email.com">
             <p class="dh-loi" id="dh-loi-email"></p>
           </div>
-          <div class="dh-o dh-o--goi">
-            <label for="dh-goi">Gói thiệp</label>
-            <select id="dh-goi" name="goi" required aria-describedby="dh-loi-goi">
+          <div class="dh-o dh-o--goi dh-o--rong">
+            <span class="dh-nhan" id="dh-nhan-goi">Gói thiệp</span>
+            <div class="dh-goi-chon" role="radiogroup" aria-labelledby="dh-nhan-goi" aria-describedby="dh-loi-goi">
+              <label class="dh-goi-the"><input type="radio" name="goi-chon" value="Gói Cơ Bản"><span class="dh-goi-noi"><b>Cơ Bản</b><small>199.000 đ</small></span></label>
+              <label class="dh-goi-the"><input type="radio" name="goi-chon" value="Gói Nâng Cao"><span class="dh-goi-noi"><b>Nâng Cao</b><small>349.000 đ</small><i>Chọn nhiều nhất</i></span></label>
+              <label class="dh-goi-the"><input type="radio" name="goi-chon" value="Gói Cao Cấp"><span class="dh-goi-noi"><b>Cao Cấp</b><small>499.000 đ</small></span></label>
+            </div>
+            <!-- ô chọn gốc giữ giá trị cho kiểm tra và gửi form; người dùng chọn bằng 3 thẻ ở trên -->
+            <select id="dh-goi" name="goi" class="dh-an" tabindex="-1" aria-hidden="true" required aria-describedby="dh-loi-goi">
               <option value="">Chọn một gói</option>
               <option>Gói Cơ Bản</option><option>Gói Nâng Cao</option><option>Gói Cao Cấp</option>
             </select>

@@ -8,6 +8,11 @@
   var nutGui = form.querySelector('.dh-nut'), chuNut = nutGui.querySelector('.dh-nut-chu'), trangThai = document.getElementById('dh-trang-thai');
   var chipMau = document.getElementById('dh-mau'), o = form.elements, mau = '';
   function lh() { return window.LIEN_HE || {}; }
+  // chọn gói bằng 3 thẻ; ô chọn gốc (ẩn) giữ giá trị để kiểm tra và gửi như trước
+  var nhomGoi = form.querySelector('.dh-goi-chon');
+  function dongBoGoi() { nhomGoi.querySelectorAll('input').forEach(function (r) { r.checked = r.value === o.goi.value; }); }
+  nhomGoi.addEventListener('change', function (e) { o.goi.value = e.target.value; o.goi.dispatchEvent(new Event('change')); });
+  o.goi.addEventListener('focus', function () { (nhomGoi.querySelector(':checked') || nhomGoi.querySelector('input')).focus(); });
 
   // ngày cưới từ hôm nay trở đi (theo giờ máy khách)
   var homNay = new Date(); homNay.setMinutes(homNay.getMinutes() - homNay.getTimezoneOffset());
@@ -18,7 +23,7 @@
     var a = e.target.closest && e.target.closest('a[data-goi], a[data-mau]');
     if (!a || a.closest('#dat-hang')) return;
     if (a.dataset.goi) {
-      o.goi.value = a.dataset.goi;
+      o.goi.value = a.dataset.goi; dongBoGoi();
       if (o.goi.hasAttribute('aria-invalid')) kiemO(o.goi);
       var khung = o.goi.closest('.dh-o');
       khung.classList.remove('dh-vua-chon'); void khung.offsetWidth; khung.classList.add('dh-vua-chon'); // chạy lại vệt nhũ mỗi lần chọn
@@ -41,6 +46,7 @@
   function kiemO(el) {
     var loi = KIEM[el.name](el.value.trim());
     el.setAttribute('aria-invalid', loi ? 'true' : 'false');
+    if (el === o.goi) nhomGoi.setAttribute('aria-invalid', loi ? 'true' : 'false');
     document.getElementById(el.getAttribute('aria-describedby')).textContent = loi;
     return !loi;
   }
