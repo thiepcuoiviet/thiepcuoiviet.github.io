@@ -7,6 +7,13 @@ import { fileURLToPath } from 'node:url';
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(GOC, 'src'), RA = join(GOC, 'public'), DL = join(GOC, 'du-lieu');
 const docJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+// GIA_GOOGLE=1: thay nút Đăng nhập Google bằng nút giả lập (mã "gia:<email>", máy chủ giả scripts/may-chu-gia.mjs chấp nhận).
+// Chỉ dùng khi thử trên máy, không bao giờ bật khi đưa lên mạng.
+const GIA_GOOGLE = `window.google = { accounts: { id: {
+  initialize: function (o) { window.__ggCb = o.callback; },
+  renderButton: function (el) { el.innerHTML = '<button type="button" class="nut" id="gg-gia">Tiếp tục với Google (giả lập)</button>';
+    el.firstChild.onclick = function () { window.__ggCb({ credential: 'gia:' + (window.__ggEmail || 'khach.thu@gmail.com') }); }; },
+  disableAutoSelect: function () {} } } };\n`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function build({ imLang = false } = {}) {
@@ -16,6 +23,7 @@ export function build({ imLang = false } = {}) {
   const GOC_WEB = (process.env.DUONG_DAN_GOC || '').replace(/\/$/, '');
   if (process.env.DIA_CHI_WEB) chung.diaChiWeb = process.env.DIA_CHI_WEB;
   if (process.env.API_URL) chung.apiUrl = process.env.API_URL; // dùng khi thử với máy chủ giả lập
+  if (process.env.GOOGLE_CLIENT_ID) chung.googleClientId = process.env.GOOGLE_CLIENT_ID;
   if (GOC_WEB) chung.duongDanCuaHang = GOC_WEB + '/';
   const web = (chung.diaChiWeb || '').replace(/\/$/, '');
   const tuyetDoi = (u) => (!u ? '' : /^https?:/.test(u) ? u : web + (u.startsWith('/') ? u : '/' + u));
@@ -29,7 +37,8 @@ export function build({ imLang = false } = {}) {
   const boQua = /[\\/](_goc|quan-tri|soan-thiep|nhac)([\\/]|$)|DOC-TRUOC\.txt$/; // assets/quan-tri.* được dùng cho trang /tao-thiep/
   cpSync(SRC, RA, { recursive: true, filter: (f) => !boQua.test(f.slice(SRC.length)) });
   writeFileSync(join(RA, 'assets', 'cau-hinh.js'),
-    '/* Sinh tự động từ du-lieu/cau-hinh.json — đừng sửa tay */\nwindow.CAU_HINH = ' + JSON.stringify(chung) + ';\nwindow.DS_MAU = ' + JSON.stringify(dsMau) + ';\n');
+    '/* Sinh tự động từ du-lieu/cau-hinh.json — đừng sửa tay */\nwindow.CAU_HINH = ' + JSON.stringify(chung) + ';\nwindow.DS_MAU = ' + JSON.stringify(dsMau) + ';\n' +
+    (process.env.GIA_GOOGLE ? GIA_GOOGLE : ''));
 
   const v = Date.now().toString(36); // chống cache khi cập nhật
   function khung(cfg, { duongDan, anTimKiem = true, xemTruoc = false, taiOnline = false } = {}) {

@@ -532,6 +532,7 @@
         var hienTai = JSON.parse(JSON.stringify(duLieu)); hienTai.id = idHienTai;
         if (JSON.stringify(hienTai) === daGui) coThayDoi = false;
         setTimeout(xemCanhBao, 900);
+        if (ONLINE && !daLuuLanDau) { daLuuLanDau = true; setTimeout(function () { hoiTuDong('danh-gia'); }, 1500); }
       })
       .catch(function (e) { trangThai('Chưa lưu được: ' + e.message, true); })
       .then(function () {
@@ -666,6 +667,117 @@
     new MutationObserver(function () { form.querySelectorAll('fieldset').forEach(function (f) { io.observe(f); }); }).observe(form, { childList: true });
   }
 
+  /* ---------- gói, dùng thử, kích hoạt, đánh giá (trang /tao-thiep/) ---------- */
+  var goiHienTai = null, daLuuLanDau = false;
+  function ngayVN(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function soNgayCon(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return null;
+    return Math.max(0, Math.ceil((new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59) - new Date()) / 864e5) - 1);
+  }
+  function luuDem(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function veGoi() {
+    var g = goiHienTai, bao = $('bao-goi'), nhan = $('nhan-goi');
+    if (!bao) return;
+    if (!g) { bao.hidden = true; nhan.hidden = true; return; }
+    nhan.hidden = false; nhan.textContent = g.thu ? 'Bản dùng thử' : 'Gói ' + g.tenGoi; nhan.classList.toggle('thu', !!g.thu);
+    bao.hidden = !g.thu; bao.classList.toggle('het-han', !!g.hetHanThu);
+    if (!g.thu) return;
+    var con = soNgayCon(g.hanThu);
+    $('bao-goi-chu').innerHTML = g.hetHanThu
+      ? '<b>Bản dùng thử đã hết hạn ngày ' + esc(ngayVN(g.hanThu)) + '.</b> Khách mời không mở được thiệp. Nhập mã kích hoạt để tiếp tục sử dụng; nội dung thiệp vẫn được giữ nguyên.'
+      : '<b>Bản dùng thử, ' + (con > 0 ? 'còn ' + con + ' ngày' : 'hết hạn trong hôm nay') + '</b> (đến hết ngày ' + esc(ngayVN(g.hanThu)) + '). ' +
+        'Link thiệp có dải "Bản xem thử" và chưa dùng được link mời theo tên khách.';
+  }
+  // hộp kích hoạt gói
+  var hk = $('hop-kich-hoat'), fk = $('form-kich-hoat');
+  function moKichHoat() {
+    if (!idHienTai || !hk) return;
+    fk.reset(); $('loi-kich-hoat').textContent = ''; $('kh-nhap').hidden = false; $('kh-xong').hidden = true;
+    hk.showModal(); fk.ma.focus();
+  }
+  if (hk) {
+    $('nut-kich-hoat').onclick = moKichHoat;
+    hk.querySelectorAll('[data-dong]').forEach(function (b) { b.onclick = function () { hk.close(); }; });
+    fk.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if ($('kh-nhap').hidden || !kiemTraForm(fk)) return;
+      var nut = $('kh-nhap').querySelector('.nut-chinh'); nut.disabled = true; dangTai(nut, true); $('loi-kich-hoat').textContent = '';
+      goiWeb({ loai: 'kichHoat', id: idHienTai, khoa: khoaSua, ma: fk.ma.value.trim() })
+        .then(function (j) {
+          goiHienTai = { goi: j.goi, thu: false, tenGoi: j.tenGoi, hanThu: '', hetHanThu: false }; veGoi();
+          $('kh-xong-chu').innerHTML = 'Đã kích hoạt <b>gói ' + esc(j.tenGoi) + '</b>' + (j.han ? ', lưu trữ thiệp đến hết ngày ' + esc(ngayVN(j.han)) : '') +
+            '. Link thiệp đã gỡ dải "Bản xem thử", link mời theo tên khách dùng được ngay.' +
+            (j.coSheet ? ' Google đã gửi email mời mở Google Sheet xác nhận tham dự và lời chúc vào Gmail của bạn.' : '');
+          $('kh-nhap').hidden = true; $('kh-xong').hidden = false;
+          trangThai('Đã kích hoạt gói ' + j.tenGoi);
+        })
+        .catch(function (er) { $('loi-kich-hoat').textContent = er.message; })
+        .then(function () { nut.disabled = false; dangTai(nut, false); });
+    });
+  }
+  // hộp đánh giá / góp ý / lý do chưa mua
+  var CAN_CAI = ['Thêm mẫu thiệp', 'Dễ sử dụng hơn', 'Tải ảnh nhanh hơn', 'Thêm nhạc', 'Xem trên điện thoại', 'Giá'];
+  var DG = {
+    'danh-gia': { td: 'Đánh giá trang tạo thiệp', moTa: 'Bạn thấy trải nghiệm tạo thiệp thế nào? Ý kiến của bạn giúp cửa hàng cải thiện sản phẩm.', sao: true,
+      thich: ['Mẫu thiệp đẹp', 'Dễ sử dụng', 'Xem tốt trên điện thoại', 'Nhạc và hiệu ứng', 'Âm lịch, bản đồ', 'Xác nhận tham dự'], canCai: CAN_CAI, tdCanCai: 'Cần cải thiện',
+      nhan: 'Góp ý thêm', boQua: 'Để sau' },
+    'gop-y': { td: 'Góp ý cho cửa hàng', moTa: 'Gửi góp ý, báo lỗi hoặc đề xuất tính năng. Số sao không bắt buộc.', sao: true, thich: [], canCai: CAN_CAI, tdCanCai: 'Chủ đề',
+      nhan: 'Nội dung góp ý', boQua: 'Huỷ' },
+    'ly-do': { td: 'Bản dùng thử đã hết hạn', moTa: 'Bạn chưa mua gói vì lý do nào? Câu trả lời giúp cửa hàng cải thiện sản phẩm và giá.', sao: false, thich: [],
+      canCai: ['Giá cao', 'Chưa cần, sẽ mua sau', 'Thiếu tính năng cần dùng', 'Mẫu thiệp chưa ưng ý', 'Khó sử dụng', 'Chỉ xem thử'], tdCanCai: 'Lý do',
+      nhan: 'Ý kiến khác', boQua: 'Bỏ qua' }
+  };
+  var CHU_SAO = ['', 'Rất không hài lòng', 'Không hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
+  var hd = $('hop-danh-gia'), fd = $('form-danh-gia'), kieuDg = 'danh-gia', saoDg = 0;
+  function veSao(n) {
+    saoDg = n;
+    $('dg-sao').querySelectorAll('[data-sao]').forEach(function (b) { var on = +b.dataset.sao <= n; b.classList.toggle('bat', on); b.setAttribute('aria-checked', +b.dataset.sao === n ? 'true' : 'false'); });
+    $('dg-sao-chu').textContent = CHU_SAO[n] || '';
+  }
+  function veThe(nhom, ds) {
+    nhom.hidden = !ds.length;
+    nhom.querySelector('.dg-the').innerHTML = ds.map(function (t) { return '<label class="the-chon"><input type="checkbox" value="' + esc(t) + '"><span>' + esc(t) + '</span></label>'; }).join('');
+  }
+  function moDanhGia(kieu) {
+    if (!hd || !idHienTai) return;
+    var c = DG[kieu]; kieuDg = kieu;
+    fd.reset(); veSao(0); $('loi-danh-gia').textContent = '';
+    $('dg-nhap').hidden = false; $('dg-xong').hidden = true;
+    $('td-danh-gia').textContent = c.td; $('dg-mo-ta').textContent = c.moTa; $('dg-sao').hidden = !c.sao;
+    veThe($('dg-thich'), c.thich); veThe($('dg-can-cai'), c.canCai); $('dg-can-cai').querySelector('legend').textContent = c.tdCanCai;
+    $('dg-nhan-noi-dung').textContent = c.nhan; $('dg-bo-qua').textContent = c.boQua;
+    hd.showModal();
+  }
+  function hoiTuDong(kieu) { // tự hỏi một lần cho mỗi thiệp, không chen khi đang mở hộp thoại khác
+    var k = kieu + '-hoi:' + idHienTai;
+    if (!idHienTai || luuDem(k) || document.querySelector('dialog[open]')) return;
+    luuDem(k, String(Date.now())); moDanhGia(kieu);
+  }
+  if (hd) {
+    $('dg-sao').addEventListener('click', function (e) { var b = e.target.closest('[data-sao]'); if (b) veSao(+b.dataset.sao); });
+    $('dg-sao').addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); veSao(Math.max(1, Math.min(5, saoDg + (e.key === 'ArrowRight' ? 1 : -1))));
+      $('dg-sao').querySelector('[data-sao="' + saoDg + '"]').focus();
+    });
+    hd.querySelectorAll('[data-dong]').forEach(function (b) { b.onclick = function () { hd.close(); }; });
+    $('nut-gop-y').onclick = function () { moDanhGia('gop-y'); };
+    fd.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if ($('dg-nhap').hidden) return;
+      var chon = function (id) { return [].map.call($(id).querySelectorAll('input:checked'), function (i) { return i.value; }); };
+      var goi = { loai: 'danhGia', id: idHienTai, khoa: khoaSua, kieu: kieuDg, sao: saoDg, thich: chon('dg-thich'), canCai: chon('dg-can-cai'), noiDung: fd.noiDung.value.trim() };
+      if (!goi.sao && !goi.thich.length && !goi.canCai.length && !goi.noiDung) {
+        $('loi-danh-gia').textContent = DG[kieuDg].sao ? 'Vui lòng chọn số sao hoặc nhập nội dung.' : 'Vui lòng chọn lý do hoặc nhập ý kiến.'; return;
+      }
+      var nut = $('dg-nhap').querySelector('.nut-chinh'); nut.disabled = true; dangTai(nut, true); $('loi-danh-gia').textContent = '';
+      goiWeb(goi)
+        .then(function () { luuDem(kieuDg + '-hoi:' + idHienTai, 'da-gui'); $('dg-nhap').hidden = true; $('dg-xong').hidden = false; })
+        .catch(function (er) { $('loi-danh-gia').textContent = er.message; })
+        .then(function () { nut.disabled = false; dangTai(nut, false); });
+    });
+  }
+
   /* ---------- khởi động ---------- */
   if (ONLINE) { khoiDongOnline(); return; }
   api('/api/thong-tin').then(function () { coApi = true; }).catch(function () { coApi = false; })
@@ -692,13 +804,14 @@
     if (!API_WEB) { $('bao-khong-api').hidden = false; return; }
     function vao(id, khoa) {
       $('loi-vao').textContent = '';
-      var nutMo = fv.querySelector('button.nut-chinh'), phu = !hop.open;
+      var nutMo = fv.querySelector('button.nut-chinh'), phu = !hop.open, kt = {};
       if (phu) $('man-tai').hidden = false; else { dangTai(nutMo, true); nutMo.disabled = true; }
       var xongTai = function () { $('man-tai').hidden = true; dangTai(nutMo, false); nutMo.disabled = false; };
       return docWeb('action=kiemtra&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa))
-        .then(function () { return docWeb('action=thiep&id=' + encodeURIComponent(id)); })
+        .then(function (k) { kt = k; return docWeb('action=thiep&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa)); })
         .then(function (j) {
           idHienTai = id; khoaSua = khoa; duLieu = j.duLieu || {}; delete duLieu.id;
+          goiHienTai = kt.goi !== undefined ? kt : null; daLuuLanDau = false; veGoi();
           try { localStorage.setItem('tao-thiep:' + id, khoa); } catch (e) {}
           history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id)); // không để mã sửa trên thanh địa chỉ
           if (hop.open) hop.close();
@@ -706,16 +819,105 @@
           $('mo-thiep').href = xem;
           $('link-ql').href = '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
           $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';
-          return taiDsNhac().then(function () { dungForm(); guiXem(); coThayDoi = false; capNhatNutLuu(); if ($('nut-luu')) $('nut-luu').hidden = false; trangThai('Đã mở thiệp ' + id); });
+          if ($('nut-gop-y')) $('nut-gop-y').hidden = false;
+          return taiDsNhac().then(function () {
+            dungForm(); guiXem(); coThayDoi = false; capNhatNutLuu(); if ($('nut-luu')) $('nut-luu').hidden = false; trangThai('Đã mở thiệp ' + id);
+            if (goiHienTai && goiHienTai.hetHanThu) setTimeout(function () { hoiTuDong('ly-do'); }, 900);
+          });
         })
         .catch(function (e) { if (!hop.open) hop.showModal(); hop.querySelector('[data-vao="mo"]').click(); $('loi-vao').textContent = e.message; })
         .then(xongTai);
     }
     fv.addEventListener('submit', function (e) { e.preventDefault(); if (!kiemTraForm(fv)) return; vao(fv.ma.value.trim(), fv.khoa.value.trim()); });
-    // tab Tạo thiệp mới / Sửa thiệp đã tạo
+
+    /* dùng thử bằng tài khoản Google: nút Google Identity Services trả mã đăng nhập (ID token), máy chủ kiểm tra lại với Google */
+    var CLIENT_GG = String((window.CAU_HINH || {}).googleClientId || '').trim(), tokenGG = '', trangGG = 0; // 0 chưa tải, 1 đang tải, 2 sẵn sàng
+    if (!CLIENT_GG) hop.querySelector('[data-vao="thu"]').hidden = true;
+    function napGoogle() {
+      if (!CLIENT_GG) { $('thu-chua-bat').hidden = false; return; }
+      if (trangGG === 2) return veNutGoogle();
+      if (trangGG === 1) return;
+      if (window.google && google.accounts && google.accounts.id) { trangGG = 2; khoiTaoGG(); return veNutGoogle(); } // thư viện Google đã nạp sẵn
+      trangGG = 1; $('nut-google').classList.add('dang-tai');
+      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+      sc.onload = function () {
+        trangGG = 2; $('nut-google').classList.remove('dang-tai');
+        khoiTaoGG(); veNutGoogle();
+      };
+      sc.onerror = function () { trangGG = 0; $('nut-google').classList.remove('dang-tai'); $('loi-google').textContent = 'Không tải được nút đăng nhập Google. Vui lòng kiểm tra kết nối mạng rồi tải lại trang.'; };
+      document.head.appendChild(sc);
+    }
+    function khoiTaoGG() {
+      google.accounts.id.initialize({ client_id: CLIENT_GG, callback: function (r) { tokenGG = r.credential; dangNhapGG(); }, auto_select: false, cancel_on_tap_outside: true });
+    }
+    function veNutGoogle() {
+      var el = $('nut-google'); el.innerHTML = '';
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'vi', width: Math.min(340, Math.max(220, el.clientWidth || 300)) });
+    }
+    function veLaiDangNhap(loi) {
+      tokenGG = ''; $('thu-da-dang-nhap').hidden = true; $('thu-dang-nhap').hidden = false; $('loi-google').textContent = loi || '';
+      if (trangGG === 2) veNutGoogle();
+    }
+    function moTaGoi(t) {
+      if (t.khoaMa) return t.khoaMa;
+      if (t.goi === 'thu') return t.hetHanThu ? 'Bản dùng thử, đã hết hạn ngày ' + ngayVN(t.hanThu) : 'Bản dùng thử, đến hết ngày ' + ngayVN(t.hanThu);
+      return 'Gói ' + t.tenGoi;
+    }
+    function hienTaiKhoan(j) {
+      $('thu-dang-nhap').hidden = true; $('thu-da-dang-nhap').hidden = false; $('thu-email').textContent = j.email;
+      document.querySelectorAll('[data-so-ngay-thu]').forEach(function (x) { x.textContent = j.soNgayThu; });
+      $('thu-ds').hidden = !j.thiep.length;
+      $('thu-ds-ul').innerHTML = j.thiep.map(function (t, i) {
+        return '<li><div><b>' + esc(t.ten || t.id) + '</b><small' + (t.hetHanThu || t.khoaMa ? ' class="canh"' : '') + '>' + esc(moTaGoi(t)) + '</small></div>' +
+          '<button type="button" class="nut nut-nho" data-mo-thiep="' + i + '">Mở thiệp</button></li>';
+      }).join('');
+      $('thu-ds-ul').onclick = function (e) {
+        var b = e.target.closest('[data-mo-thiep]'); if (!b) return;
+        var t = j.thiep[+b.dataset.moThiep]; dangTai(b, true); vao(t.id, t.khoa).then(function () { dangTai(b, false); });
+      };
+      var het = j.conLuotThu <= 0;
+      $('form-thu').hidden = het; $('thu-het-luot').hidden = !het;
+      $('thu-het-luot').textContent = 'Tài khoản này đã dùng hết ' + j.thiep.filter(function (t) { return t.goi === 'thu'; }).length +
+        ' lượt tạo thiệp dùng thử. Mở thiệp đã tạo ở trên hoặc nhắn Zalo để mua gói.';
+    }
+    function dangNhapGG() {
+      $('loi-google').textContent = ''; $('nut-google').classList.add('dang-cho');
+      goiWeb({ loai: 'dangNhapGoogle', token: tokenGG })
+        .then(hienTaiKhoan)
+        .catch(function (e) { veLaiDangNhap(e.message); })
+        .then(function () { $('nut-google').classList.remove('dang-cho'); });
+    }
+    $('thu-doi-tk').onclick = function () { try { google.accounts.id.disableAutoSelect(); } catch (e) {} veLaiDangNhap(''); };
+    var fthu = $('form-thu');
+    fthu.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nut = fthu.querySelector('.nut-chinh'); nut.disabled = true; dangTai(nut, true); $('loi-thu').textContent = '';
+      goiWeb({ loai: 'dungThu', token: tokenGG, chuRe: fthu.chuRe.value.trim(), coDau: fthu.coDau.value.trim() })
+        .then(function (j) { daTao(j, true); })
+        .catch(function (er) { if (/đăng nhập lại/i.test(er.message)) veLaiDangNhap(er.message); else $('loi-thu').textContent = er.message; })
+        .then(function () { nut.disabled = false; dangTai(nut, false); });
+    });
+    // tạo xong (dùng thử hoặc bằng mã): hiện link sửa thiệp để khách lưu lại, rồi mở thiệp
+    function daTao(j, thu) {
+      var goc = location.origin + location.pathname.replace(/tao-thiep\/?$/, '');
+      $('link-sua').value = location.origin + location.pathname + '?id=' + encodeURIComponent(j.id) + '&khoa=' + encodeURIComponent(j.khoa);
+      $('link-xem').value = goc + 't/?id=' + encodeURIComponent(j.id);
+      try { localStorage.setItem('tao-thiep:' + j.id, j.khoa); } catch (er) {}
+      $('td-luu-link').textContent = thu ? 'Đã tạo thiệp dùng thử' : 'Đã tạo thiệp';
+      $('bao-thu').hidden = !thu;
+      if ($('bao-sheet')) $('bao-sheet').hidden = !j.coSheet;
+      hop.close(); $('hop-luu-link').showModal();
+      // nút × và phím Esc cũng mở thiệp vừa tạo (không để lại màn hình trống)
+      var batDau = function () { $('hop-luu-link').close(); vao(j.id, j.khoa); };
+      $('bat-dau').onclick = batDau; $('dong-luu-link').onclick = batDau;
+      $('hop-luu-link').oncancel = function (ev) { ev.preventDefault(); batDau(); };
+    }
+
+    // tab Dùng thử / Tạo bằng mã / Sửa thiệp đã tạo
     function chonTab(t) {
       hop.querySelectorAll('[data-vao]').forEach(function (b) { b.classList.toggle('dang', b.dataset.vao === t); });
-      $('form-tao').hidden = t !== 'tao'; fv.hidden = t !== 'mo';
+      $('phan-thu').hidden = t !== 'thu'; $('form-tao').hidden = t !== 'tao'; fv.hidden = t !== 'mo';
+      if (t === 'thu') napGoogle();
     }
     hop.querySelectorAll('[data-vao]').forEach(function (b) { b.onclick = function () { chonTab(b.dataset.vao); }; });
     // đóng hộp: đang sửa một thiệp thì chỉ đóng, chưa có thiệp thì về trang chủ (không để lại màn hình trống)
@@ -724,6 +926,7 @@
     hop.addEventListener('cancel', function (e) { e.preventDefault(); dongVao(); });
     var zalo = String((window.CAU_HINH || {}).zalo || '').replace(/\D/g, '');
     $('lien-he').href = zalo ? 'https://zalo.me/' + zalo : '/';
+    if ($('kh-zalo')) $('kh-zalo').href = zalo ? 'https://zalo.me/' + zalo : '/';
     var ft = $('form-tao');
     ft.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -731,18 +934,7 @@
       if (!kiemTraForm(ft)) return;
       var nut = ft.querySelector('button.nut-chinh'); nut.disabled = true; dangTai(nut, true);
       goiWeb({ loai: 'taoThiep', chuRe: ft.chuRe.value.trim(), coDau: ft.coDau.value.trim(), maCuaHang: ft.maCuaHang.value.trim(), gmail: ft.gmail ? ft.gmail.value.trim() : '' })
-        .then(function (j) {
-          var goc = location.origin + location.pathname.replace(/tao-thiep\/?$/, '');
-          $('link-sua').value = location.origin + location.pathname + '?id=' + encodeURIComponent(j.id) + '&khoa=' + encodeURIComponent(j.khoa);
-          $('link-xem').value = goc + 't/?id=' + encodeURIComponent(j.id);
-          try { localStorage.setItem('tao-thiep:' + j.id, j.khoa); } catch (er) {}
-          if ($('bao-sheet')) $('bao-sheet').hidden = !j.coSheet;
-          hop.close(); $('hop-luu-link').showModal();
-          // nút × và phím Esc cũng mở thiệp vừa tạo (không để lại màn hình trống)
-          var batDau = function () { $('hop-luu-link').close(); vao(j.id, j.khoa); };
-          $('bat-dau').onclick = batDau; $('dong-luu-link').onclick = batDau;
-          $('hop-luu-link').oncancel = function (ev) { ev.preventDefault(); batDau(); };
-        })
+        .then(function (j) { daTao(j, false); })
         .catch(function (er) {
           $('loi-tao').textContent = er.message;
           if (er.canTen) { batBuoc(ft.chuRe, true); batBuoc(ft.coDau, true); kiemTraForm(ft); } // mã chưa có tên ở cửa hàng: bắt nhập tên
@@ -754,6 +946,6 @@
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { b.textContent = 'Đã sao chép'; }, function () { $('link-sua').select(); });
     };
     if (id && khoa) vao(id, khoa);
-    else { fv.ma.value = id; chonTab(id ? 'mo' : 'tao'); hop.showModal(); }
+    else { fv.ma.value = id; chonTab(id ? 'mo' : (CLIENT_GG ? 'thu' : 'tao')); hop.showModal(); }
   }
 })();

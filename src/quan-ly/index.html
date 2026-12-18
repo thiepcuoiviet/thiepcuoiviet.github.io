@@ -27,6 +27,8 @@
   .nhom-nut { display: flex; gap: 10px; flex-wrap: wrap; }
   .nut-sheet { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 10px; background: #1e7e45; color: #fff; text-decoration: none; font-weight: 500; white-space: nowrap; }
   .nut-sheet[hidden] { display: none; }
+  .bao-thu { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff6e0; border: 1px solid #f0d58a; color: #4a3a12; font-size: .88rem; }
+  .bao-thu[hidden] { display: none; }
   .goi-y { font-size: .82rem; color: #8d817a; margin: 6px 0 0; }
   .tb { color: #a8243a; margin: 8px 0 0; font-size: .9rem; }
   .tb:empty { display: none; }
@@ -68,6 +70,7 @@
 
   <section class="the">
     <h2>Tạo link mời theo tên khách</h2>
+    <p class="bao-thu" id="bao-thu" hidden>Thiệp đang ở bản dùng thử: link mời theo tên khách chỉ hiện tên sau khi kích hoạt gói. Kích hoạt gói ở trang sửa thiệp, mục "Kích hoạt gói".</p>
     <label>Danh sách khách (mỗi dòng một khách)<textarea id="ds-ten" rows="6" placeholder="Anh Tuấn và gia đình&#10;Chị Lan&#10;Cô chú Hùng Mai"></textarea></label>
     <div class="hang"><button id="tao-link" type="button">Tạo link</button><button id="chep-het" type="button" class="vien" hidden>Sao chép tất cả</button></div>
     <p class="goi-y">Mỗi khách nhận một link riêng, thiệp hiện “Trân trọng kính mời” kèm tên khách. Gửi link qua Zalo, Messenger hoặc tin nhắn.</p>
@@ -153,7 +156,7 @@
     }
     fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + 'action=quanly&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa))
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j.ok) throw new Error(j.loi); hienThi(j.rsvp || [], j.luuBut || [], false, j.sheetUrl || ''); $('tb').textContent = ''; })
+      .then(function (j) { if (!j.ok) throw new Error(j.loi); $('bao-thu').hidden = !j.thu; hienThi(j.rsvp || [], j.luuBut || [], false, j.sheetUrl || ''); $('tb').textContent = ''; })
       .catch(function (e) { $('tb').textContent = e.message && e.message.indexOf('Sai') === 0 ? e.message : 'Không tải được dữ liệu, vui lòng thử lại.'; })
       .then(function () { $('tb').classList.remove('dang-tai'); $('xem').disabled = false; });
   };

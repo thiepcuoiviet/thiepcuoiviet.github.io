@@ -1,0 +1,82 @@
+// Giả lập môi trường Google Apps Script để chạy apps-script/Code.gs trên máy (Sheets, Drive, Cache, Lock, Properties,
+// kiểm tra mã đăng nhập Google). Dùng cho scripts/thu-may-chu.mjs (test) và scripts/may-chu-gia.mjs (máy chủ giả để thử giao diện).
+import { readFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import vm from 'node:vm';
+
+export const CLIENT = 'thu-client.apps.googleusercontent.com';
+
+export function taoMoiTruong() {
+  const so = {}; // tên trang tính → mảng 2 chiều
+  class Range {
+    constructor(sh, r, c, nr = 1, nc = 1) { Object.assign(this, { sh, r, c, nr, nc }); }
+    get d() { return so[this.sh.ten]; }
+    o(i, j) { const row = this.d[this.r - 1 + i] || []; const v = row[this.c - 1 + j]; return v === undefined ? '' : v; }
+    getValue() { return this.o(0, 0); }
+    getValues() { return Array.from({ length: this.nr }, (_, i) => Array.from({ length: this.nc }, (_, j) => this.o(i, j))); }
+    setValue(v) { return this.setValues(Array.from({ length: this.nr }, () => Array.from({ length: this.nc }, () => v))); }
+    setValues(vs) {
+      vs.forEach((row, i) => row.forEach((v, j) => { const rr = this.r - 1 + i; while (this.d.length <= rr) this.d.push([]); this.d[rr][this.c - 1 + j] = v; }));
+      return this;
+    }
+    setNumberFormat() { return this; } insertCheckboxes() { return this; } setFontWeight() { return this; } setBackground() { return this; }
+    setFontStyle() { return this; } setFontColor() { return this; } protect() { return { setDescription() { return { setWarningOnly() {} }; } }; }
+    offset(dr, dc, nr, nc) { return new Range(this.sh, this.r + dr, this.c + dc, nr, nc); }
+  }
+  class Sheet {
+    constructor(ten) { this.ten = ten; so[ten] = so[ten] || []; }
+    getName() { return this.ten; }
+    setName(t) { so[t] = so[this.ten]; delete so[this.ten]; this.ten = t; return this; }
+    getRange(r, c, nr, nc) { return new Range(this, r, c, nr, nc); }
+    getLastRow() { return so[this.ten].length; }
+    getDataRange() { const d = so[this.ten]; return new Range(this, 1, 1, d.length, Math.max(1, ...d.map((x) => x.length))); }
+    appendRow(row) { so[this.ten].push(row.slice()); }
+    setFrozenRows() {} setColumnWidth() {}
+  }
+  const ssChinh = { getSheetByName: (t) => (so[t] ? new Sheet(t) : null), insertSheet: (t) => new Sheet(t) };
+  const sheetRieng = {};
+  const bo = new Map(), pr = new Map([['GOOGLE_CLIENT_ID', CLIENT]]);
+  const ma = {}; // mã Google giả → thông tin
+  const g = {
+    console,
+    SpreadsheetApp: {
+      getActiveSpreadsheet: () => ssChinh,
+      create: (ten) => { const id = 'ss' + Object.keys(sheetRieng).length; const tabs = {}; const s = {
+        ten, getId: () => id, getUrl: () => 'https://sheet/' + id, getSheets: () => [mk('Sheet1')], insertSheet: (t) => mk(t),
+        getSheetByName: (t) => tabs[t] || null, addEditor: (e) => { s.editor = e; } };
+        function mk(t) { const sh = new Sheet(id + ':' + t); sh.setName = (n) => { so[id + ':' + n] = so[sh.ten]; sh.ten = id + ':' + n; tabs[n] = sh; return sh; }; tabs[t] = sh; return sh; }
+        sheetRieng[id] = s; return s; },
+      openById: (id) => { if (!sheetRieng[id]) throw new Error('không có'); return sheetRieng[id]; }
+    },
+    DriveApp: { getFileById: () => ({ moveTo() {} }), getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({ getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({}) }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => (bo.has(k) ? bo.get(k) : null), put: (k, v) => bo.set(k, String(v)) }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (pr.has(k) ? pr.get(k) : null), setProperty: (k, v) => pr.set(k, v), deleteProperty: (k) => pr.delete(k) }) },
+    Utilities: {
+      DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
+      computeDigest: (_a, s) => [...createHash('sha256').update(String(s)).digest()].map((b) => (b > 127 ? b - 256 : b)),
+      getUuid: () => randomUUID(), sleep() {}, formatDate: (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+      base64Decode: () => [], newBlob: () => ({})
+    },
+    UrlFetchApp: {
+      soLan: 0,
+      fetch(url) {
+        g.UrlFetchApp.soLan++;
+        const t = decodeURIComponent(url.split('id_token=')[1] || ''), p = ma[t] || (/^gia:[^@\s]+@[^@\s]+$/.test(t) ? { aud: CLIENT, iss: 'accounts.google.com', email: t.slice(4), email_verified: true, exp: String(Math.floor(Date.now() / 1000) + 3600), name: 'Khách thử' } : null);
+        return { getResponseCode: () => (p ? 200 : 400), getContentText: () => JSON.stringify(p || { error: 'invalid_token' }) };
+      }
+    },
+    Session: { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh' },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => ({ noiDung: s }) }) },
+    HtmlService: {}
+  };
+  g.Utilities.formatDate = (d, _tz, f) => { const p = (n) => String(n).padStart(2, '0'); const ngay = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); return /HH/.test(f) ? ngay + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) : ngay; };
+  vm.createContext(g);
+  vm.runInContext(readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8'), g);
+  g.GOOGLE_CLIENT_ID = ''; // chỉ dùng Client ID giả trong Script Properties, không dùng Client ID thật ghi trong Code.gs
+  const post = (o) => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } }).noiDung);
+  const get = (o) => JSON.parse(g.doGet({ parameter: o }).noiDung);
+  const maGoogle = (email, them = {}) => { const t = 'tk-' + randomUUID(); ma[t] = { aud: CLIENT, iss: 'https://accounts.google.com', email, email_verified: 'true', exp: String(Math.floor(Date.now() / 1000) + 3600), name: 'Người thử', ...them }; return t; };
+  return { g, so, post, get, maGoogle, pr, bo, sheetRieng };
+}
+

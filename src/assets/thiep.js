@@ -73,7 +73,9 @@
     return 'Tức ngày ' + hai(a.ngay) + ' tháng ' + hai(a.thang) + (a.nhuan ? ' (nhuận)' : '') +
       ' năm ' + AmLich.namCanChi(a.nam);
   }
+  var banThu = false; // thiệp đang dùng thử: chưa dùng được link mời theo tên khách
   function tenKhach() {
+    if (banThu) return '';
     var k = (qs.get('khach') || qs.get('k') || '').trim().replace(/\s+/g, ' ');
     return k.slice(0, 80);
   }
@@ -1285,11 +1287,20 @@
         if (!j.ok || !j.duLieu) throw new Error(j.loi);
         var cfg = j.duLieu; cfg.id = id;
         if (qs.get('mau') && MAU[qs.get('mau')]) cfg.mau = qs.get('mau');
+        banThu = !!j.thu;
         dung(cfg);
+        if (banThu) daiXemThu();
         var cs = cfg.chiaSe || {};
         document.title = cs.tieuDe || document.title;
       })
       .catch(function (e) { bao(e && /hết hạn|tạm khoá/.test(e.message) ? e.message : 'Không tìm thấy thiệp. Vui lòng kiểm tra lại đường link.'); });
+  }
+  function daiXemThu() { // dải cố định trên thiệp dùng thử, dẫn về trang bán hàng
+    if (document.getElementById('dai-thu')) return;
+    var ch = window.CAU_HINH || {}, d = document.createElement('div');
+    d.id = 'dai-thu'; d.className = 'dai-thu'; d.setAttribute('role', 'note');
+    d.innerHTML = '<span>Bản xem thử</span><a href="' + esc(ch.duongDanCuaHang || '/') + '" target="_blank" rel="noopener">Tạo thiệp tại ' + esc(ch.tenCuaHang || 'cửa hàng') + '</a>';
+    document.body.appendChild(d);
   }
   if (nguon) {
     try {

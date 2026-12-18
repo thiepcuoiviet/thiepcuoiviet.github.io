@@ -31,7 +31,35 @@ Google hay báo "Rất tiếc, không thể mở tệp" lúc mở Apps Script t�
 Khách tự chọn mẫu, tải ảnh, chọn nhạc, điền thông tin ngay trên điện thoại hoặc máy tính, không cần bạn soạn hộ.
 Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheets--drive).
 
-**Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp (nên dùng):**
+**Dùng thử miễn phí bằng tài khoản Google, mua gói thì nhập mã kích hoạt:**
+1. Khách vào `…/tao-thiep/`, tab **Dùng thử miễn phí** → đăng nhập Google → tạo thiệp, dùng đủ tính năng trong 7 ngày
+   (đổi ở `SO_NGAY_THU` trong `apps-script/Code.gs`). Mỗi Gmail tạo tối đa 3 thiệp dùng thử (`TOI_DA_THU_MOI_GMAIL`).
+2. Thiệp dùng thử: link thiệp có dải **Bản xem thử** ở mép dưới, link mời theo tên khách (`&khach=`) chưa hiện tên,
+   không tạo Google Sheet riêng (xác nhận, lời chúc ghi vào trang tính chung `RSVP`, `LuuBut`). Hết hạn: khách mời không
+   mở được thiệp; cô dâu chú rể vẫn mở trang sửa thiệp để kích hoạt, nội dung giữ nguyên.
+3. Khách đăng nhập lại Google ở `/tao-thiep/` là thấy danh sách **Thiệp của bạn** (gồm cả thiệp tạo bằng mã có ghi Gmail đó),
+   bấm **Mở thiệp** là vào sửa, không cần link sửa.
+4. Khách mua gói: trang quản trị → **Cấp mã mới**, chọn **Gói** (Cơ Bản, Nâng Cao, Cao Cấp) → gửi tin nhắn mẫu qua Zalo.
+   Khách mở trang sửa thiệp → **Kích hoạt gói** → nhập mã. Thiệp giữ nguyên nội dung và link, gỡ dải Bản xem thử,
+   có Google Sheet riêng chia sẻ cho Gmail của khách; hạn lưu trữ, khoá mở tính theo mã như cách A.
+5. Khách xin thêm thời gian dùng thử: trang quản trị → tab **Thiệp** → nút lịch **Gia hạn dùng thử** ở dòng thiệp.
+6. **Đánh giá, góp ý:** sau lần lưu thiệp đầu tiên trang tự hỏi đánh giá (một lần mỗi thiệp); nút **Góp ý** luôn có trên thanh trên;
+   thiệp hết hạn dùng thử thì hỏi lý do chưa mua. Xem tổng hợp ở trang quản trị → tab **Đánh giá** (lưu ở trang tính `DanhGia`).
+7. **Bật đăng nhập Google (làm một lần):**
+   - Vào [Google Cloud Console](https://console.cloud.google.com/) bằng tài khoản của cửa hàng → tạo dự án (ví dụ `thiep-cuoi-viet`).
+   - **Google Auth Platform** (Màn hình xin quyền OAuth): loại người dùng **External**, tên ứng dụng, email hỗ trợ;
+     chỉ cần các quyền mặc định `email`, `profile`, `openid`; bấm **Publish app** (Xuất bản) để mọi tài khoản Google đăng nhập được.
+   - **Clients → Create client → Web application** → *Authorized JavaScript origins*: `https://thiepcuoiviet.github.io`
+     và `http://localhost:8686` (để thử ở máy). Không cần *redirect URI*.
+   - Chép **Client ID** (dạng `…apps.googleusercontent.com`) vào `googleClientId` trong `du-lieu/cau-hinh.json` và
+     `GOOGLE_CLIENT_ID` trong `apps-script/Code.gs` (hoặc Script Properties `GOOGLE_CLIENT_ID`). Client ID không phải mật khẩu.
+   - Dán Code.gs mới vào Apps Script → chạy hàm `caiDat` một lần (cấp thêm quyền "kết nối dịch vụ bên ngoài", dùng để
+     hỏi Google kiểm tra phiên đăng nhập) → triển khai phiên bản mới.
+   - Chưa đặt Client ID thì tab Dùng thử tự ẩn, trang chạy như cũ.
+8. Thử trên máy không cần Google: `node scripts/may-chu-gia.mjs` (máy chủ giả, mật khẩu quản trị `matkhau123`) rồi
+   `API_URL=http://127.0.0.1:8687/ GOOGLE_CLIENT_ID=gia GIA_GOOGLE=1 node scripts/build.mjs`; test máy chủ: `node scripts/thu-may-chu.mjs`.
+
+**Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp:**
 1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập lần lượt
    tên chú rể, tên cô dâu, Gmail của khách, ghi chú (Zalo, gói), thời hạn lưu trữ (số tháng, để trống là 12, nhập 0 là
    không giới hạn). Ô nào chưa biết thì để trống. Hộp thoại hiện mã dạng `TC-XXXXXXXX` kèm tin nhắn mẫu, gửi qua Zalo.

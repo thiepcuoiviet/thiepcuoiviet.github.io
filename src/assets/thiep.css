@@ -1194,3 +1194,12 @@ button.dang-tai { cursor: progress; }
 /* ---------- Trường bắt buộc ---------- */
 .sao { color: #d32f2f; font-weight: 600; }
 .bieu-mau label.o-loi input, .bieu-mau label.o-loi textarea { border-color: #d32f2f; box-shadow: 0 0 0 3px rgba(211,47,47,.14); }
+
+/* thiệp dùng thử: dải cố định ở mép dưới, không che nút nhạc */
+.dai-thu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: center; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); background: rgba(35, 28, 27, .88); color: #fff; font: 500 13px/1.4 'Be Vietnam Pro', system-ui, sans-serif;
+  letter-spacing: .02em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dai-thu span { padding: 2px 9px; border-radius: 999px; background: #f0d58a; color: #3d2f0c; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+.dai-thu a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+body:has(.dai-thu) { padding-bottom: 46px; }
+body:has(.dai-thu) .nut-nhac { bottom: 62px; }

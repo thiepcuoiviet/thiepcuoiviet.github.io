@@ -230,3 +230,51 @@ button.dang-tai { cursor: progress; opacity: .9; }
   .album-o .cc button { width: 34px; height: 34px; }
   .o-anh input[type=text], #hop-luu-link input, .chon-thiep select { font-size: 16px; }
 }
+
+/* gói, dùng thử */
+.nhan-goi { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600;
+  background: #ffffff1f; color: #f4e6c9; border: 1px solid #ffffff33; white-space: nowrap; }
+.nhan-goi.thu { background: #f0d58a; color: #4a3a12; border-color: #f0d58a; }
+.bao-goi { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 12px 14px 0; padding: 10px 14px;
+  background: #fff6e0; border: 1px solid #f0d58a; border-radius: 12px; font-size: .88rem; color: #4a3a12; }
+.bao-goi p { margin: 0; flex: 1 1 340px; }
+.bao-goi.het-han { background: #fdecea; border-color: #f2b8b5; color: #6b1d17; }
+.bao-goi .hang-nut { flex: none; }
+.tab-vao button { font-size: .88rem; padding: 9px 6px; }
+@media (max-width: 480px) { .tab-vao { gap: 4px; } .tab-vao button { font-size: .8rem; padding: 8px 4px; } }
+.nut-google { min-height: 44px; display: flex; justify-content: center; margin: 6px 0 4px; }
+.nut-google.dang-tai, .nut-google.dang-cho { opacity: .6; pointer-events: none; }
+.nut-google.dang-tai::before { margin: 12px 0; color: var(--phu); }
+.thu-tk { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 9px 12px;
+  border-radius: 10px; background: #f6f1ed; font-size: .86rem; color: var(--phu); }
+.thu-tk b { color: var(--chu); word-break: break-all; }
+.lien-ket { border: 0; background: none; padding: 2px 0; color: var(--nhan); cursor: pointer; font-size: .84rem; text-decoration: underline; text-underline-offset: 2px; }
+.nhan-nhom { margin: 0 0 8px; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--nhan); }
+.ds-cua-toi { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; max-height: 260px; overflow: auto; }
+.ds-cua-toi li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 10px; }
+.ds-cua-toi li div { display: grid; min-width: 0; }
+.ds-cua-toi b { font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-cua-toi small { color: var(--phu); font-size: .78rem; }
+.ds-cua-toi small.canh { color: #b3261e; }
+.kq-xong { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #e8f5ec; color: #1e5631; font-size: .9rem; }
+
+/* đánh giá, góp ý */
+.dg-sao { display: flex; align-items: center; gap: 2px; margin: 0 0 14px; flex-wrap: wrap; }
+.dg-sao button { width: 40px; height: 40px; border: 0; background: none; font-size: 1.9rem; line-height: 1; color: #d9cfc8; cursor: pointer; border-radius: 8px; padding: 0; }
+.dg-sao button.bat { color: #e0a72e; }
+.dg-sao button:hover { background: #f6f1ed; }
+.dg-sao button:focus-visible { outline: 2px solid var(--toi); }
+.dg-sao-chu { margin-left: 8px; font-size: .86rem; color: var(--phu); }
+fieldset.dg-nhom { border: 0; background: none; box-shadow: none; padding: 0; margin: 0 0 12px; border-radius: 0; }
+fieldset.dg-nhom legend { float: none; width: auto; margin: 0 0 6px; padding: 0; border: 0; background: none; font-size: .84rem; font-weight: 500; color: #4d423d; display: block; }
+fieldset.dg-nhom legend::before { content: none; }
+.dg-the { display: flex; flex-wrap: wrap; gap: 6px; }
+.the-chon { position: relative; cursor: pointer; }
+.the-chon input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.the-chon span { display: inline-block; padding: 6px 12px; border: 1px solid var(--vien); border-radius: 999px; font-size: .84rem; background: #fff; }
+.the-chon input:checked + span { background: #fbeef0; border-color: var(--nhan); color: var(--nhan); font-weight: 500; }
+.the-chon input:focus-visible + span { outline: 2px solid var(--toi); outline-offset: 1px; }
+#hop-danh-gia .hop, #hop-kich-hoat .hop { padding-top: 46px; }
+#hop-danh-gia textarea { width: 100%; resize: vertical; }
+.chinh-sach { text-align: center; }
+.chinh-sach a { color: var(--nhan); }
