@@ -7,17 +7,12 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var SCHEMA = [
-    { ma: 'mau', nhom: 'Mẫu thiệp', truong: [{ p: 'mau', xem: 'dau', loai: 'chon-mau', rong: true }], caiDat: [
-      { muc: 'Màu sắc và phông chữ' },
+    { ma: 'mau', nhom: 'Mẫu thiệp', truong: [{ p: 'mau', xem: 'dau', loai: 'chon-mau', rong: true }] },
+    { ma: 'giao-dien', nhom: 'Màu sắc và phông chữ', kieu: 'cai-dat', truong: [
       { p: 'giaoDien.mauNhan', xem: 'dau', tn: 'tuyChinh', n: 'Màu nhấn', moTa: 'Màu tên, nút, tiêu đề', loai: 'mau-sac' },
       { p: 'giaoDien.fontTen', xem: 'dau', tn: 'tuyChinh', n: 'Phông chữ tên, tiêu đề', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'ten', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_TEN_DS || {}).map(function (k) { return [k, window.FONT_TEN_DS[k]]; })) },
       { p: 'giaoDien.fontChu', xem: 'loi-moi', tn: 'tuyChinh', n: 'Phông chữ nội dung', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'chu', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_CHU_DS || {}).map(function (k) { return [k, window.FONT_CHU_DS[k]]; })) },
       { p: 'giaoDien.coChu', xem: 'loi-moi', n: 'Cỡ chữ', loai: 'chon-the', macDinh: 'vua', ds: [['nho', 'Nhỏ'], ['vua', 'Vừa'], ['lon', 'Lớn']] }
-    ] },
-    { ma: 'chung', nhom: 'Thông tin chung', luoi: true, truong: [
-      { p: 'tieuDeBia', n: 'Dòng chữ trên bìa', ph: 'Thiệp mời cưới' },
-      { p: 'tieuDeDau', n: 'Dòng chữ nhỏ trên tên', ph: 'Save the date' },
-      { p: 'cauNoi', n: 'Câu nói dưới ngày cưới', ph: 'Từ hôm nay, chúng mình là một nhà.', tuyChon: true, rong: true }
     ] },
     { ma: 'chu-re', nhom: 'Chú rể', luoi: true, truong: [
       { p: 'chuRe.ten', n: 'Tên gọi trên thiệp', ph: 'Minh Khang' }, { p: 'chuRe.hoTen', n: 'Họ và tên đầy đủ' },
@@ -27,55 +22,60 @@
       { p: 'coDau.ten', n: 'Tên gọi trên thiệp', ph: 'Ngọc Hân' }, { p: 'coDau.hoTen', n: 'Họ và tên đầy đủ' },
       { p: 'coDau.thuTu', n: 'Thứ bậc', ph: 'Trưởng nữ', goiYDs: ['Trưởng nữ', 'Thứ nữ', 'Út nữ', 'Con gái'] }
     ] },
-    { ma: 'nha-trai', nhom: 'Nhà trai', luoi: true, truong: [
-      { p: 'nhaTrai.cha', n: 'Cha', ph: 'Ông Nguyễn Văn An' }, { p: 'nhaTrai.me', n: 'Mẹ', ph: 'Bà Lê Thị Bình' }, { p: 'nhaTrai.diaChi', n: 'Địa chỉ', rong: true }
-    ] },
-    { ma: 'nha-gai', nhom: 'Nhà gái', luoi: true, truong: [{ p: 'nhaGai.cha', n: 'Cha', ph: 'Ông Trần Văn Cường' }, { p: 'nhaGai.me', n: 'Mẹ', ph: 'Bà Phạm Thị Dung' }, { p: 'nhaGai.diaChi', n: 'Địa chỉ', rong: true }] },
-    { ma: 'loi-moi', nhom: 'Lời mời', luoi: true, truong: [
-      { p: 'cauBaoTin', n: 'Câu báo tin', ph: 'Trân trọng báo tin lễ thành hôn của con chúng tôi', rong: true },
-      { p: 'loiMoi', n: 'Lời mời (sau tên khách)', loai: 'dai', rong: true }, { p: 'loiCamOn', n: 'Lời cảm ơn cuối thiệp', ph: 'Rất hân hạnh được đón tiếp', rong: true }
-    ] },
     { ma: 'su-kien', nhom: 'Sự kiện cưới', mang: 'suKien', tenMuc: 'Sự kiện', mucMoi: { ten: 'Tiệc cưới', thoiGian: '', diaDiem: '', diaChi: '' }, truongMuc: [
-      { p: 'ten', n: 'Tên sự kiện', goiYDs: LOAI_SK }, { p: 'thoiGian', n: 'Ngày giờ (dương lịch)', loai: 'ngay-gio', goiY: 'Âm lịch tự tính.' },
-      { p: 'gioDonKhach', n: 'Giờ đón khách', loai: 'gio', tuyChon: true }, { p: 'gioKhaiTiec', n: 'Giờ khai tiệc', loai: 'gio', tuyChon: true },
-      { p: 'diaDiem', n: 'Nơi tổ chức', ph: 'Tư gia nhà gái' }, { p: 'diaChi', n: 'Địa chỉ', rong: true },
-      { p: 'banDo', n: 'Link Google Maps', tuyChon: true, goiY: 'Để trống sẽ tự tìm theo địa chỉ.' },
-      { p: 'amLich', n: 'Ghi âm lịch thủ công', tuyChon: true, ph: 'Để trống để tự tính' },
-      { p: 'chinh', n: 'Sự kiện chính (dùng cho bìa và đếm ngược)', loai: 'tich' }
+      { p: 'ten', n: 'Tên sự kiện', goiYDs: LOAI_SK }, { p: 'thoiGian', n: 'Ngày giờ (dương lịch)', loai: 'ngay-gio', goiY: 'Ngày âm lịch được tự tính.' },
+      { p: 'gioDonKhach', n: 'Giờ đón khách', loai: 'gio', tuyChon: true, phu: true }, { p: 'gioKhaiTiec', n: 'Giờ khai tiệc', loai: 'gio', tuyChon: true, phu: true },
+      { p: 'diaDiem', n: 'Nơi tổ chức', ph: 'Tư gia nhà gái' }, { p: 'diaChi', n: 'Địa chỉ', loai: 'dai', dong: 2, rong: true },
+      { p: 'banDo', n: 'Link Google Maps', tuyChon: true, phu: true, goiY: 'Để trống thì bản đồ tự tìm theo địa chỉ.' },
+      { p: 'amLich', n: 'Sửa ngày âm lịch', tuyChon: true, phu: true, goiY: 'Chỉ nhập khi ngày âm lịch tự tính chưa đúng.' },
+      { p: 'chinh', n: 'Dùng ngày này cho bìa thiệp và đếm ngược', loai: 'tich' }
     ], caiDat: [
       { muc: 'Hiển thị trên thiệp' },
       { p: 'hienThi.lich', xem: 'lich', n: 'Lịch tháng', moTa: 'Lịch có đánh dấu ngày cưới', loai: 'tich', macDinh: true },
       { p: 'hienThi.demNguoc', xem: 'dem-nguoc', n: 'Đếm ngược', moTa: 'Số ngày, giờ còn lại đến lễ cưới', loai: 'tich', macDinh: true }
     ] },
-    { ma: 'anh', nhom: 'Ảnh cưới', moTa: 'Ảnh được thu nhỏ về 1600px và nén trước khi lưu, thiệp mở nhanh trên 4G.', truong: [
-      { p: 'anh.bia', n: 'Ảnh bìa (ảnh dọc)', loai: 'anh', tien: 'bia', rong: true },
+    { ma: 'anh', nhom: 'Ảnh cưới', moTa: 'Ảnh được tự động nén trước khi lưu để thiệp mở nhanh trên điện thoại.', truong: [
+      { p: 'anh.bia', n: 'Ảnh bìa (ảnh dọc)', loai: 'anh', tien: 'bia', tieuDiem: 'anh.viTriBia', xem: 'dau', rong: true },
       { p: 'anh.album', tn: 'album', n: 'Album ảnh', loai: 'album', rong: true }
     ], caiDat: [
       { muc: 'Cách hiện ảnh' },
       { p: 'giaoDien.anhDau', xem: 'dau', n: 'Ảnh đầu thiệp', moTa: 'Trình chiếu ảnh bìa và ảnh album', loai: 'chon-the', macDinh: 'mot', ds: [['mot', 'Một ảnh'], ['mo-dan', 'Mờ dần'], ['ken-burns', 'Phóng chậm'], ['truot', 'Trượt ngang'], ['mo-rem', 'Mở rèm'], ['phong-to', 'Thu nhỏ dần'], ['tron', 'Mở vòng tròn']] },
       { p: 'giaoDien.tocDoAnhDau', xem: 'dau', n: 'Tốc độ chuyển ảnh', loai: 'chon-the', macDinh: 'vua', ds: [['nhanh', 'Nhanh'], ['vua', 'Vừa'], ['cham', 'Chậm']] },
-      { p: 'giaoDien.album', tn: 'album', xem: 'album', n: 'Kiểu album ảnh', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le'], ['lech', 'Hai cột lệch'], ['nghieng', 'Ảnh nghiêng xen kẽ']] },
+      { p: 'giaoDien.album', tn: 'album', xem: 'album', n: 'Kiểu album ảnh', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le'], ['lech', 'Hai cột lệch'], ['nghieng', 'Ảnh nghiêng xen kẽ'], ['tu-nhien', 'Theo tỉ lệ ảnh']] },
       { p: 'hieuUng.anhAlbum', tn: 'album', xem: 'album', n: 'Ảnh album xuất hiện', moTa: 'Khi kéo tới album dạng lưới', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['hai-ben', 'Trượt từ hai bên'], ['noi-len', 'Nổi lên'], ['phong-to', 'Phóng to dần'], ['xoay', 'Rơi nghiêng'], ['man-che', 'Mở màn'], ['lat', 'Lật ảnh'], ['khong', 'Không']] }
     ] },
-    { ma: 'nhac', tn: 'nhac', nhom: 'Nhạc nền', moTa: 'Bài từ YouTube phát bằng trình phát YouTube chính thức, hiện ở cuối thiệp. Nhạc tự tải lên: chỉ dùng bài bạn có quyền sử dụng.', truong: [
+    { ma: 'nha-trai', nhom: 'Nhà trai', luoi: true, truong: [
+      { p: 'nhaTrai.cha', n: 'Cha', ph: 'Ông Nguyễn Văn An' }, { p: 'nhaTrai.me', n: 'Mẹ', ph: 'Bà Lê Thị Bình' }, { p: 'nhaTrai.diaChi', n: 'Địa chỉ', rong: true }
+    ] },
+    { ma: 'nha-gai', nhom: 'Nhà gái', luoi: true, truong: [{ p: 'nhaGai.cha', n: 'Cha', ph: 'Ông Trần Văn Cường' }, { p: 'nhaGai.me', n: 'Mẹ', ph: 'Bà Phạm Thị Dung' }, { p: 'nhaGai.diaChi', n: 'Địa chỉ', rong: true }] },
+    { ma: 'chung', nhom: 'Dòng chữ trên thiệp', luoi: true, truong: [
+      { p: 'tieuDeBia', n: 'Dòng chữ trên bìa', ph: 'Thiệp mời cưới' },
+      { p: 'tieuDeDau', n: 'Dòng chữ nhỏ trên tên', ph: 'Save the date', goiY: 'Ví dụ: Save the date, Chúng mình cưới.' },
+      { p: 'cauNoi', n: 'Câu nói dưới ngày cưới', ph: 'Từ hôm nay, chúng mình là một nhà.', tuyChon: true, rong: true }
+    ] },
+    { ma: 'loi-moi', nhom: 'Lời mời', luoi: true, truong: [
+      { p: 'cauBaoTin', n: 'Câu báo tin', ph: 'Trân trọng báo tin lễ thành hôn của con chúng tôi', rong: true },
+      { p: 'loiMoi', n: 'Lời mời (sau tên khách)', loai: 'dai', rong: true }, { p: 'loiCamOn', n: 'Lời cảm ơn cuối thiệp', ph: 'Rất hân hạnh được đón tiếp', rong: true }
+    ] },
+    { ma: 'nhac', tn: 'nhac', nhom: 'Nhạc nền', moTa: 'Bài YouTube phát qua trình phát YouTube ở cuối thiệp. Nhạc tải lên phải là bài được phép sử dụng.', truong: [
       { p: 'nhac.src', loai: 'nhac', rong: true }, { p: 'nhac.tuPhat', n: 'Tự phát nhạc khi khách mở thiệp', loai: 'tich', macDinh: true }
-    ] },
-    { ma: 'chuyen-tinh', tn: 'chuyenTinh', nhom: 'Chuyện tình yêu', mang: 'chuyenTinhYeu', tenMuc: 'Cột mốc', mucMoi: { moc: '', tieuDe: '', noiDung: '' }, truongMuc: [
-      { p: 'moc', n: 'Thời điểm', ph: 'Tháng 9 / 2019' }, { p: 'tieuDe', n: 'Tiêu đề' },
-      { p: 'noiDung', n: 'Nội dung', loai: 'dai', rong: true }, { p: 'anh', n: 'Ảnh (không bắt buộc)', loai: 'anh', tien: 'chuyen', ngang: true, rong: true }
-    ], caiDat: [
-      { p: 'giaoDien.chuyenTinh', tn: 'chuyenTinh', xem: 'chuyen-tinh', n: 'Kiểu chuyện tình yêu', moTa: 'Cách xếp các cột mốc', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['truc-giua', 'Trục giữa'], ['uon-luon', 'Đường uốn lượn'], ['le-trai', 'Dòng bên trái'], ['the-anh', 'Thẻ ảnh'], ['nhat-ky', 'Nhật ký polaroid']] }
-    ] },
-    { ma: 'xac-nhan', nhom: 'Xác nhận tham dự và sổ lưu bút', kieu: 'cai-dat', truong: [
-      { p: 'rsvp.bat', xem: 'xac-nhan', tn: 'rsvp', n: 'Xác nhận tham dự', moTa: 'Khách báo có đến, số người đi cùng', loai: 'tich', macDinh: true },
-      { p: 'rsvp.hanChot', xem: 'xac-nhan', tn: 'rsvp', n: 'Hạn xác nhận', moTa: 'Để trống nếu không giới hạn', loai: 'ngay' },
-      { p: 'luuBut.bat', xem: 'luu-but', tn: 'luuBut', n: 'Sổ lưu bút', moTa: 'Khách để lại lời chúc trên thiệp', loai: 'tich', macDinh: true }
     ] },
     { ma: 'mung-cuoi', tn: 'mungCuoi', nhom: 'Hộp mừng cưới', truong: [{ p: 'loiMungCuoi', n: 'Lời dẫn', loai: 'dai', rong: true }],
       mang: 'mungCuoi', tenMuc: 'Tài khoản', mucMoi: { ben: 'Mừng cưới chú rể', nganHang: '', soTaiKhoan: '', chuTaiKhoan: '' }, truongMuc: [
       { p: 'anhQR', n: 'Ảnh mã QR', loai: 'anh', tien: 'qr', qr: true, rong: true },
       { p: 'ben', n: 'Tiêu đề', goiYDs: ['Mừng cưới chú rể', 'Mừng cưới cô dâu', 'Nhà trai', 'Nhà gái'] }, { p: 'nganHang', n: 'Ngân hàng' },
       { p: 'soTaiKhoan', n: 'Số tài khoản' }, { p: 'chuTaiKhoan', n: 'Chủ tài khoản' }
+    ] },
+    { ma: 'xac-nhan', nhom: 'Xác nhận tham dự và sổ lưu bút', kieu: 'cai-dat', truong: [
+      { p: 'rsvp.bat', xem: 'xac-nhan', tn: 'rsvp', n: 'Xác nhận tham dự', moTa: 'Khách báo có đến, số người đi cùng', loai: 'tich', macDinh: true },
+      { p: 'rsvp.hanChot', xem: 'xac-nhan', tn: 'rsvp', n: 'Hạn xác nhận', moTa: 'Để trống nếu không giới hạn', loai: 'ngay' },
+      { p: 'luuBut.bat', xem: 'luu-but', tn: 'luuBut', n: 'Sổ lưu bút', moTa: 'Khách để lại lời chúc trên thiệp', loai: 'tich', macDinh: true }
+    ] },
+    { ma: 'chuyen-tinh', tn: 'chuyenTinh', nhom: 'Chuyện tình yêu', mang: 'chuyenTinhYeu', tenMuc: 'Cột mốc', mucMoi: { moc: '', tieuDe: '', noiDung: '' }, truongMuc: [
+      { p: 'moc', n: 'Thời điểm', ph: 'Tháng 9 / 2019' }, { p: 'tieuDe', n: 'Tiêu đề' },
+      { p: 'noiDung', n: 'Nội dung', loai: 'dai', rong: true }, { p: 'anh', n: 'Ảnh (không bắt buộc)', loai: 'anh', tien: 'chuyen', ngang: true, tieuDiem: 'viTri', xem: 'chuyen-tinh', rong: true }
+    ], caiDat: [
+      { p: 'giaoDien.chuyenTinh', tn: 'chuyenTinh', xem: 'chuyen-tinh', n: 'Kiểu chuyện tình yêu', moTa: 'Cách xếp các cột mốc', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['truc-giua', 'Trục giữa'], ['uon-luon', 'Đường uốn lượn'], ['le-trai', 'Dòng bên trái'], ['the-anh', 'Thẻ ảnh'], ['nhat-ky', 'Nhật ký polaroid']] }
     ] },
     { ma: 'hieu-ung', nhom: 'Hiệu ứng chuyển động', kieu: 'cai-dat', moTa: 'Khách bật chế độ giảm chuyển động trên điện thoại sẽ không thấy hiệu ứng.', truong: [
       { p: 'hieuUng.bay', xem: 'dau', n: 'Hiệu ứng bay', moTa: 'Hình rơi, bay trên nền thiệp', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['hoa', 'Cánh hoa rơi'], ['tim', 'Trái tim bay'], ['hoa-tim', 'Hoa và tim'], ['la', 'Lá rơi'], ['sao', 'Ánh sao'], ['tuyet', 'Tuyết rơi'], ['khong', 'Không']] },
@@ -86,9 +86,10 @@
       { p: 'hieuUng.banTim', xem: 'bia', n: 'Bung tim', moTa: 'Khi mở thiệp và khi gửi xác nhận', loai: 'tich', macDinh: true }
     ] },
     { ma: 'chia-se', nhom: 'Khi gửi link qua Zalo/Facebook', luoi: true, truong: [
-      { p: 'chiaSe.anh', n: 'Ảnh chia sẻ (1200×630)', loai: 'anh', tien: 'chia-se', ngang: true, nutTao: true, rong: true },
+      { p: 'chiaSe.anh', n: 'Ảnh hiện khi gửi link (ảnh ngang)', loai: 'anh', tien: 'chia-se', ngang: true, nutTao: true, rong: true },
       { p: 'chiaSe.tieuDe', n: 'Tiêu đề hiển thị', ph: 'Thiệp mời cưới Minh Khang & Ngọc Hân' }, { p: 'chiaSe.moTa', n: 'Mô tả ngắn', ph: 'Trân trọng kính mời quý khách…' }
     ] },
+    { ma: 'gui', nhom: 'Gửi thiệp cho khách mời', kieu: 'gui' },
     { ma: 'nang-cao', nhom: 'Nâng cao', truong: [
       { p: 'apiUrl', n: 'Địa chỉ Apps Script riêng', tuyChon: true, rong: true, goiY: 'Để trống để dùng địa chỉ chung trong du-lieu/cau-hinh.json.' },
       { p: 'anThuongHieu', n: 'Ẩn dòng ghi nguồn cuối thiệp (gói Cao cấp)', loai: 'tich' }
@@ -99,6 +100,7 @@
   // Chế độ online (trang /tao-thiep/): khách tự làm thiệp, dữ liệu lưu qua Google Apps Script + Google Drive
   var ONLINE = window.CHE_DO === 'online', API_WEB = ((window.CAU_HINH || {}).apiUrl || '').trim(), khoaSua = '';
   if (ONLINE) SCHEMA = SCHEMA.filter(function (g) { return g.ma !== 'nang-cao'; });
+  else SCHEMA = SCHEMA.filter(function (g) { return g.ma !== 'gui'; });
   /* thử lại khi máy chủ Google tạm bận (quá nhiều yêu cầu cùng lúc, mất mạng); không thử lại lỗi do người dùng
      (sai mã, thiệp khoá, hết hạn, file không hợp lệ) */
   function loiTamThoi(e) {
@@ -196,7 +198,7 @@
         return '<div class="o"><span class="nhan">' + nhan(t) + '</span><div class="cac-the" role="radiogroup">' + t.ds.map(function (x) {
           var kieuChu = t.phong && x[0] ? ' style="font-family:' + esc(x[1]) + (t.phong === 'ten' ? ';font-size:1.05rem' : '') + '"' : '';
           return '<button type="button" role="radio" aria-checked="' + (x[0] === hienTai) + '" class="the' + (x[0] === hienTai ? ' chon' : '') + '"' + kieuChu + ' data-the="' + ten + '" data-gia-tri="' + x[0] + '">' + esc(x[1]) + '</button>';
-        }).join('') + '</div>' + (t.phong && !t.moTa ? '<p class="goi-y">Phông nào cũng có đủ dấu tiếng Việt. Bấm để xem ngay ở khung bên phải.</p>' : '') + '</div>';
+        }).join('') + '</div>' + (t.phong && !t.moTa ? '<p class="goi-y">Phông nào cũng có đủ dấu tiếng Việt. Bấm để xem ngay trên thiệp.</p>' : '') + '</div>';
       case 'mau-sac':
         return '<div class="o"><span class="nhan">' + nhan(t) + '</span><div class="o-mau-sac"><input type="color" data-ten="' + ten + '" value="' + esc(giaTri || '#a8344a') + '"' + (giaTri ? '' : ' data-trong') + '>' +
           '<span class="ma-mau">' + (giaTri ? esc(giaTri) : 'Theo mẫu') + '</span>' + (giaTri ? '<button type="button" class="nut nut-nho" data-bo-mau="' + ten + '">Dùng màu của mẫu</button>' : '') + '</div></div>';
@@ -210,19 +212,26 @@
       case 'anh':
         return '<div class="o-anh' + (t.qr ? ' qr' : '') + (t.ngang ? ' ngang' : '') + '" data-o-anh="' + ten + '">' +
           '<div class="xem-anh" style="' + (giaTri ? 'background-image:url(&quot;' + esc(giaTri) + '&quot;)' : '') + '">' + (giaTri ? '' : 'Chưa có ảnh') + '</div>' +
-          '<div><div class="ten-o">' + esc(t.n) + ' <span class="goi-y">(có thể kéo thả ảnh vào)</span></div><div class="hang-nut" style="justify-content:flex-start">' +
+          '<div><div class="ten-o">' + esc(t.n) + (laManHep() ? '' : ' <span class="goi-y">(có thể kéo thả ảnh vào)</span>') + '</div><div class="hang-nut" style="justify-content:flex-start">' +
           '<button type="button" class="nut nut-nho" data-tai-anh="' + ten + '" data-tien="' + t.tien + '"' + (t.qr ? ' data-qr' : '') + '>Chọn ảnh</button>' +
           (t.nutTao ? '<button type="button" class="nut nut-nho" id="nut-tao-chia-se">Tạo từ ảnh bìa</button>' : '') +
           (giaTri ? '<button type="button" class="nut nut-nho" data-bo-anh="' + ten + '">Bỏ ảnh</button>' : '') + '</div>' +
-          '<input type="text" data-ten="' + ten + '" value="' + esc(giaTri) + '" placeholder="/anh/ma-thiep/ten-file.jpg" aria-label="Đường dẫn ảnh"><p class="tien-trinh"></p></div></div>';
+          (ONLINE ? '<input type="hidden" data-ten="' + ten + '" value="' + esc(giaTri) + '">' // khách không cần thấy đường dẫn ảnh
+            : '<input type="text" data-ten="' + ten + '" value="' + esc(giaTri) + '" placeholder="/anh/ma-thiep/ten-file.jpg" aria-label="Đường dẫn ảnh">') + '<p class="tien-trinh"></p></div></div>' +
+          (t.tieuDiem && giaTri ? oChonDiem(t, giaTri, ten) : '');
       case 'album':
         var ds = giaTri || [];
-        return '<div class="o"><span>' + esc(t.n) + '</span></div><div class="vung-tha" id="vung-album" tabindex="0" role="button"><b>Kéo thả ảnh vào đây</b> hoặc bấm để chọn nhiều ảnh</div>' +
+        var duAnh = gioiHanAlbum() && ds.length >= gioiHanAlbum();
+        return '<div class="o"><span>' + esc(t.n) + '</span></div>' +
+          (duAnh ? '<div class="vung-tha du" id="vung-album" aria-disabled="true">Đã đủ ' + gioiHanAlbum() + ' ảnh album của ' + esc(tenGoiHienTai()) + '. Xoá bớt ảnh để thêm ảnh khác.</div>'
+            : '<div class="vung-tha" id="vung-album" tabindex="0" role="button">' + (laManHep() ? '<b>Chọn ảnh từ điện thoại</b> (chọn được nhiều ảnh)' : '<b>Kéo thả ảnh vào đây</b> hoặc bấm để chọn nhiều ảnh') + '</div>') +
+          (ds.length > 1 ? '<p class="goi-y">Bấm số thứ tự trên ảnh để chuyển ảnh tới vị trí khác.</p>' : '') +
           '<div class="luoi-album">' + ds.map(function (a, i) {
-            return '<div class="album-o"><img src="' + esc(a) + '" alt="" loading="lazy"><span class="so">' + (i + 1) + '</span><div class="cc">' +
-              '<button type="button" data-album="trai" data-i="' + i + '" aria-label="Đưa lên trước">‹</button>' +
-              '<button type="button" data-album="xoa" data-i="' + i + '" aria-label="Bỏ ảnh">✕</button>' +
-              '<button type="button" data-album="phai" data-i="' + i + '" aria-label="Đưa ra sau">›</button></div></div>';
+            return '<div class="album-o"><img src="' + esc(a) + '" alt="" loading="lazy">' +
+              '<button type="button" class="so" data-album="vi-tri" data-i="' + i + '" aria-label="Đổi vị trí ảnh ' + (i + 1) + '">' + (i + 1) + '</button>' +
+              '<button type="button" class="xoa-anh" data-album="xoa" data-i="' + i + '" aria-label="Xoá ảnh ' + (i + 1) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cc">' +
+              '<button type="button" data-album="trai" data-i="' + i + '" aria-label="Đưa lên trước"' + (i ? '' : ' disabled') + '>‹</button>' +
+              '<button type="button" data-album="phai" data-i="' + i + '" aria-label="Đưa ra sau"' + (i < ds.length - 1 ? '' : ' disabled') + '>›</button></div></div>';
           }).join('') + '</div><p class="dem-anh" id="dem-album">' + (gioiHanAlbum() ? ds.length + ' / ' + gioiHanAlbum() + ' ảnh · ' + tenGoiHienTai() + ' tải được tối đa ' + gioiHanAlbum() + ' ảnh album' +
             (ds.length > gioiHanAlbum() ? ', thiệp chỉ hiện ' + gioiHanAlbum() + ' ảnh đầu' : '') : ds.length + ' ảnh') + '</p>';
       case 'nhac':
@@ -237,10 +246,10 @@
           dsNhac.map(function (b) { return bai(b.duongDan, b.ten, b.yt ? 'YouTube' : b.kb ? Math.round(b.kb / 102.4) / 10 + ' MB · thư viện' : 'thư viện'); }).join('') + '</div>' +
           '<label class="o"><span class="nhan">Hoặc dán link YouTube của bài hát</span><input type="url" id="o-youtube" placeholder="https://www.youtube.com/watch?v=…" value="' + esc(/youtu/.test(giaTri || '') && !dsNhac.some(function (b) { return b.duongDan === giaTri; }) ? giaTri : '') + '"></label>' +
           '<div class="hang-nut" style="justify-content:flex-start"><button type="button" class="nut nut-nho" id="nut-tai-nhac"' + (coApi || ONLINE ? '' : ' disabled') + '>' + (ONLINE ? 'Tải nhạc của bạn lên (.mp3, tối đa 10 MB)' : 'Tải nhạc mới lên thư viện') + '</button>' +
-          '<span class="tien-trinh" id="tien-trinh-nhac"></span></div><p class="goi-y">Nhạc trong thư viện dùng lại được cho mọi thiệp. Chỉ bài đang được chọn mới được đưa lên mạng.</p>';
+          '<span class="tien-trinh" id="tien-trinh-nhac"></span></div>' + (ONLINE ? '' : '<p class="goi-y">Nhạc trong thư viện dùng lại được cho mọi thiệp. Chỉ bài đang được chọn mới được đưa lên mạng.</p>');
     }
     var o;
-    if (t.loai === 'dai') o = '<textarea rows="3" data-ten="' + ten + '"' + ph + '>' + esc(giaTri) + '</textarea>';
+    if (t.loai === 'dai') o = '<textarea rows="' + (t.dong || 3) + '" data-ten="' + ten + '"' + ph + '>' + esc(giaTri) + '</textarea>';
     else {
       var kieu = t.loai === 'ngay-gio' ? 'datetime-local' : t.loai === 'ngay' ? 'date' : t.loai === 'gio' ? 'time' : 'text', dl = t.goiYDs ? ' list="ds-' + khongDau(ten) + '"' : '';
       o = '<input type="' + kieu + '" data-ten="' + ten + '" value="' + esc(giaTri) + '"' + dl + ph + '>' +
@@ -249,6 +258,22 @@
     return '<label class="o"><span class="nhan">' + nhan(t) + '</span>' + o + goiY + '</label>';
   }
 
+  /* chọn điểm giữ khi ảnh bị cắt vào khung: chạm vào chỗ cần giữ (thường là khuôn mặt) */
+  function tenTieuDiem(t, ten) { return /\.\d+\./.test(ten) ? ten.replace(/[^.]+$/, t.tieuDiem) : t.tieuDiem; }
+  function layTheoTen(ten) {
+    var ks = ten.split('.');
+    if (/^\d+$/.test(ks[1] || '')) { var muc = (duLieu[ks[0]] || [])[+ks[1]]; return muc ? muc[ks.slice(2).join('.')] : undefined; }
+    return lay(duLieu, ten);
+  }
+  function oChonDiem(t, anh, ten) {
+    var td = tenTieuDiem(t, ten), v = String(layTheoTen(td) || ''), m = v.match(/^([\d.]+)% ([\d.]+)%$/);
+    var x = m ? +m[1] : 50, y = m ? +m[2] : 20;
+    return '<details class="them-tuy-chon chon-diem-boc"' + (m ? ' open' : '') + '><summary>Chỉnh phần ảnh được giữ khi cắt vào khung</summary>' +
+      '<p class="goi-y">Chạm vào chỗ cần giữ trong ảnh, thường là khuôn mặt. Thiệp ưu tiên giữ phần này khi khung không vừa ảnh.</p>' +
+      '<div class="chon-diem" data-chon-diem="' + td + '" data-xem="' + (t.xem || '') + '" role="button" tabindex="0" aria-label="Chọn phần ảnh được giữ">' +
+      '<img src="' + esc(anh) + '" alt="" draggable="false"><span class="diem" style="left:' + x + '%;top:' + y + '%"></span></div>' +
+      (m ? '<button type="button" class="nut nut-nho" data-bo-diem="' + td + '">Dùng mặc định</button>' : '') + '</details>';
+  }
   function hangCaiDat(t, giaTri, ten) {
     if (t.muc) return '<h4 class="muc-cd">' + esc(t.muc) + '</h4>';
     var trai = '<div class="hang-nhan"><b>' + esc(t.n) + '</b>' + (t.moTa ? '<small>' + esc(t.moTa) + '</small>' : '') + '</div>';
@@ -292,10 +317,19 @@
       var dongCD = function (t) { var k = khoaTruong(t); return k !== null ? k : ganXem(hangCaiDat(t, t.p && lay(duLieu, t.p), t.p), t); };
       if (g.truong && g.kieu === 'cai-dat') h += '<div class="ds-cd">' + g.truong.map(dongCD).join('') + '</div>';
       else if (g.truong) h += '<div class="luoi2">' + g.truong.map(function (t) { var k = khoaTruong(t); return k !== null ? k : ganXem(oNhap(t, lay(duLieu, t.p), t.p), t); }).join('') + '</div>';
+      if (g.kieu === 'gui') h += oGuiThiep();
       if (g.mang) {
-        h += (duLieu[g.mang] || []).map(function (muc, i) {
-          return '<div class="muc"><div class="muc-dau">' + esc(g.tenMuc) + ' ' + (i + 1) + '<button type="button" class="nut-xoa" data-xoa="' + g.mang + '" data-i="' + i + '">Xoá</button></div>' +
-            '<div class="luoi2">' + g.truongMuc.map(function (t) { return oNhap(t, muc[t.p], g.mang + '.' + i + '.' + t.p); }).join('') + '</div></div>';
+        var dsMuc = duLieu[g.mang] || [];
+        h += dsMuc.map(function (muc, i) {
+          var o = function (t) { return oNhap(t, muc[t.p], g.mang + '.' + i + '.' + t.p); };
+          var chinh = g.truongMuc.filter(function (t) { return !t.phu; }), phu = g.truongMuc.filter(function (t) { return t.phu; });
+          var coPhu = phu.some(function (t) { return muc[t.p]; });
+          return '<div class="muc"><div class="muc-dau"><span>' + esc(g.tenMuc) + ' ' + (i + 1) + '</span><span class="muc-nut">' +
+            (dsMuc.length > 1 ? '<button type="button" class="nut-dich" data-dich="' + g.mang + '" data-i="' + i + '" data-huong="-1" aria-label="Đưa ' + esc(g.tenMuc.toLowerCase()) + ' ' + (i + 1) + ' lên trên"' + (i ? '' : ' disabled') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
+              '<button type="button" class="nut-dich" data-dich="' + g.mang + '" data-i="' + i + '" data-huong="1" aria-label="Đưa ' + esc(g.tenMuc.toLowerCase()) + ' ' + (i + 1) + ' xuống dưới"' + (i < dsMuc.length - 1 ? '' : ' disabled') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : '') +
+            '<button type="button" class="nut-xoa" data-xoa="' + g.mang + '" data-i="' + i + '">Xoá</button></span></div>' +
+            '<div class="luoi2">' + chinh.map(o).join('') + '</div>' +
+            (phu.length ? '<details class="them-tuy-chon"' + (coPhu ? ' open' : '') + '><summary>Thêm tuỳ chọn</summary><div class="luoi2">' + phu.map(o).join('') + '</div></details>' : '') + '</div>';
         }).join('') + '<button type="button" class="nut-them" data-them="' + gi + '">+ Thêm ' + esc(g.tenMuc.toLowerCase()) + '</button>';
       }
       if (g.caiDat) h += '<div class="ds-cd cd-phan">' + g.caiDat.map(dongCD).join('') + '</div>';
@@ -306,9 +340,34 @@
     capNhatNutNghe();
     window.scrollTo(0, y);
   }
+  function linkThiep() { var a = $('mo-thiep'); return a && idHienTai ? new URL(a.getAttribute('href'), location.href).href : ''; }
+  function oGuiThiep() {
+    var url = linkThiep(), ql = $('link-ql') ? $('link-ql').getAttribute('href') : '';
+    return '<p class="mo-ta-nhom">Lưu thiệp trước khi gửi. Khách mời mở link trên điện thoại, không cần cài ứng dụng.</p>' +
+      '<label class="o"><span class="nhan">Link thiệp</span><input type="text" readonly id="o-link-gui" value="' + esc(url) + '"></label>' +
+      '<div class="hang-nut hang-gui"><button type="button" class="nut nut-chinh" id="nut-chia-se">Chia sẻ link</button>' +
+      '<button type="button" class="nut" id="nut-chep-link">Sao chép link</button>' +
+      (ql && ql !== '/quan-ly/' ? '<a class="nut" href="' + esc(ql) + '" target="_blank" rel="noopener">Link mời theo tên khách</a>' : '') + '</div>';
+  }
+  function chepChu(chu) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(chu);
+    return new Promise(function (ok, loi) { var t = document.createElement('textarea'); t.value = chu; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) { loi(e); } t.remove(); });
+  }
+  /* thông báo nhỏ ở đáy, có nút Hoàn tác */
+  var henBao = 0;
+  function baoHoanTac(chu, hoanTac) {
+    var b = $('bao-nho');
+    if (!b) { b = document.createElement('div'); b.id = 'bao-nho'; b.className = 'bao-nho'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+    b.innerHTML = '<span></span>' + (hoanTac ? '<button type="button" class="nut nut-nho">Hoàn tác</button>' : '');
+    b.firstChild.textContent = chu; b.hidden = false;
+    if (hoanTac) b.querySelector('button').onclick = function () { b.hidden = true; hoanTac(); };
+    clearTimeout(henBao); henBao = setTimeout(function () { b.hidden = true; }, hoanTac ? 6000 : 2600);
+  }
   function laManHep() { return !window.matchMedia('(min-width: 1100px)').matches; }
   function moPhan(ma, cuon) { // điện thoại: mở một phần, đóng các phần khác
     var dangMo = !!moNhom[ma];
+    if (document.body.dataset.xem === 'nho') cheDoXem('');
+    if (ma !== 'nhac' && dangNghe) dungNghe();
     if (laManHep()) moNhom = {};
     moNhom[ma] = laManHep() ? !dangMo || cuon : true;
     form.querySelectorAll('fieldset').forEach(function (f) {
@@ -360,8 +419,20 @@
       var g = SCHEMA[+b.dataset.them]; duLieu[g.mang] = duLieu[g.mang] || []; duLieu[g.mang].push(JSON.parse(JSON.stringify(g.mucMoi)));
       dungForm(); thayDoi();
     } else if (b.dataset.xoa) {
-      if (!confirm('Xoá mục này?')) return;
-      duLieu[b.dataset.xoa].splice(+b.dataset.i, 1); dungForm(); thayDoi();
+      var gx = SCHEMA.filter(function (x) { return x.mang === b.dataset.xoa; })[0], ix = +b.dataset.i, mx = duLieu[b.dataset.xoa][ix] || {};
+      var tenX = mx.ten || mx.tieuDe || mx.ben || mx.moc || (gx.tenMuc + ' ' + (ix + 1));
+      if (!confirm('Xoá ' + gx.tenMuc.toLowerCase() + ' "' + tenX + '"?')) return;
+      var boX = duLieu[b.dataset.xoa].splice(ix, 1)[0], mangX = b.dataset.xoa; dungForm(); thayDoi();
+      baoHoanTac('Đã xoá ' + gx.tenMuc.toLowerCase() + ' "' + tenX + '".', function () { duLieu[mangX].splice(ix, 0, boX); dungForm(); thayDoi(); });
+    } else if (b.dataset.dich) {
+      var dm = duLieu[b.dataset.dich], di = +b.dataset.i, dj = di + (+b.dataset.huong);
+      if (!dm || dj < 0 || dj >= dm.length) return;
+      dm.splice(dj, 0, dm.splice(di, 1)[0]); dungForm(); thayDoi();
+    } else if (b.id === 'nut-chep-link' || b.id === 'nut-chia-se') {
+      var url = linkThiep(); if (!url) return;
+      if (coThayDoi && !confirm('Thiệp có thay đổi chưa lưu, khách mời sẽ chưa thấy các thay đổi này. Tiếp tục?')) return;
+      if (b.id === 'nut-chia-se' && navigator.share) { navigator.share({ title: lay(duLieu, 'chiaSe.tieuDe') || 'Thiệp mời cưới', url: url }).catch(function () {}); return; }
+      chepChu(url).then(function () { baoHoanTac('Đã sao chép link thiệp.'); }, function () { $('o-link-gui').select(); baoHoanTac('Không sao chép được, vui lòng chép tay.'); });
     } else if (b.dataset.the) {
       dat(duLieu, b.dataset.the, b.dataset.giaTri);
       b.parentNode.querySelectorAll('.the').forEach(function (x) { x.classList.toggle('chon', x === b); x.setAttribute('aria-checked', String(x === b)); });
@@ -374,11 +445,20 @@
     } else if (b.dataset.taiAnh) {
       chonFile('image/*', false).then(function (fs) { if (fs[0]) taiAnhVao(b.dataset.taiAnh, fs[0], b.dataset.tien, b.hasAttribute('data-qr')); });
     } else if (b.dataset.boAnh) {
-      datTheoTen(b.dataset.boAnh, undefined); dungForm(); thayDoi();
+      datTheoTen(b.dataset.boAnh, undefined); datTheoTen(b.dataset.boAnh.replace(/(^anh\.bia$)|([^.]+$)/, function (a, bia) { return bia ? 'anh.viTriBia' : 'viTri'; }), undefined); dungForm(); thayDoi();
+    } else if (b.dataset.boDiem) {
+      datTheoTen(b.dataset.boDiem, undefined); dungForm(); thayDoi();
     } else if (b.dataset.album) {
       var ds = lay(duLieu, 'anh.album') || [], i = +b.dataset.i;
-      if (b.dataset.album === 'xoa') ds.splice(i, 1);
-      else { var j = b.dataset.album === 'trai' ? i - 1 : i + 1; if (j < 0 || j >= ds.length) return; ds.splice(j, 0, ds.splice(i, 1)[0]); }
+      if (b.dataset.album === 'xoa') {
+        var boDi = ds.splice(i, 1)[0];
+        baoHoanTac('Đã xoá ảnh ' + (i + 1) + '.', function () { var d2 = lay(duLieu, 'anh.album') || []; d2.splice(i, 0, boDi); dat(duLieu, 'anh.album', d2); dungForm(); thayDoi(); });
+      } else if (b.dataset.album === 'vi-tri') {
+        if (ds.length < 2) return;
+        var moi = parseInt(prompt('Chuyển ảnh ' + (i + 1) + ' tới vị trí (1–' + ds.length + '):', i ? '1' : String(ds.length)), 10);
+        if (!(moi >= 1 && moi <= ds.length) || moi === i + 1) return;
+        ds.splice(moi - 1, 0, ds.splice(i, 1)[0]);
+      } else { var j = b.dataset.album === 'trai' ? i - 1 : i + 1; if (j < 0 || j >= ds.length) return; ds.splice(j, 0, ds.splice(i, 1)[0]); }
       dat(duLieu, 'anh.album', ds); dungForm(); thayDoi();
     } else if (b.dataset.nghe) { e.preventDefault(); ngheThu(b); }
     else if (b.id === 'nut-tai-nhac') taiNhacLen();
@@ -390,12 +470,31 @@
     var a = e.target.closest('a'); if (!a) return; e.preventDefault(); moPhan(a.getAttribute('href').replace('#phan-', ''), true);
   });
   /* đổi lựa chọn có gắn phần thiệp: khung xem trước cuộn tới phần đó (điện thoại hiện khung xem nhỏ) */
-  function khiDoiLuaChon(e) { var o = e.target.closest && e.target.closest('[data-xem]'); if (o) henXemPhan(o.dataset.xem); }
+  function khiDoiLuaChon(e) { var o = e.target.closest && e.target.closest('[data-xem]'); if (o) henXemPhan(o.dataset.xem, e); }
+  form.addEventListener('focusin', function (e) { if (document.body.dataset.xem === 'nho' && e.target.matches('input:not([type=checkbox]):not([type=color]):not([type=radio]), textarea')) cheDoXem(''); });
   form.addEventListener('click', function (e) { if (e.target.closest('.the, [data-chon-mau], .cong-tac input, [data-bo-mau]')) khiDoiLuaChon(e); });
   form.addEventListener('change', function (e) { if (e.target.matches('input[type=color], input[type=date], input[type=checkbox]')) khiDoiLuaChon(e); });
 
+  form.addEventListener('click', function (e) {
+    var o = e.target.closest('.chon-diem'); if (!o) return;
+    var im = o.querySelector('img'), r = im.getBoundingClientRect(); if (!r.width) return;
+    var x = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100), y = Math.round(Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * 100);
+    datTheoTen(o.dataset.chonDiem, x + '% ' + y + '%');
+    var d = o.querySelector('.diem'); d.style.left = x + '%'; d.style.top = y + '%';
+    var boc = o.closest('details'); if (boc && !boc.querySelector('[data-bo-diem]')) { var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'nut nut-nho'; nb.dataset.boDiem = o.dataset.chonDiem; nb.textContent = 'Dùng mặc định'; boc.appendChild(nb); }
+    thayDoi(); if (o.dataset.xem) henXemPhan(o.dataset.xem, e);
+  });
+  form.addEventListener('keydown', function (e) { // bàn phím: mũi tên dời điểm 5%
+    var o = e.target.closest && e.target.closest('.chon-diem'); if (!o || !/^Arrow/.test(e.key)) return;
+    e.preventDefault();
+    var d = o.querySelector('.diem'), x = parseFloat(d.style.left) || 50, y = parseFloat(d.style.top) || 20;
+    if (e.key === 'ArrowLeft') x -= 5; if (e.key === 'ArrowRight') x += 5; if (e.key === 'ArrowUp') y -= 5; if (e.key === 'ArrowDown') y += 5;
+    x = Math.max(0, Math.min(100, x)); y = Math.max(0, Math.min(100, y));
+    d.style.left = x + '%'; d.style.top = y + '%'; datTheoTen(o.dataset.chonDiem, x + '% ' + y + '%'); thayDoi();
+  });
+
   /* album: bấm hoặc kéo thả */
-  form.addEventListener('click', function (e) { if (e.target.closest('#vung-album')) chonFile('image/*', true).then(themVaoAlbum); });
+  form.addEventListener('click', function (e) { if (e.target.closest('#vung-album:not(.du)')) chonFile('image/*', true).then(themVaoAlbum); });
   form.addEventListener('keydown', function (e) { if (e.target.id === 'vung-album' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); chonFile('image/*', true).then(themVaoAlbum); } });
   var vungTha = function (e) { return e.target.closest && e.target.closest('#vung-album, [data-o-anh]'); };
   ['dragenter', 'dragover'].forEach(function (k) { form.addEventListener(k, function (e) { var v = vungTha(e); if (v) { e.preventDefault(); v.classList.add('keo'); } }); });
@@ -427,7 +526,7 @@
     return true;
   }
   function nenAnh(file, canh, png) {
-    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) return Promise.reject(new Error('Ảnh HEIC của iPhone chưa đọc được, hãy chuyển sang JPG trước.'));
+    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) return Promise.reject(new Error('Chưa hỗ trợ ảnh HEIC. Vui lòng chọn ảnh JPG hoặc PNG.'));
     // đọc ảnh bằng thẻ <img>: chạy trên mọi trình duyệt (kể cả Safari cũ), trình duyệt tự xoay ảnh theo EXIF
     var url = URL.createObjectURL(file);
     return new Promise(function (ok, loi) {
@@ -451,12 +550,22 @@
     return api('/api/tai-len?id=' + encodeURIComponent(idHienTai) + '&ten=' + encodeURIComponent(ten), { method: 'POST', body: blob }).then(function (j) { return j.duongDan; });
   }
   var soAnhDangTai = 0;
+  var loiLuu = '', henXongLuu = 0;
   function capNhatNutLuu() {
     var n = $('nut-luu'), bar = $('thanh-luu'); if (!n) return;
+    if (bar && bar.classList.contains('xong') && !coThayDoi && !dangLuu) return; // đang hiện "Đã lưu thiệp"
     var dang = soAnhDangTai > 0;
     [n, $('nut-luu-duoi')].forEach(function (b) { if (!b) return; b.disabled = dang || dangLuu; });
-    if ($('chu-luu')) $('chu-luu').textContent = dang ? 'Đang tải ảnh lên, vui lòng chờ…' : 'Có thay đổi chưa lưu';
-    if (bar) bar.hidden = !(coThayDoi || dang);
+    var chu = dang ? 'Đang tải ảnh lên, vui lòng chờ…' : dangLuu ? 'Đang lưu thiệp…' : loiLuu ? 'Chưa lưu được: ' + loiLuu : 'Có thay đổi chưa lưu';
+    if ($('chu-luu')) $('chu-luu').textContent = chu;
+    if (bar) { bar.classList.remove('xong'); bar.classList.toggle('loi', !!loiLuu && !dangLuu); bar.hidden = !(coThayDoi || dang || dangLuu); }
+    var nd = $('nut-luu-duoi'); if (nd && !dangLuu) { nd.hidden = false; nd.textContent = loiLuu ? 'Lưu lại' : 'Lưu thiệp'; }
+  }
+  function baoDaLuu() { // điện thoại: đầu trang không dính nên báo ngay ở thanh đáy
+    var bar = $('thanh-luu'), nd = $('nut-luu-duoi'); if (!bar || coThayDoi) return;
+    $('chu-luu').textContent = 'Đã lưu thiệp lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '.';
+    bar.classList.remove('loi'); bar.classList.add('xong'); bar.hidden = false; if (nd) nd.hidden = true;
+    clearTimeout(henXongLuu); henXongLuu = setTimeout(function () { bar.classList.remove('xong'); capNhatNutLuu(); }, 2400);
   }
   /* bản dùng thử: 1 ảnh bìa, tối đa TOI_DA_THU ảnh album và TOI_DA_THU ảnh chuyện tình yêu (máy chủ cũng chặn) */
   var TOI_DA_THU = 8;
@@ -477,7 +586,7 @@
     if (tt) { tt.textContent = 'Đang tải ảnh lên…'; dangTai(tt, true); }
     soAnhDangTai++; capNhatNutLuu();
     nenAnh(file, qr ? 1000 : 1600, qr).then(function (blob) { return guiFile(blob, tenNgauNhien(tien, qr ? '.png' : '.jpg')); })
-      .then(function (duongDan) { datTheoTen(ten, duongDan); soAnhDangTai--; dungForm(); thayDoi(); })
+      .then(function (duongDan) { datTheoTen(ten, duongDan); if (ten === 'anh.bia') datTheoTen('anh.viTriBia', undefined); else if (/^chuyenTinhYeu\.\d+\.anh$/.test(ten)) datTheoTen(ten.replace(/anh$/, 'viTri'), undefined); soAnhDangTai--; dungForm(); thayDoi(); })
       .catch(function (e) {
         soAnhDangTai--; capNhatNutLuu();
         if (xem) { xem.classList.remove('dang-tai-anh'); xem.style.backgroundImage = cu; if (!cu) xem.textContent = 'Chưa có ảnh'; }
@@ -641,11 +750,12 @@
     if (x) setTimeout(function () { cuonXemToi(x); }, 160);
   }
   function cheDoXem(k) { if (k) document.body.dataset.xem = k; else delete document.body.dataset.xem; }
-  function henXemPhan(x) {
+  function henXemPhan(x, e) {
     xemCho = x;
     if (laManHep() && document.body.dataset.xem !== 'day') {
+      document.body.classList.toggle('xem-nho-trai', !!(e && e.clientX > window.innerWidth / 2)); // chạm bên phải thì khung sang trái
       cheDoXem('nho'); clearTimeout(henAnXem);
-      henAnXem = setTimeout(function () { if (document.body.dataset.xem === 'nho') cheDoXem(''); }, 8000);
+      henAnXem = setTimeout(function () { if (document.body.dataset.xem === 'nho') cheDoXem(''); }, 5000);
     }
     clearTimeout(henXem); henXem = setTimeout(guiXem, 220);
   }
@@ -679,7 +789,11 @@
     capNhatTomTat();
     clearTimeout(henXem); henXem = setTimeout(guiXem, 200);
     if ((!coApi && !ONLINE) || !idHienTai) return;
-    if (ONLINE) { coThayDoi = true; trangThai('Chưa lưu'); capNhatNutLuu(); return; } // trực tuyến: bấm nút Lưu thiệp
+    if (ONLINE) { // trực tuyến: bấm nút Lưu thiệp; giữ bản nháp trong máy phòng khi đóng tab
+      coThayDoi = true; trangThai('Chưa lưu'); capNhatNutLuu();
+      try { localStorage.setItem('nhap:' + idHienTai, JSON.stringify({ t: Date.now(), d: duLieu })); } catch (e) {}
+      return;
+    }
     trangThai('Đang chờ lưu…');
     clearTimeout(henLuu); henLuu = setTimeout(luu, 800);
   }
@@ -693,18 +807,19 @@
       ? thuLai(function () { return goiWeb({ loai: 'luuThiep', id: idHienTai, khoa: khoaSua, duLieu: d }); }, function () { trangThai('Đang thử lưu lại…'); })
       : api('/api/thiep/' + idHienTai, { method: 'PUT', body: JSON.stringify(d) });
     var nutL = [$('nut-luu'), $('nut-luu-duoi')].filter(Boolean), daGui = JSON.stringify(d);
-    if (ONLINE) { trangThai('Đang lưu…'); nutL.forEach(function (b) { dangTai(b, true); }); }
+    if (ONLINE) { loiLuu = ''; trangThai('Đang lưu…'); capNhatNutLuu(); nutL.forEach(function (b) { dangTai(b, true); }); }
     return gui.then(function () {
         trangThai('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
         // chỉ coi là đã lưu hết nếu không có thay đổi mới trong lúc đang gửi
         var hienTai = JSON.parse(JSON.stringify(duLieu)); hienTai.id = idHienTai;
-        if (JSON.stringify(hienTai) === daGui) coThayDoi = false;
+        if (JSON.stringify(hienTai) === daGui) { coThayDoi = false; try { localStorage.removeItem('nhap:' + idHienTai); } catch (e) {} }
         setTimeout(xemCanhBao, 900);
         if (ONLINE && !daLuuLanDau) { daLuuLanDau = true; setTimeout(function () { hoiTuDong('danh-gia'); }, 1500); }
       })
-      .catch(function (e) { trangThai('Chưa lưu được: ' + e.message, true); })
+      .catch(function (e) { loiLuu = e.message; trangThai('Chưa lưu được: ' + e.message, true); })
       .then(function () {
         dangLuu = false; nutL.forEach(function (b) { dangTai(b, false); }); capNhatNutLuu();
+        if (ONLINE && !loiLuu && !coThayDoi) baoDaLuu();
         if (canLuuLai) { trangThai('Đang chờ lưu…'); luu(); }
       });
   }
@@ -805,7 +920,7 @@
     var f = this.files[0]; this.value = ''; if (!f) return;
     f.text().then(function (t) {
       var d = JSON.parse(t);
-      if (coApi && idHienTai && !confirm('Thay nội dung thiệp "' + idHienTai + '" bằng nội dung file ' + f.name + '?')) return;
+      if ((coApi || ONLINE) && idHienTai && !confirm('Nội dung thiệp hiện tại sẽ được thay bằng nội dung trong file ' + f.name + '. Tiếp tục?')) return;
       duLieu = d; delete duLieu.id; dungForm(); thayDoi();
     }).catch(function () { alert('File không đúng định dạng JSON.'); });
   };
@@ -1057,6 +1172,9 @@
         .then(function (k) { kt = k; return docWeb('action=thiep&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa)); })
         .then(function (j) {
           idHienTai = id; khoaSua = khoa; duLieu = j.duLieu || {}; delete duLieu.id;
+          var nhap = null; try { nhap = JSON.parse(localStorage.getItem('nhap:' + id) || 'null'); } catch (e) {}
+          if (nhap && nhap.d && confirm('Có thay đổi chưa lưu từ lần sửa trước (' + new Date(nhap.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '). Khôi phục các thay đổi này?')) { duLieu = nhap.d; delete duLieu.id; var khoiPhuc = true; }
+          else { try { localStorage.removeItem('nhap:' + id); } catch (e) {} }
           goiHienTai = kt.goi !== undefined ? kt : null; daLuuLanDau = false; veGoi();
           if (Array.isArray(kt.mauAn)) cauHinhSP.mauAn = kt.mauAn;
           try { localStorage.setItem('tao-thiep:' + id, khoa); } catch (e) {}
@@ -1068,7 +1186,7 @@
           $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';
           if ($('nut-gop-y')) $('nut-gop-y').hidden = false;
           return taiDsNhac().then(function () {
-            dungForm(); guiXem(); coThayDoi = false; capNhatNutLuu(); if ($('nut-luu')) $('nut-luu').hidden = false; trangThai('Đã mở thiệp ' + id);
+            dungForm(); guiXem(); coThayDoi = !!khoiPhuc; capNhatNutLuu(); if ($('nut-luu')) $('nut-luu').hidden = false; trangThai(khoiPhuc ? 'Đã khôi phục thay đổi chưa lưu' : 'Đã mở thiệp');
             if (goiHienTai && goiHienTai.hetHanThu) setTimeout(function () { hoiTuDong('ly-do'); }, 900);
           });
         })

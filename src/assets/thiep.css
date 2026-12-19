@@ -1312,3 +1312,278 @@ body:has(.dai-thu) .nut-nhac { bottom: 62px; }
 [data-cuon]:not([data-cuon=khong]) .al-khung img { animation: al-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes al-zoom { from { scale: 1.12; } }
 @media (prefers-reduced-motion: reduce) { .tm-in, .al-khung img { animation: none !important; } }
+
+/* ===== Sửa theo soi mẫu 12/2026 — nhóm A (song-hy, do-do, song-hac, to-duyen, mai-lan) và phần chung ===== */
+/* Bìa: nội dung cao hơn màn hình thì cuộn được, không cắt mất nút Mở thiệp */
+.bia { display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain; }
+.bia-noi-dung { margin: auto 0; flex: none; }
+@media (max-height: 720px) {
+  .bia-noi-dung { padding-top: 22px; padding-bottom: 22px; }
+  .bia-nhan { margin-bottom: 10px; }
+  .bia-ten { font-size: calc(var(--co-ten) * var(--tl-ten) * .8); }
+  .bia-ngay { margin-top: 12px; }
+  .bia-khach { margin: 16px auto; padding: 10px 14px; }
+  .nut-mo { margin-top: 4px; }
+  [data-mau=song-hac] .bia-noi-dung { padding-top: 92px; }
+  [data-mau=song-hac] .tt-hac { width: 118px; top: 3%; }
+  [data-mau=song-hac] .tt-hac-trai { left: calc(50% - 122px); }
+  [data-mau=song-hac] .tt-trang { width: 104px; height: 104px; top: 5%; }
+  [data-mau=song-hac] .tt-may { width: 32%; bottom: 2%; opacity: .45; }
+  [data-mau=mai-lan] .bia-the, [data-mau=to-duyen] .bia-the { padding-top: 64px; padding-bottom: 48px; }
+}
+/* Ảnh người: khi phải cắt thì giữ phần trên (khuôn mặt), không cắt giữa */
+.dau-anh img, .pb-anh img, .hac-anh img, .to-anh img, .ml-khung img,
+.tg-anh img, .album-o img, .cf-o img { object-position: 50% 20%; }
+/* Tên dài: hai tên chồng ngay ngắn, "&" ở giữa; tránh chữ mồ côi */
+.dau-ten.ten-dai { flex-direction: column; align-items: center; gap: 0; line-height: 1.12; }
+.dau-ten.ten-dai em { margin: .02em 0 .06em; }
+.bia-ten span, .dau-ten span, .cuoi-ten, .cam-on, .tieu-de { text-wrap: balance; }
+.cuoi-ten { letter-spacing: .14em; }
+/* Nút nhạc nhỏ hơn trên điện thoại hẹp để bớt che chữ */
+@media (max-width: 400px) { .nut-nhac { width: 40px; height: 40px; right: 10px; } }
+/* mai-lan: cành mai chỉ ôm góc khung ảnh, không vắt qua mặt; bìa không chọc vào chữ */
+.dau-ml { padding-top: 58px; }
+.ml-khung-mai { left: -20%; top: -13%; width: 48%; }
+.ml-khung-lan { right: -18%; bottom: -9%; width: 40%; }
+.ml-khong-anh { width: min(60%, 280px); margin: 0 auto -10px; }
+[data-mau=mai-lan] .ml-goc-tren { left: -22px; top: -20px; width: 40%; }
+[data-mau=mai-lan] .bia-the { padding-top: 76px; }
+/* do-do: dấu sáp không đè tên khách; chữ không chìm vào nét kiến trúc */
+.bt-sap { top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; font-size: 1.4rem; }
+.bt-kinh-gui { bottom: 6%; left: 8%; right: 8%; }
+.bt-kinh-gui small { font-size: .6rem; margin-bottom: 2px; }
+.bt-kinh-gui strong { font-size: clamp(1rem, 4.6vw, 1.3rem); line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; }
+[data-mau=do-do] .dau-phong-bi { background-position: center bottom; padding-bottom: 48px; }
+[data-mau=do-do] .dau-phong-bi .dau-chu { text-shadow: 0 0 6px var(--giay), 0 0 2px var(--giay); }
+[data-mau=do-do] .dau-phong-bi .dau-cau, [data-mau=do-do] .dau-phong-bi .dau-ngay span { color: #6f4a44; }
+[data-mau=do-do] .cuoi { padding-bottom: 150px; }
+.hh-xoan { stroke: rgba(255,235,225,.42); stroke-width: 1; }
+@media (max-width: 400px) {
+  [data-mau=do-do] .loi-moi { margin: 0 10px; padding-left: 14px; padding-right: 14px; }
+  [data-mau=do-do] .hai-ho { gap: 10px; font-size: .86rem; }
+}
+[data-mau=do-do] .loi-moi .cho-trong { opacity: 1; }
+[data-mau=do-do] .loi-moi .kinh-moi-ten { font-weight: 600; }
+/* song-hy: 囍 lớn ở bìa nhạt hơn, hạ xuống dưới khối tên */
+.tt-hy { color: rgba(242,194,91,.06); top: 56%; }
+/* to-duyen: viền chỉ đỏ liền nét; tên co theo độ dài; album lẻ ảnh cuối vào giữa */
+.to-vong .chi { stroke-dasharray: 8; stroke-dashoffset: 8; animation-name: ve-chi-vong; }
+@keyframes ve-chi-vong { to { stroke-dashoffset: 0; } }
+.to-ten span { font-size: calc(3rem * var(--tl-ten) * var(--k-ten, 1)); max-width: 98%; }
+.al-polaroid .album-o:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
+/* song-hac, mai-lan: tiêu đề thẻ sự kiện đọc rõ ở cỡ nhỏ */
+[data-mau=song-hac] .the-sk h4, [data-mau=mai-lan] .the-sk h4 { font-family: 'Noto Serif', serif; font-weight: 600; }
+/* song-hac: hạc đầu đỏ có đuôi và cổ đen; mây liền khối cùng tông vàng */
+.hac-duoi { fill: #3a1a12; stroke: rgba(0,0,0,.25); stroke-width: .5; }
+.hac-co-den { fill: none; stroke: #3a1a12; stroke-width: 3.4; stroke-linecap: round; }
+.may-nen { stroke: #c9973f; stroke-width: 1; }
+.may-van { stroke: #b07a25; stroke-width: 1.5; opacity: 1; }
+
+/* ===== Sửa theo soi mẫu 12/2026 — nhóm C (hoa-pastel, linh-lan, vong-hoa, vuon-kinh) ===== */
+/* Bìa màn hình thấp: monogram, vòng hoa gọn lại để nút Mở thiệp nằm trong màn hình */
+@media (max-height: 720px) {
+  .bia-the { padding: 28px 22px 22px; }
+  .bia .mono { width: 86px; height: 86px; margin-bottom: 6px; }
+  .bia .vh-mono { width: 128px; margin-bottom: 4px; }
+  .bia .vh-mono span { font-size: 1.5rem; }
+}
+/* Ảnh: giữ phần trên (khuôn mặt) cho các khung riêng của nhóm C/D */
+.vh-anh img, .vk-khung img, .tm-in img { object-position: 50% 20%; }
+/* vuon-kinh: viền trong mảnh của khung vòm (song cửa chỉ còn ở chân cửa) */
+.kv-vien-trong { stroke: rgba(248,246,238,.75); stroke-width: 1.2; }
+/* Ảnh theo hướng thật (lớp do ganHuongAnh gắn): ảnh ngang dùng khung ngang, ảnh dọc ở chuyện tình dùng khung dọc */
+.dau-anh.anh-ngang img { aspect-ratio: 3 / 2; }
+.dau-anh.anh-vuong img { aspect-ratio: 1; }
+[data-mau=hoa-pastel] .dau-anh.anh-ngang img { border-radius: 50% 50% 20px 20px / 45% 45% 20px 20px; }
+[data-mau=linh-lan] .dau-anh.anh-ngang img { aspect-ratio: 4 / 3; border-radius: 50% 50% 14px 14px / 45% 45% 14px 14px; }
+.vk-khung.anh-ngang { aspect-ratio: 4 / 3.4; }
+.tg-khung.anh-doc img { aspect-ratio: 4 / 5; }
+/* Tên chữ ký (Ephesis, Great Vibes) khoảng trắng hẹp: giãn khoảng cách từ */
+[data-mau=linh-lan] :is(.bia-ten, .dau-ten, .in-ten, .nguoi strong, .kinh-moi-ten, .the-sk h4, .tieu-de, .cam-on),
+[data-mau=vong-hoa] :is(.bia-ten, .dau-ten, .nguoi strong, .kinh-moi-ten, .tieu-de, .cam-on) { word-spacing: .18em; }
+/* Monogram vòng nguyệt quế (linh-lan, xanh-reu): hai chữ đặt chéo, nét mảnh ngăn giữa, không chồng nhau */
+.mono-canh { fill: none; stroke: var(--nhan2); stroke-width: .8; stroke-linecap: round; }
+.mono-la, .mono-qua { fill: var(--nhan2); opacity: 1; }
+.mono-1, .mono-2 { font-size: 2.45rem; }
+.mono-1 { left: 25%; top: 21%; }
+.mono-2 { left: auto; right: 24%; top: auto; bottom: 21%; }
+.mono::after { content: ''; position: absolute; left: 50%; top: 26%; width: 1px; height: 48%; background: var(--nhan2); transform: rotate(28deg); }
+.bia .mono .mono-1, .bia .mono .mono-2 { font-size: 2.45rem; }
+@media (min-width: 600px) and (max-height: 860px) { .bia .mono .mono-1, .bia .mono .mono-2 { font-size: 1.9rem; } }
+@media (max-height: 720px) { .bia .mono .mono-1, .bia .mono .mono-2 { font-size: 1.78rem; } }
+/* vong-hoa: nhánh hoa góc nằm trong thẻ bìa, rõ nét */
+.vh-goc-the { position: absolute; width: 120px; pointer-events: none; z-index: 0; }
+.vh-goc-the .nhanh-hoa { width: 100%; display: block; }
+.vh-goc-the-tren { left: -30px; top: -34px; transform: rotate(-20deg); }
+.vh-goc-the-duoi { right: -30px; bottom: -30px; transform: rotate(160deg); }
+/* linh-lan: tên cha mẹ, địa chỉ, nơi tổ chức không viết hoa toàn bộ */
+[data-mau=linh-lan] .ho p { text-transform: none; font-size: .88rem; letter-spacing: 0; }
+[data-mau=linh-lan] .sk-noi { text-transform: none; font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+/* vong-hoa: số ngày to cùng tông hồng tím, không giành chỗ của tên */
+.vh-so { font-size: 3.2rem; color: #b896a3; opacity: .9; letter-spacing: .06em; }
+/* Tương phản dấu "&" và tiêu đề chuyện tình */
+[data-mau=vong-hoa] .bia-ten em, [data-mau=vong-hoa] .dau-ten em { color: #a88290; }
+[data-mau=vuon-kinh] .bia-ten em, [data-mau=vuon-kinh] .dau-ten em { color: #6f8a5f; font-size: .62em; }
+[data-mau=vong-hoa] .tg-uon-luon .tg-chu h4 { color: #9c6f80; }
+[data-mau=vong-hoa] .tg-chu .moc { background: #a88290; }
+/* hoa-pastel không ảnh bìa: cụm hoa thay ảnh */
+.dau-hoa-trong { width: 120px; margin: 36px auto 0; opacity: .9; }
+.dau-hoa-trong svg { width: 100%; display: block; }
+/* vuon-kinh: tên người và tên khách đọc rõ hơn */
+[data-mau=vuon-kinh] .nguoi strong { font-size: 2.5rem; font-weight: 400; }
+[data-mau=vuon-kinh] .kinh-moi-ten { font-size: 1.6rem; font-weight: 500; }
+
+/* ===== Sửa theo soi mẫu 12/2026 — nhóm D (vuon-xanh, xanh-reu, dem-sao, thu-moi) và phần chung ===== */
+/* vuon-xanh: cành lá bìa không che chữ khi màn hình thấp */
+@media (max-height: 720px) { .tt-la { width: 170px; } .tt-la1 { top: -18px; left: -36px; } .tt-la2 { bottom: -14px; } }
+/* Chuyện tình nhật ký: băng dính nhỏ, nằm trên viền trắng, không đè vào ảnh */
+.tg-nhat-ky .tg-anh::before { top: -16px; height: 20px; }
+/* thu-moi: hai ảnh in chồng ít hơn (không che mặt người bên phải), cành lily nằm sau ảnh */
+.tm-hai .tm-in-1 { left: 0; width: 56%; height: 70%; rotate: -5deg; }
+.tm-hai .tm-in-2 { right: 0; top: 25%; width: 52%; height: 68%; rotate: 4deg; }
+.tm-hoa { z-index: 0; }
+.tm-hoa-phai { right: -6px; top: -40px; }
+.ngan-tm-dau { margin: 18px 0 4px; }
+.ngan-tm .lily-ngang { width: 96px; height: 30px; }
+/* Album: ảnh ngang dùng khung ngang ở các kiểu lưới tự do */
+.al-so-le .album-o.anh-ngang img, .al-lech .album-o.anh-ngang img { aspect-ratio: 4 / 3; }
+.al-nghieng .album-o.anh-ngang { width: 88%; }
+.al-nghieng .album-o.anh-ngang img { aspect-ratio: 3 / 2; }
+/* Album trình chiếu: ảnh ngang hiện trọn, nền là chính ảnh đó làm mờ.
+   .cf-o giữ position: absolute (xoay 3D), chỉ .tr-o và .phim-o cần relative. */
+.tr-o.anh-ngang, .phim-o.anh-ngang { position: relative; }
+.tr-o.anh-ngang, .cf-o.anh-ngang, .phim-o.anh-ngang { overflow: hidden; background: #1d1b1a; }
+.tr-o.anh-ngang::before, .cf-o.anh-ngang::before, .phim-o.anh-ngang::before { content: ''; position: absolute; inset: -24px;
+  background: var(--nen) center / cover; filter: blur(18px) brightness(.8); }
+.tr-o.anh-ngang img, .cf-o.anh-ngang img, .phim-o.anh-ngang img { position: relative; object-fit: contain; object-position: 50% 50%; }
+/* Album lưới: ảnh ngang ở ô nhỏ cắt quanh giữa ảnh, đỡ mất người hai mép */
+.album-luoi.al-luoi .album-o.anh-ngang:not(:first-child) img { object-position: 50% 40%; }
+/* Album lệch / so le khi số ảnh lẻ: ảnh cuối trải ngang, không hở một cột */
+.al-lech .album-o.al-cuoi { grid-column: 1 / -1; }
+.al-lech .album-o.al-cuoi img { aspect-ratio: 3 / 2; }
+@media (max-width: 599px) {
+  .al-so-le .album-o:last-child:nth-child(odd) { column-span: all; }
+  .al-so-le .album-o:last-child:nth-child(odd) img { aspect-ratio: 16 / 9; }
+}
+/* Chuyện tình trục giữa trên điện thoại: bỏ trục chạy suốt (lộ ô nền đặc trên nền gradient), nối mốc bằng đoạn nét đứt */
+@media (max-width: 599px) {
+  .tg-truc-giua { gap: 0; }
+  .tg-truc-giua::before { display: none; }
+  .tg-truc-giua .tg-noi { display: block; justify-self: center; width: 0; height: 44px; margin: 10px 0; border-left: 1.5px dashed var(--nhan2); opacity: .55; }
+  .tg-truc-giua .tg-ket::before { content: ''; display: block; width: 0; height: 36px; margin: 10px auto; border-left: 1.5px dashed var(--nhan2); opacity: .55; }
+  .tg-truc-giua .tg-chu, .tg-truc-giua .tg-chu p, .tg-truc-giua .tg-muc.co-anh .tg-chu h4 { background: transparent; }
+  .tg-truc-giua .tg-nut { box-shadow: none; }
+}
+/* Chữ xuống dòng cân, không để một chữ trơ trọi */
+.bao-tin, .kinh-moi p, .ho p, .sk-dc, .sk-am, .sk-noi, .mo-ta, .dau-cau, .bia-khach strong, .kinh-moi-ten,
+.tg-chu h4, .tg-chu p, .nguoi strong, .the-sk h4, .cuoi p { text-wrap: balance; }
+[data-mau=xanh-reu] .sk-am { letter-spacing: .02em; font-size: .74rem; }
+/* vuon-xanh: đường phân cách nhánh lá đối xứng */
+.ngan-la svg { width: 150px; }
+/* thu-moi: ô nhập, nút chọn vuông góc như nút chính; hai nút sự kiện cùng một hàng */
+[data-mau=thu-moi] .bieu-mau input:not([type=radio]), [data-mau=thu-moi] .bieu-mau textarea, [data-mau=thu-moi] .cac-the span,
+[data-mau=thu-moi] .buoc-so, [data-mau=thu-moi] .nut-chep { border-radius: 2px; }
+[data-mau=thu-moi] .sk-nut { flex-wrap: nowrap; }
+[data-mau=thu-moi] .sk-nut .nut { flex: 1 1 0; padding: 10px 10px; letter-spacing: .12em; }
+/* thu-moi: dấu "&" và hoa bay đủ tương phản */
+[data-mau=thu-moi] .bia-ten em, [data-mau=thu-moi] .dau-ten em, [data-mau=thu-moi] .va { color: #9a8a6c; }
+[data-mau=thu-moi] { --bay1: #d9c7a8; --bay2: #cdb894; --bay3: #e6d8bd; }
+/* Hiệu ứng bay: nhạt và nhỏ hơn để bớt che chữ */
+.bay-la svg { opacity: .55; } .bay-hoa svg { opacity: .65; }
+@media (max-width: 599px) { .lop-bay .bay { width: min(var(--kt), 16px); height: min(var(--kt), 16px); } } /* --kt đặt inline từ JS nên chặn ở width/height */
+/* Trình xem ảnh: nút ‹ › đúng tâm (điện thoại: xuống đáy, không đè ảnh), có số thứ tự ảnh, khoá cuộn trang sau */
+.xa-truoc, .xa-sau { transform: translateY(-50%); }
+@media (max-width: 599px) { .xa-truoc, .xa-sau { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; } }
+.xem-anh::after { content: attr(data-so); position: absolute; top: 24px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.8); font: 500 .85rem/1 var(--font-chu); letter-spacing: .1em; }
+body:has(.xem-anh:not([hidden])) { overflow: hidden; }
+/* uon-luon: mốc bên phải canh phải cả đoạn văn */
+.tg-uon-luon .tg-phai .tg-chu p { text-align: right; }
+.tg-khung.anh-ngang img { aspect-ratio: 16 / 9; } /* ảnh rất ngang trong chuyện tình: khung ngang hơn, không mất người hai bên */
+/* text-wrap chỉ tác dụng trên khối: tên khách, tên người là thẻ inline nên đặt lên khối cha */
+.bia-khach, .nguoi, .kinh-moi { text-wrap: balance; }
+[data-mau=dem-sao] .dau-anh.anh-ngang img { border-radius: 50% 50% 8px 8px / 46% 46% 8px 8px; } /* vòm vẫn tròn trên ảnh ngang */
+
+/* ===== Sửa theo soi mẫu 12/2026 — nhóm B (co-dien, hien-dai, toi-gian, han-quoc, anh-lon) ===== */
+/* han-quoc: vòm bìa vẽ bằng giả phần tử của khối chữ nên luôn ôm nội dung (tên dài không tràn, nút nằm trong vòm) */
+[data-mau=han-quoc] .tt-vom { display: none; }
+[data-mau=han-quoc] .bia-noi-dung { width: min(86vw, 360px); padding: 72px 22px 40px; }
+[data-mau=han-quoc] .bia-noi-dung::before, [data-mau=han-quoc] .bia-noi-dung::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--nhan2); border-radius: 999px 999px 6px 6px; pointer-events: none; }
+[data-mau=han-quoc] .bia-noi-dung::after { inset: 8px; opacity: .5; }
+[data-mau=han-quoc] .bia-khach { margin: 20px auto; }
+@media (max-height: 720px) { [data-mau=han-quoc] .bia-noi-dung { padding: 56px 20px 28px; } }
+/* hien-dai, toi-gian: phông tên viết tay (data-ten-viet-tay do JS gắn) thì không ép in hoa */
+[data-ten-viet-tay][data-mau=hien-dai] .bia-ten, [data-ten-viet-tay][data-mau=hien-dai] .dau-ten, [data-ten-viet-tay][data-mau=hien-dai] .nguoi strong, [data-ten-viet-tay][data-mau=hien-dai] .cam-on,
+[data-ten-viet-tay][data-mau=toi-gian] .bia-ten, [data-ten-viet-tay][data-mau=toi-gian] .dau-ten, [data-ten-viet-tay][data-mau=toi-gian] .nguoi strong { text-transform: none; letter-spacing: 0; font-weight: 400; line-height: 1.15; }
+/* Co chữ tên theo độ dài (--tl-dai do JS đặt); toi-gian, hien-dai có cỡ riêng nên viết lại cùng hệ số */
+.bia-ten, .dau-ten { font-size: calc(var(--co-ten) * var(--tl-ten) * var(--tl-dai, 1)); }
+[data-mau=toi-gian] .bia-ten, [data-mau=toi-gian] .dau-ten { font-size: calc(2.3rem * var(--tl-ten) * var(--tl-dai, 1)); }
+[data-mau=hien-dai] .dau-ten { font-size: calc(3rem * var(--tl-ten) * var(--tl-dai, 1)); line-height: 1.04; }
+@media (max-height: 720px) { .bia-ten { font-size: calc(var(--co-ten) * var(--tl-ten) * var(--tl-dai, 1) * .8); } [data-mau=toi-gian] .bia-ten { font-size: calc(2.3rem * var(--tl-ten) * var(--tl-dai, 1) * .8); } }
+/* anh-lon: dòng ngày không nằm dưới nút nhạc; lớp tối đủ cho ảnh sáng; không ảnh bìa thì nền tối có chữ lồng */
+.al-khung { min-height: 78vh; min-height: 78svh; }
+.al-khung::after { background: linear-gradient(180deg, rgba(20,16,14,0) 30%, rgba(20,16,14,.38) 58%, rgba(20,16,14,.78) 100%); }
+.al-phu .dau-nhan, .al-ngay { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+.al-ngay { background: rgba(20,16,14,.22); }
+.al-phu .dau-ten { margin: 4px 0 12px; }
+.al-khung.al-trong { background: radial-gradient(120% 80% at 50% 20%, #6f5a49 0%, #3b2f28 60%, #2a221d 100%); }
+.al-mono { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); font: 400 6rem/1 var(--font-ten); color: rgba(255,255,255,.16); white-space: nowrap; }
+.al-mono i { font-size: .5em; font-style: normal; margin: 0 .1em; }
+/* Hoạ tiết nền chỉ ở hai lề thân thiệp và vành ngoài bìa, chừa cột chữ */
+[data-mau=han-quoc] .thiep::before, [data-mau=anh-lon] .thiep::before, [data-mau=toi-gian] .thiep::before {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 80%, #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 80%, #000 100%); }
+[data-mau=han-quoc] .bia-nen::before, [data-mau=anh-lon] .bia-nen::before, [data-mau=toi-gian] .bia-nen::before, [data-mau=hien-dai] .bia-nen::before {
+  -webkit-mask-image: radial-gradient(ellipse 62% 48% at 50% 50%, transparent 55%, #000 100%);
+          mask-image: radial-gradient(ellipse 62% 48% at 50% 50%, transparent 55%, #000 100%); }
+/* hien-dai: ô đếm ngược có lề trong; căn trái đồng bộ trong thẻ; góc vuông cho ô nhập, nút chọn */
+[data-mau=hien-dai] .dn-o div { padding: 12px 10px 10px; }
+[data-mau=hien-dai] .dn-o span { letter-spacing: .14em; font-size: .68rem; }
+[data-mau=hien-dai] .sk-gio2 { justify-content: flex-start; }
+[data-mau=hien-dai] .stk { justify-content: flex-start; }
+[data-mau=hien-dai] .the-qr img { margin-left: 0; border-radius: 0; }
+[data-mau=hien-dai] .cac-the span, [data-mau=hien-dai] .buoc-so, [data-mau=hien-dai] .nut-chep,
+[data-mau=hien-dai] .bieu-mau input:not([type=radio]), [data-mau=hien-dai] .bieu-mau select, [data-mau=hien-dai] .bieu-mau textarea { border-radius: 0; }
+/* Tương phản chữ phụ (≥ 4,5:1) và câu nói đầu thiệp */
+[data-mau=han-quoc] { --phu: #6b645a; }
+[data-mau=co-dien] { --phu: #6e5d46; }
+[data-mau=anh-lon] { --phu: #6e675f; }
+[data-mau=han-quoc] body { font-weight: 400; }
+[data-mau=han-quoc] .dau-cau, [data-mau=toi-gian] .dau-cau, [data-mau=anh-lon] .dau-cau { font-size: 1.12rem; color: var(--chu); opacity: .85; }
+[data-mau=toi-gian] .bia-ten em, [data-mau=toi-gian] .dau-ten em { color: #8f877b; }
+[data-mau=han-quoc] .bia-ten em, [data-mau=han-quoc] .dau-ten em { color: #a08c72; }
+/* Không ảnh bìa (nhánh phần đầu chung): khối chữ lồng thay ảnh */
+.dau-trong { display: grid; place-items: center; aspect-ratio: 5 / 3; margin: 24px 24px 0; border: 1px solid var(--vien); background: var(--o-nen); }
+.dau-trong span { font: 400 3.4rem/1 var(--font-ten); color: var(--nhan); }
+.dau-trong i { font-style: normal; font-size: .5em; color: var(--nhan2); margin: 0 .15em; }
+[data-mau=hien-dai] .dau-trong { margin: 0; aspect-ratio: 4 / 3; background: #161514; border: 0; }
+[data-mau=hien-dai] .dau-trong span { color: #f7f4f0; font-weight: 800; }
+[data-mau=hien-dai] .dau-trong i { color: #c2522d; }
+/* Nút nhạc mờ đi khi đang cuộn (lớp dang-cuon do JS gắn) */
+.nut-nhac { transition: opacity .35s ease, transform .35s ease; }
+.nut-nhac svg { width: 19px; height: 19px; }
+.nut-nhac.dang-cuon { opacity: .28; transform: scale(.86); }
+.ho-dc, .loi-chuc p { text-wrap: pretty; }
+/* Trục chuyện tình (màn rộng): không lộ chấm ở khe giữa tiêu đề và đoạn văn */
+.tg-truc-giua .tg-muc.co-anh .tg-chu h4 { margin: 12px auto 0; padding: 0 8px 6px; }
+/* toi-gian: ảnh album, chuyện tình bớt rực cho hợp ảnh đầu đen trắng; khung ảnh có viền mảnh */
+[data-mau=toi-gian] .tg-anh img, [data-mau=toi-gian] .album-o img { filter: saturate(.55) contrast(1.02); }
+[data-mau=toi-gian] .tg-truc-giua .tg-anh { background: #fff; box-shadow: none; border: 1px solid #e4e1dc; border-radius: 0; }
+/* co-dien: đường phân cách riêng */
+.ngan-cd { color: var(--nhan2); } .ngan-cd svg { width: 200px; }
+/* anh-lon: không lặp ngày dưới ảnh; tên viết tay giãn từ; album nghiêng đè nhau ít hơn */
+.dau-al .dau-ngay b { font-size: 0; padding: 0 4px; border: 0; }
+.dau-al .dau-ngay b::before { content: '•'; font-size: 1rem; color: var(--nhan2); }
+[data-mau=anh-lon] .nguoi strong, [data-mau=anh-lon] .bia-ten span, [data-mau=anh-lon] .dau-ten span, [data-mau=anh-lon] .tieu-de { word-spacing: .14em; }
+.al-nghieng .album-o + .album-o { margin-top: -7%; }
+
+/* ===== Album "Theo tỉ lệ ảnh": giữ đúng thứ tự, ảnh ngang/dọc tự xếp vừa hàng, gần như không cắt ===== */
+.album-luoi.al-tu-nhien { display: flex; flex-wrap: wrap; gap: 6px; }
+.album-luoi.al-tu-nhien::after { content: ''; flex: 999 1 0; } /* hàng cuối không bị kéo giãn */
+.album-luoi.al-tu-nhien .album-o { flex: calc(var(--r, .75) * 100) 1 calc(var(--r, .75) * 118px); aspect-ratio: var(--r, .75);
+  min-width: 0; grid-column: auto !important; grid-row: auto !important; position: relative; transform: none; width: auto; }
+.album-luoi.al-tu-nhien .album-o img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+
+/* ===== Vòng Hoa: ảnh ngang hiện trọn trong vòng tròn, phần trống phủ bằng chính ảnh làm mờ ===== */
+.vh-anh.anh-ngang { border-radius: 50%; overflow: hidden; background: #2a2224; }
+.vh-anh.anh-ngang::before { content: ''; position: absolute; inset: -20px; background: var(--nen) center / cover; filter: blur(14px) brightness(.85); }
+.vh-anh.anh-ngang img { position: relative; object-fit: contain; object-position: 50% 50%; border-radius: 0; background: transparent; }
