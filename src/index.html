@@ -726,13 +726,25 @@ try { if (!sessionStorage.getItem('daChao') && !matchMedia('(prefers-reduced-mot
 
   var luoi = document.getElementById('luoi-mau');
   luoi.innerHTML = (window.DS_MAU || []).map(function (m) {
-    return '<article class="the-mau"><a class="anh-mau" href="/mau/' + m.id + '/?khach=Qu%C3%BD%20kh%C3%A1ch" target="_blank" rel="noopener">' +
+    return '<article class="the-mau" data-id-mau="' + m.id + '"><a class="anh-mau" href="/mau/' + m.id + '/?khach=Qu%C3%BD%20kh%C3%A1ch" target="_blank" rel="noopener">' +
       '<img src="/assets/mau/' + m.id + '-bia.jpg" alt="Mẫu ' + m.ten + ' — bìa" loading="lazy">' +
       '<img src="/assets/mau/' + m.id + '-dau.jpg" alt="Mẫu ' + m.ten + ' — trang đầu" loading="lazy"></a>' +
       '<h3>' + m.ten + '</h3><p>' + (MO_TA[m.id] || '') + '</p>' +
       '<div class="hang-nut"><a class="nut nut-nho" href="/mau/' + m.id + '/?khach=Qu%C3%BD%20kh%C3%A1ch" target="_blank" rel="noopener">Xem mẫu</a>' +
       '<a class="nut nut-nho nut-vien" data-zalo data-mau="' + m.ten + '" href="#dat-hang">Chọn mẫu này</a></div></article>';
   }).join('');
+
+  /* mẫu cửa hàng đang ẩn (trang quản trị → Cấu hình): nhớ lần trước để không nháy, rồi hỏi máy chủ */
+  function anMau(ds) {
+    if (!Array.isArray(ds)) return;
+    luoi.querySelectorAll('[data-id-mau]').forEach(function (a) { a.style.display = ds.indexOf(a.getAttribute('data-id-mau')) >= 0 ? 'none' : ''; });
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  }
+  try { anMau(JSON.parse(localStorage.getItem('mau-an') || 'null')); } catch (e) {}
+  if (CH.apiUrl) fetch(CH.apiUrl + (CH.apiUrl.indexOf('?') < 0 ? '?' : '&') + 'action=cauHinhSP').then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok) return;
+    anMau(j.mauAn || []); try { localStorage.setItem('mau-an', JSON.stringify(j.mauAn || [])); } catch (e) {}
+  }).catch(function () {});
 
   var chon = { mau: '…', goi: 'gói: …' }, tin = document.getElementById('mau-tin');
   function capNhat() { tin.textContent = 'Tôi muốn đặt thiệp cưới online, mẫu: ' + chon.mau + ', ' + chon.goi + '.'; }

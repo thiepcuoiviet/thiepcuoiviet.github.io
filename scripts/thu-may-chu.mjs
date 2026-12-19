@@ -331,6 +331,55 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('xoaDongTheoId gom dòng đúng', g.xoaDongTheoId('RSVP', 2, 'x') === 4 && so.RSVP.slice(1).map((x) => x[2]).join('') === 'be', so.RSVP);
 }
 
+// ---------- cấu hình sản phẩm: ẩn mẫu, chức năng theo gói ----------
+console.log('— cấu hình sản phẩm');
+{
+  const { post, get, g, pr, maGoogle } = taoMoiTruong();
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
+  const qt = (viec, o) => post({ loai: 'quanTri', matKhau: 'matkhau123', viec, ...o });
+  let r = get({ action: 'cauHinhSP' });
+  kt('mặc định: không ẩn mẫu, mọi gói đủ chức năng', r.ok && r.mauAn.length === 0 && ['thu', 'co-ban', 'nang-cao', 'cao-cap'].every((k) => r.tinhNang[k].rsvp && r.tinhNang[k].album && r.tinhNang[k].soAnh === 0), r);
+  const ma = qt('capMa', { duLieu: { goi: 'co-ban', chuRe: 'An', coDau: 'Bình' } }).ma;
+  const t = post({ loai: 'taoThiep', maCuaHang: ma, mau: 'song-hy' });
+  kt('tạo thiệp gói Cơ Bản', t.ok, t);
+  const du = { mau: 'song-hy', chuRe: { ten: 'An' }, coDau: { ten: 'Bình' }, anh: { bia: 'b.jpg', album: ['1', '2', '3', '4', '5'] },
+    chuyenTinhYeu: [{ moc: '2020' }], rsvp: { bat: true }, luuBut: { bat: true }, mungCuoi: [{ ben: 'x' }], loiMungCuoi: 'y',
+    nhac: { src: 'https://youtu.be/abcdefghijk' }, giaoDien: { mauNhan: '#112233', fontTen: 'a', coChu: 'lon' } };
+  kt('lưu nội dung thiệp', post({ loai: 'luuThiep', id: t.id, khoa: t.khoa, duLieu: du }).ok);
+  r = qt('ds');
+  kt('quản trị: ds có cấu hình và danh sách chức năng', r.cauHinhSP && r.dsTinhNang.length === 7, r.dsTinhNang);
+  r = qt('luuCauHinhSP', { cauHinh: { mauAn: ['vuon-kinh', 'vuon-kinh', 'SAI MAU', 'song-hy'],
+    tinhNang: { 'co-ban': { album: true, soAnh: 3, chuyenTinh: false, rsvp: false, luuBut: false, mungCuoi: false, nhac: false, tuyChinh: false }, 'la': { rsvp: false } } } });
+  kt('lưu cấu hình: lọc mẫu trùng/sai, bỏ gói lạ', r.ok && r.cauHinh.mauAn.join() === 'vuon-kinh,song-hy' && !r.cauHinh.tinhNang.la && r.cauHinh.tinhNang['nang-cao'].rsvp, r.cauHinh);
+  kt('sai mật khẩu không lưu được cấu hình', !post({ loai: 'quanTri', matKhau: 'sai', viec: 'luuCauHinhSP', cauHinh: {} }).ok);
+  r = get({ action: 'thiep', id: t.id });
+  const x = r.duLieu;
+  kt('khách mời xem: ẩn phần gói không có, album còn 3 ảnh', x.anh.album.length === 3 && x.chuyenTinhYeu.length === 0 && x.rsvp.bat === false && x.luuBut.bat === false &&
+    x.mungCuoi.length === 0 && !x.loiMungCuoi && !x.nhac && !x.giaoDien.mauNhan && !x.giaoDien.fontTen && x.giaoDien.coChu === 'lon' && x.anh.bia === 'b.jpg', x);
+  r = get({ action: 'thiep', id: t.id, khoa: t.khoa });
+  kt('trang sửa thiệp (có mã sửa) vẫn nhận đủ nội dung', r.duLieu.anh.album.length === 5 && r.duLieu.rsvp.bat === true && r.duLieu.nhac, r.duLieu);
+  r = get({ action: 'kiemtra', id: t.id, khoa: t.khoa });
+  kt('kiểm tra mã sửa trả chức năng của gói và mẫu ẩn', r.tinhNang && r.tinhNang.rsvp === false && r.tinhNang.soAnh === 3 && r.mauAn.includes('vuon-kinh'), r);
+  r = post({ loai: 'rsvp', id: t.id, ten: 'Khách', thamDu: 'co' });
+  kt('gói tắt xác nhận tham dự: máy chủ không nhận', !r.ok && /xác nhận/.test(r.loi), r);
+  r = post({ loai: 'luubut', id: t.id, ten: 'Khách', loiChuc: 'Chúc mừng' });
+  kt('gói tắt sổ lưu bút: máy chủ không nhận', !r.ok, r);
+  kt('gói tắt sổ lưu bút: không trả lời chúc', get({ action: 'luubut', id: t.id }).duLieu.length === 0);
+  r = post({ loai: 'luuThiep', id: t.id, khoa: t.khoa, duLieu: { ...du, mau: 'vuon-kinh' } });
+  kt('không đổi sang mẫu đang ẩn', !r.ok && /không còn được cung cấp/.test(r.loi), r);
+  r = post({ loai: 'luuThiep', id: t.id, khoa: t.khoa, duLieu: du });
+  kt('thiệp đang dùng mẫu vừa ẩn vẫn lưu được', r.ok, r);
+  r = post({ loai: 'dungThu', token: maGoogle('moi@gmail.com'), chuRe: 'C', coDau: 'D', mau: 'vuon-kinh' });
+  kt('không tạo thiệp dùng thử bằng mẫu đang ẩn', !r.ok && /không còn được cung cấp/.test(r.loi), r);
+  const ma2 = qt('capMa', { duLieu: { goi: 'nang-cao' } }).ma;
+  r = post({ loai: 'taoThiep', maCuaHang: ma2, mau: 'vuon-kinh', chuRe: 'E', coDau: 'F' });
+  kt('không tạo thiệp bằng mã với mẫu đang ẩn', !r.ok && /không còn được cung cấp/.test(r.loi), r);
+  r = post({ loai: 'taoThiep', maCuaHang: ma2, mau: 'do-do', chuRe: 'E', coDau: 'F' });
+  kt('gói Nâng Cao vẫn đủ chức năng', r.ok && post({ loai: 'rsvp', id: r.id, ten: 'Khách', thamDu: 'co' }).ok, r);
+  qt('luuCauHinhSP', { cauHinh: {} });
+  kt('bật lại chức năng: nội dung cũ hiện lại', get({ action: 'thiep', id: t.id }).duLieu.anh.album.length === 5 && post({ loai: 'rsvp', id: t.id, ten: 'Khách', thamDu: 'co' }).ok);
+}
+
 console.log('— link webhook SePay');
 {
   const { g, pr } = taoMoiTruong();

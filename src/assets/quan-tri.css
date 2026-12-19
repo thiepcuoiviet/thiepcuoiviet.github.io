@@ -372,3 +372,10 @@ fieldset.dg-nhom legend::before { content: none; }
 .tt-han b { color: var(--nhan); font-variant-numeric: tabular-nums; }
 .tt-han small { display: block; margin-top: 2px; font-size: .78rem; color: var(--phu); }
 .tt-han.het { padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #6b1d17; }
+
+/* chức năng gói hiện tại không có (cấu hình ở trang quản trị cửa hàng) */
+.khoa-goi { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0; padding: 12px 14px; border: 1px dashed var(--vien, #e2d8d0); border-radius: 10px; background: rgba(0,0,0,.02); color: var(--phu, #6f625b); font-size: .88rem; line-height: 1.5; }
+.khoa-goi svg { flex: none; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.khoa-goi b { color: var(--chu, #2b2523); font-weight: 600; }
+.luoi2 > .khoa-goi { grid-column: 1 / -1; }
+fieldset.bi-khoa-goi legend { opacity: .7; }
