@@ -26,6 +26,7 @@
     <a class="nut" id="mo-thiep" href="#" target="_blank" rel="noopener">Xem thiệp</a>
     <details class="them"><summary class="nut" aria-label="Thêm thao tác">⋯</summary>
       <div class="menu">
+        <a href="#" id="mo-thiep-2" class="chi-dt" target="_blank" rel="noopener">Xem thiệp (mở tab mới)</a>
         <button type="button" id="nut-tai-json">Tải file JSON</button>
         <button type="button" id="nut-mo-json">Mở file JSON</button>
         <a href="/quan-ly/" id="link-ql" target="_blank" rel="noopener">Danh sách khách xác nhận, link mời theo tên</a>
@@ -43,12 +44,13 @@
   <div class="hang-nut"><a class="nut" href="/#bang-gia" target="_blank" rel="noopener">Bảng giá</a><button type="button" class="nut nut-chinh" id="nut-kich-hoat">Kích hoạt gói</button></div>
 </div>
 
-<div class="tab-dt" role="tablist"><button type="button" class="dang" data-tab="soan">Soạn</button><button type="button" data-tab="xem">Xem trước</button></div>
-
 <div class="khung">
   <nav class="muc-luc" id="muc-luc" aria-label="Các phần"></nav>
   <form id="form" class="cot-soan" autocomplete="off" onsubmit="return false"></form>
-  <aside class="cot-xem">
+  <aside class="cot-xem" id="cot-xem" aria-label="Xem trước thiệp">
+    <div class="xem-dau-dt"><button type="button" class="nut" id="dong-xem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Quay lại soạn</button><b>Xem trước</b></div>
+    <button type="button" class="phu-xem-nho" id="phong-xem" aria-label="Phóng to xem trước"></button>
+    <button type="button" class="an-xem-nho" id="an-xem" aria-label="Ẩn xem trước"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="xem-cc">
       <label><input type="checkbox" id="xem-bia"> Hiện bìa thiệp</label>
       <span id="link-dt"></span>

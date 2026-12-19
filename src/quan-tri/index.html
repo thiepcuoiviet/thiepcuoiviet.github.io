@@ -36,12 +36,13 @@
 <p class="bao" id="bao-khong-api" hidden>Bảng điều khiển cần chạy bằng <code>npm run dev</code> trên máy của bạn để lưu thiệp và tải ảnh, nhạc lên. Hiện chỉ xem trước và tải file JSON được.</p>
 <p class="bao" id="bao-demo" hidden>Đây là thiệp demo để thử (link /t/demo/). Trang xem mẫu và trang bán hàng dùng dữ liệu riêng trong <code>du-lieu/mau-trinh-bay.json</code>, không bị ảnh hưởng. Bấm <b>+ Thiệp mới</b> để làm thiệp cho khách.</p>
 
-<div class="tab-dt" role="tablist"><button type="button" class="dang" data-tab="soan">Soạn</button><button type="button" data-tab="xem">Xem trước</button></div>
-
 <div class="khung">
   <nav class="muc-luc" id="muc-luc" aria-label="Các phần"></nav>
   <form id="form" class="cot-soan" autocomplete="off" onsubmit="return false"></form>
-  <aside class="cot-xem">
+  <aside class="cot-xem" id="cot-xem" aria-label="Xem trước thiệp">
+    <div class="xem-dau-dt"><button type="button" class="nut" id="dong-xem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Quay lại soạn</button><b>Xem trước</b></div>
+    <button type="button" class="phu-xem-nho" id="phong-xem" aria-label="Phóng to xem trước"></button>
+    <button type="button" class="an-xem-nho" id="an-xem" aria-label="Ẩn xem trước"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="xem-cc">
       <label><input type="checkbox" id="xem-bia"> Hiện bìa thiệp</label>
       <span id="link-dt"></span>
