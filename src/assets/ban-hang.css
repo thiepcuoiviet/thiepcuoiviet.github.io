@@ -84,3 +84,4 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
   .nut-nho { min-height: 44px; }
   #hoi-dap summary { padding: 9px 0; margin: -9px 0; }
 }
+.chan-trang .ct-nguon { margin-top: 10px; font-size: .72rem; opacity: .7; } .chan-trang .ct-nguon a { color: inherit; }

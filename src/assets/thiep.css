@@ -1587,3 +1587,11 @@ body:has(.xem-anh:not([hidden])) { overflow: hidden; }
 .vh-anh.anh-ngang { border-radius: 50%; overflow: hidden; background: #2a2224; }
 .vh-anh.anh-ngang::before { content: ''; position: absolute; inset: -20px; background: var(--nen) center / cover; filter: blur(14px) brightness(.85); }
 .vh-anh.anh-ngang img { position: relative; object-fit: contain; object-position: 50% 50%; border-radius: 0; background: transparent; }
+
+/* ===== Thư Mời: cành linh lan Vecteezy (tỉ lệ cao ~0.46) ===== */
+.tm-hoa { width: 64px; }
+.tm-hoa-trai { left: -14px; bottom: -36px; }
+.tm-hoa-phai { right: -10px; top: -46px; rotate: 0deg; }
+.tm-hoa .lily, .tm-goc .lily { display: block; width: 100%; height: auto; }
+.tm-goc { width: 64px; }
+.ngan-tm .lily-ngang { width: 36px; height: 54px; color: #8f8168; }
