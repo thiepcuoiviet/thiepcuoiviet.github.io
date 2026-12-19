@@ -15,6 +15,8 @@ const GIA_GOOGLE = `window.google = { accounts: { id: {
   renderButton: function (el) { el.innerHTML = '<button type="button" class="nut" id="gg-gia">Tiếp tục với Google (giả lập)</button>';
     el.firstChild.onclick = function () { window.__ggCb({ credential: 'gia:' + (window.__ggEmail || 'khach.thu@gmail.com') }); }; },
   disableAutoSelect: function () {} } } };\n`;
+// mã băm thẻ chia sẻ: đổi tên/ngày/mẫu/ảnh thì đổi tên file ảnh thumbnail (Zalo/Facebook lấy ảnh mới)
+export const bamOG = (og) => createHash('sha256').update(JSON.stringify([og.t, og.m, og.a, og.mau])).digest('hex').slice(0, 10);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function build({ imLang = false } = {}) {
@@ -122,9 +124,10 @@ ${duLieu}
     for (const og of Array.isArray(ds) ? ds : []) {
       const id = String(og?.id || '');
       if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(id) || dsThiep.includes(id) || !og.t) continue;
-      const anh = /^https:\/\//.test(og.a || '') ? og.a : '/assets/chia-se-chung.jpg';
+      // ảnh thumbnail = ảnh chụp màn bìa của thiệp, do scripts/chup-chia-se.mjs tạo sau khi dựng
+      const anh = `/t/${id}/anh-${bamOG(og)}.jpg`;
       ghi(`t/${id}`, khung({ mau: dsMau.some((m) => m.id === og.mau) ? og.mau : undefined, chiaSe: { tieuDe: og.t, moTa: og.m, anh } },
-        { duongDan: `/t/${id}/`, taiOnline: true, anh1200: !/^https:/.test(anh) }));
+        { duongDan: `/t/${id}/`, taiOnline: true }));
       dsOnline.push(id);
     }
   }

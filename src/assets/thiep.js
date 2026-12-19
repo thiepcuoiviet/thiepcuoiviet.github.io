@@ -564,8 +564,7 @@
     var ds = cfg.mungCuoi || []; if (!ds.length) return '';
     return '<section class="phan mung-cuoi hien-dan"><h3 class="tieu-de">Hộp mừng cưới</h3>' +
       '<p class="mo-ta">' + esc(cfg.loiMungCuoi || 'Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi. Quý khách ở xa có thể gửi quà mừng qua tài khoản dưới đây.') + '</p>' +
-      '<button class="nut nut-vien" type="button" id="nut-mung" aria-expanded="false">Xem thông tin mừng cưới</button>' +
-      '<div class="ds-qr" id="ds-qr" hidden>' + ds.map(function (m) {
+      '<div class="ds-qr" id="ds-qr">' + ds.map(function (m) {
         return '<div class="the-qr"><h4>' + esc(m.ben) + '</h4>' +
           (m.anhQR ? '<img src="' + esc(m.anhQR) + '" alt="Mã QR chuyển khoản ' + esc(m.ben) + '" loading="lazy">' : '') +
           '<p>' + esc(m.nganHang) + '</p>' +
@@ -734,8 +733,8 @@
     app.innerHTML =
       (daMoThiep ? '' : phanBia(cfg, khach)) +
       '<main class="thiep">' + phanDau(cfg) + ngan(mau) + phanLoiMoi(cfg, khach) + ngan(mau) +
-      phanSuKien(cfg) + phanDemNguoc(cfg) + phanChuyenTinh(cfg) + phanAlbum(cfg) +
-      phanXacNhan(cfg, khach) + phanLuuBut(cfg) + phanMungCuoi(cfg) + phanNhacYT(cfg) + phanDsLoiChuc(cfg) + phanCuoi(cfg) + '</main>' +
+      phanSuKien(cfg) + phanDemNguoc(cfg) + phanChuyenTinh(cfg) + phanAlbum(cfg) + phanMungCuoi(cfg) +
+      phanXacNhan(cfg, khach) + phanLuuBut(cfg) + phanNhacYT(cfg) + phanDsLoiChuc(cfg) + phanCuoi(cfg) + '</main>' +
       (cfg.nhac && cfg.nhac.src ? '<button class="nut-nhac" id="nut-nhac" type="button" aria-label="Bật nhạc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(.6 .4)"><path d="M9 17V6.2l10-2V15"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></g></svg></button>' : '') +
       '<div class="xem-anh" id="xem-anh" hidden><button class="xa-dong" aria-label="Đóng">×</button><button class="xa-truoc" aria-label="Ảnh trước">‹</button><img alt=""><button class="xa-sau" aria-label="Ảnh sau">›</button></div>';
     ganSuKien(cfg);
@@ -952,12 +951,7 @@
     xa.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) hien(idx + (dx < 0 ? 1 : -1)); x0 = null; });
     document.onkeydown = function (e) { if (xa.hidden) return; if (e.key === 'Escape') xa.hidden = true; if (e.key === 'ArrowLeft') hien(idx - 1); if (e.key === 'ArrowRight') hien(idx + 1); };
 
-    // mừng cưới
-    var nm = document.getElementById('nut-mung');
-    if (nm) nm.addEventListener('click', function () {
-      var q = document.getElementById('ds-qr'); q.hidden = !q.hidden; nm.setAttribute('aria-expanded', String(!q.hidden));
-      nm.textContent = q.hidden ? 'Xem thông tin mừng cưới' : 'Ẩn thông tin mừng cưới';
-    });
+    // mừng cưới: thông tin tài khoản luôn hiện sẵn
     document.querySelectorAll('.nut-chep').forEach(function (b) {
       b.addEventListener('click', function () {
         var v = b.dataset.chep;
@@ -1000,7 +994,7 @@
 
   /* ---------- hiệu ứng khi kéo xuống / kéo lên ---------- */
   var ioCuon = null, huongCuon = 1, yTruoc = 0, cuonHien = 'mo-dan';
-  var CON = '.hai-ho .ho, .doi > *, .kinh-moi, .lich, .the-sk, .dn-o > div, .dong-tg li, .al-3d, .al-truot, .al-phim, .bieu-mau > *, .the-qr, #nut-mung, .tieu-de, .mo-ta';
+  var CON = '.hai-ho .ho, .doi > *, .kinh-moi, .lich, .the-sk, .dn-o > div, .dong-tg li, .al-3d, .al-truot, .al-phim, .bieu-mau > *, .the-qr, .tieu-de, .mo-ta';
   function hieuUngCuon(hu) {
     if (ioCuon) ioCuon.disconnect();
     cuonHien = GIAM_CHUYEN_DONG ? 'khong' : hu.cuon;

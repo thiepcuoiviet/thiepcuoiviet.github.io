@@ -46,6 +46,9 @@ jobs:
       - name: Dựng trang
         if: steps.doi.outputs.bo_qua != '1'
         run: node scripts/build.mjs
+      - name: Chụp màn bìa từng thiệp online làm ảnh chia sẻ
+        if: steps.doi.outputs.bo_qua != '1'
+        run: node scripts/chup-chia-se.mjs
       - uses: actions/upload-pages-artifact@v3
         if: steps.doi.outputs.bo_qua != '1'
         with:
