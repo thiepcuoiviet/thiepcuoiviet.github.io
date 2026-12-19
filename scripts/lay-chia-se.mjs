@@ -12,7 +12,7 @@ if (!api || !tk) { console.log('Bỏ qua trang chia sẻ: thiếu apiUrl hoặc 
 try {
   const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ loai: 'dsChiaSe', ghToken: tk }), redirect: 'follow' });
   const j = await r.json();
-  if (!j.ok || !Array.isArray(j.ds)) { console.log('Bỏ qua trang chia sẻ: ' + (j.loi || 'máy chủ trả lỗi')); process.exit(0); }
+  if (!j.ok || !Array.isArray(j.ds)) { console.log('Bỏ qua trang chia sẻ: ' + (j.loi || 'máy chủ trả lỗi') + ' (độ dài mã: ' + tk.length + ')'); process.exit(0); }
   j.ds.sort((a, b) => String(a.id).localeCompare(String(b.id)));
   writeFileSync(join(GOC, 'du-lieu', 'chia-se.json'), JSON.stringify(j.ds));
   console.log(`Đã lấy ${j.ds.length} thiệp online.`);

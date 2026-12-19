@@ -1320,7 +1320,8 @@ function bamNgan(s) {
 /* bản dựng GitHub Pages lấy danh sách thiệp để sinh trang chia sẻ; chỉ trả cho GITHUB_TOKEN của đúng kho cửa hàng */
 function dsChiaSe(d) {
   var tk = String(d.ghToken || '');
-  if (!/^[A-Za-z0-9_.-]{20,255}$/.test(tk)) return { ok: false, loi: 'Thiếu mã xác thực.' };
+  // chỉ chặn chuỗi rỗng/bất thường; việc xác thực thật do GitHub làm ở dưới (độ dài, dạng mã có thể đổi theo GitHub)
+  if (tk.length < 20 || tk.length > 4000 || /[\s"']/.test(tk)) return { ok: false, loi: 'Thiếu mã xác thực.' };
   var r = UrlFetchApp.fetch('https://api.github.com/installation/repositories', { muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
   var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
