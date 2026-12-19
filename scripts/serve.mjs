@@ -132,6 +132,10 @@ createServer(async (req, res) => {
     res.end(await readFile(f));
   } catch (e) {
     if (e && e.message) console.error(e.message);
-    if (!res.headersSent) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Không tìm thấy trang.'); }
+    if (res.headersSent) return;
+    // giống GitHub Pages: trang không có thì trả public/404.html (chuyển /t/<mã>/ sang /t/?id=<mã>)
+    const t404 = join(RA, '404.html');
+    if (existsSync(t404)) { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(await readFile(t404)); }
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Không tìm thấy trang.');
   }
 }).listen(PORT, () => console.log(`Đang chạy: http://localhost:${PORT}   Bảng điều khiển: http://localhost:${PORT}/quan-tri/   (Ctrl+C để dừng)`));

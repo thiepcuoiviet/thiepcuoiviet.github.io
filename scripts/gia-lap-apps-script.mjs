@@ -68,7 +68,7 @@ export function taoMoiTruong() {
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (pr.has(k) ? pr.get(k) : null), setProperty: (k, v) => pr.set(k, v), deleteProperty: (k) => pr.delete(k) }) },
     Utilities: {
-      DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
+      DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (_a, s) => [...createHash('sha256').update(String(s)).digest()].map((b) => (b > 127 ? b - 256 : b)),
       getUuid: () => randomUUID(), sleep() {}, formatDate: (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
       base64Decode: () => [], newBlob: () => ({})
@@ -81,6 +81,15 @@ export function taoMoiTruong() {
           const ok = tc && tc.headers && tc.headers.Authorization === 'Bearer SP-DUNG', ds = g.UrlFetchApp.gdSePay || [];
           const m = url.match(/details\/([^?]+)/), kq = !ok ? { status: 401, error: 'Sai khoá API' } : m ? { status: 200, transaction: ds.find((x) => String(x.id) === decodeURIComponent(m[1])) || null } : { status: 200, transactions: ds.slice().reverse() };
           return { getResponseCode: () => (ok ? 200 : 401), getContentText: () => JSON.stringify(kq) };
+        }
+        if (url.indexOf('https://api.github.com/') === 0) { // giả lập GitHub: xác thực GITHUB_TOKEN của Actions, gọi bản dựng
+          const tk = ((tc && tc.headers && tc.headers.Authorization) || '').replace('Bearer ', '');
+          if (/installation\/repositories$/.test(url)) {
+            const kho = tk === 'ghs_DUNGDUNGDUNGDUNGDUNG' ? 'thiepcuoiviet/thiepcuoiviet.github.io' : tk === 'ghs_KHACKHACKHACKHACKHAC' ? 'ke-xau/kho-khac' : '';
+            return { getResponseCode: () => (kho ? 200 : 401), getContentText: () => JSON.stringify(kho ? { repositories: [{ full_name: kho }] } : { message: 'Bad credentials' }) };
+          }
+          if (/\/dispatches$/.test(url)) { const ok = tk === 'github_pat_DUNG'; if (ok) g.UrlFetchApp.goiDung = (g.UrlFetchApp.goiDung || 0) + 1; return { getResponseCode: () => (ok ? 204 : 401), getContentText: () => '' }; }
+          return { getResponseCode: () => 404, getContentText: () => '{}' };
         }
         if (url.indexOf('https://api.telegram.org/bot') === 0) { // giả lập Telegram: ghi lại tin đã gửi
           const ok = /\/botTK-DUNG\//.test(url);

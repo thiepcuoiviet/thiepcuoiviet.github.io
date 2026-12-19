@@ -1180,7 +1180,7 @@
           try { localStorage.setItem('tao-thiep:' + id, khoa); } catch (e) {}
           history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id)); // không để mã sửa trên thanh địa chỉ
           if (hop.open) hop.close();
-          var xem = '/t/?id=' + encodeURIComponent(id);
+          var xem = '/t/' + encodeURIComponent(id) + '/'; // trang có ảnh, tên chia sẻ riêng; chưa dựng thì 404.html chuyển sang /t/?id=
           $('mo-thiep').href = xem; if ($('mo-thiep-2')) $('mo-thiep-2').href = xem;
           $('link-ql').href = '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
           $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';

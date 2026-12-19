@@ -5,6 +5,7 @@ node_modules/
 
 # DỮ LIỆU KHÁCH — không bao giờ đưa lên repo công khai (tên, địa chỉ, số tài khoản, ảnh cá nhân)
 du-lieu/thiep/*.json
+du-lieu/chia-se.json
 src/anh/*
 !src/anh/DOC-TRUOC.txt
 _goc/

@@ -262,7 +262,7 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   const thu = () => g.MailApp.thu, cuoi = () => thu()[thu().length - 1];
   const t = post({ loai: 'dungThu', token: maGoogle('khach.mail@gmail.com'), chuRe: 'Khang<b>', coDau: 'Hân' });
   kt('dùng thử: gửi email cho Gmail đăng nhập', thu().length === 1 && cuoi().to === 'khach.mail@gmail.com' && /dùng thử/.test(cuoi().subject) && cuoi().name === 'Thiệp Hỷ Online', cuoi() && cuoi().subject);
-  kt('email dùng thử có link sửa, link xem, hạn', cuoi().htmlBody.indexOf('/tao-thiep/?id=' + t.id + '&amp;khoa=' + t.khoa) > 0 && cuoi().htmlBody.indexOf('/t/?id=' + t.id) > 0 && /Hạn dùng thử/.test(cuoi().htmlBody) && /\d{2}\/\d{2}\/\d{4}/.test(cuoi().body));
+  kt('email dùng thử có link sửa, link xem, hạn', cuoi().htmlBody.indexOf('/tao-thiep/?id=' + t.id + '&amp;khoa=' + t.khoa) > 0 && cuoi().htmlBody.indexOf('/t/' + t.id + '/') > 0 && /Hạn dùng thử/.test(cuoi().htmlBody) && /\d{2}\/\d{2}\/\d{4}/.test(cuoi().body));
   kt('email chống chèn HTML từ tên', cuoi().htmlBody.indexOf('Khang<b>') < 0 && cuoi().htmlBody.indexOf('Khang&lt;b&gt;') > 0);
   kt('email có bản chữ thường', /Các bước tiếp theo:/.test(cuoi().body) && /Mở trang sửa thiệp: https/.test(cuoi().body));
   pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
@@ -391,6 +391,35 @@ console.log('— link webhook SePay');
   kt('URL_MAY_CHU hợp lệ được dùng', /AKfycbMoiMoi/.test(g.linkWebhookSePay()));
   pr.set('URL_MAY_CHU', 'https://evil.example/exec');
   kt('URL_MAY_CHU sai dạng bị bỏ qua', g.linkWebhookSePay().startsWith(g.URL_MAY_CHU_MAC_DINH));
+}
+
+console.log('— trang chia sẻ link riêng của từng thiệp');
+{
+  const { g, pr, post } = taoMoiTruong();
+  const og = g.ogCuaThiep({ mau: 'song-hac', chuRe: { ten: 'Việt An' }, coDau: { ten: 'Minh Hồng' }, anh: { bia: 'https://lh3.googleusercontent.com/d/abc' }, suKien: [{ thoiGian: '2027-01-20T11:00', chinh: true }] });
+  kt('tiêu đề, mô tả lấy theo tên trong thiệp', og.t === 'Thiệp mời cưới Việt An & Minh Hồng' && /Việt An & Minh Hồng ngày 20\.01\.2027\./.test(og.m) && og.a === 'https://lh3.googleusercontent.com/d/abc' && og.mau === 'song-hac', og);
+  const og2 = g.ogCuaThiep({ chuRe: { ten: 'A' }, coDau: { ten: 'B' }, anh: { bia: 'https://x/bia.jpg' }, chiaSe: { tieuDe: 'Tiêu đề riêng', moTa: 'Mô tả riêng', anh: 'https://x/cs.jpg' } });
+  kt('ưu tiên tiêu đề, mô tả, ảnh chia sẻ khách tự đặt', og2.t === 'Tiêu đề riêng' && og2.m === 'Mô tả riêng' && og2.a === 'https://x/cs.jpg', og2);
+  kt('ảnh đường dẫn tương đối bị bỏ', g.ogCuaThiep({ chuRe: { ten: 'A' }, coDau: { ten: 'B' }, anh: { bia: '/anh/x.jpg' } }).a === '');
+  kt('chưa có tên thì không sinh trang', g.ogCuaThiep({ chuRe: { ten: '' }, coDau: { ten: 'B' } }) === null);
+  const t = g.taoThiep('Việt An', 'Minh Hồng', 'song-hac', 'viet-an-minh-hong-1340', '', {});
+  kt('thiếu mã xác thực thì từ chối', post({ loai: 'dsChiaSe' }).ok === false);
+  kt('GITHUB_TOKEN của kho khác bị từ chối', post({ loai: 'dsChiaSe', ghToken: 'ghs_KHACKHACKHACKHACKHAC' }).ok === false);
+  kt('mã sai bị từ chối', post({ loai: 'dsChiaSe', ghToken: 'ghs_SAISAISAISAISAISAISAI' }).ok === false);
+  const ds = post({ loai: 'dsChiaSe', ghToken: 'ghs_DUNGDUNGDUNGDUNGDUNG' });
+  kt('GITHUB_TOKEN đúng kho nhận danh sách', ds.ok && ds.ds.some((x) => x.id === t.id && x.t === 'Thiệp mời cưới Việt An & Minh Hồng'), ds);
+  kt('danh sách không chứa mã sửa hay nội dung khác', ds.ds.every((x) => Object.keys(x).sort().join() === 'a,id,m,mau,t'), ds.ds[0]);
+  // gọi dựng lại khi lưu thiệp đổi tên/ảnh (chỉ khi có GH_TOKEN)
+  const luu = (du) => post({ loai: 'luuThiep', id: t.id, khoa: t.khoa, duLieu: du });
+  luu({ mau: 'song-hac', chuRe: { ten: 'Việt An' }, coDau: { ten: 'Minh Hồng' } });
+  kt('chưa đặt GitHub token thì không gọi', !g.UrlFetchApp.goiDung);
+  pr.set('GH_TOKEN', 'github_pat_DUNG');
+  luu({ mau: 'song-hac', chuRe: { ten: 'Việt An' }, coDau: { ten: 'Minh Hồng' } });
+  kt('lưu lần đầu gọi dựng lại', g.UrlFetchApp.goiDung === 1, g.UrlFetchApp.goiDung);
+  luu({ mau: 'song-hac', chuRe: { ten: 'Việt An' }, coDau: { ten: 'Minh Hồng' }, loiMoi: 'đổi nội dung khác' });
+  kt('đổi nội dung không liên quan thì không gọi lại', g.UrlFetchApp.goiDung === 1, g.UrlFetchApp.goiDung);
+  luu({ mau: 'song-hac', chuRe: { ten: 'Việt An' }, coDau: { ten: 'Minh Hồng' }, anh: { bia: 'https://lh3.googleusercontent.com/d/moi' } });
+  kt('đổi ảnh bìa thì gọi dựng lại', g.UrlFetchApp.goiDung === 2, g.UrlFetchApp.goiDung);
 }
 
 console.log((truot ? '✘' : '✔') + ' ' + dat + ' đạt, ' + truot + ' trượt');

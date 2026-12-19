@@ -1245,7 +1245,9 @@
 
   /* ---------- khởi động ---------- */
   var nguon = document.getElementById('du-lieu-thiep');
-  if (!nguon && !LA_XEM_TRUOC && qs.get('id')) taiOnline(qs.get('id'));
+  // thiệp online: /t/?id=<mã> hoặc /t/<mã>/ (trang chia sẻ riêng sinh lúc dựng, không nhúng nội dung)
+  var idOnline = qs.get('id') || ((location.pathname.match(/\/t\/([a-z0-9][a-z0-9-]{1,59})\/?$/) || [])[1]) || '';
+  if (!nguon && !LA_XEM_TRUOC && idOnline) taiOnline(idOnline);
   function taiOnline(id) { // thiệp khách tự làm ở /tao-thiep/, đọc từ máy chủ Apps Script
     var app = document.getElementById('app'), url = apiUrl({});
     function bao(s) { app.innerHTML = '<p class="bao-tai' + (/^Đang/.test(s) ? ' dang-tai' : '') + '">' + esc(s) + '</p>'; }

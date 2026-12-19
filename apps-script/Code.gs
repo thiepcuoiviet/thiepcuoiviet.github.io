@@ -102,6 +102,7 @@ function onOpen() {
     .addItem('Cài thông báo Telegram', 'caiTelegram')
     .addItem('Cài thanh toán online (SePay)', 'caiThanhToan')
     .addItem('Xem link webhook SePay', 'xemLinkWebhook')
+    .addItem('Cài cập nhật ảnh chia sẻ link (GitHub)', 'caiChiaSeGithub')
     .addItem('Gửi email mẫu cho tôi (xem thử, cấp quyền gửi email)', 'guiEmailMau')
     .addToUi();
 }
@@ -317,6 +318,7 @@ function xoaThiepNoiBo(id, lyDo) {
   // 2. dữ liệu trong Sheet quản lý
   var soXacNhan = xoaDongTheoId(TAB.RSVP, 2, id), soLoiChuc = xoaDongTheoId(TAB.LB, 2, id), soDanhGia = xoaDongTheoId(TAB.DG, 2, id);
   ql.deleteRow(dong.dong);
+  baoDungLaiChiaSe(id, null);
   var mk = maCuaThiep(id), maKhach = '';
   if (mk) {
     var sh = trang(TAB.MK), ghiChu = String(sh.getRange(mk.dong, 2).getValue() || '');
@@ -616,7 +618,7 @@ function khachTaoThiep(d) {
   bo.put('so-tao', String(soTao + 1), 3600);
   if (gmail) emailKichHoat(gmail, { id: t.id, khoa: t.khoa, ten: chuRe + ' & ' + coDau, tenGoi: mk && GOI[mk.goi] ? GOI[mk.goi] : '', han: mk ? mk.han : '', taoMoi: true });
   guiTelegram('Thiệp mới tạo bằng mã\nMã: ' + (mk ? nhap.toUpperCase() : 'mã cửa hàng') + (mk && GOI[mk.goi] ? ' (gói ' + GOI[mk.goi] + ')' : '') +
-    '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + (gmail ? '\nGmail: ' + gmail : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(t.id));
+    '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + (gmail ? '\nGmail: ' + gmail : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/' + encodeURIComponent(t.id) + '/');
   return { ok: true, id: t.id, khoa: t.khoa, coSheet: !!gmail && !t.loiChiaSe };
 }
 
@@ -631,7 +633,7 @@ function layLinkDongDangChon() {
 
 function hienLink(id, khoa) {
   var tao = DIA_CHI_WEB + '/tao-thiep/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
-  var xem = DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id);
+  var xem = DIA_CHI_WEB + '/t/' + encodeURIComponent(id) + '/';
   var ql = DIA_CHI_WEB + '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
   var ss = sheetRieng(id);
   var tinNhan = 'Link tạo và sửa thiệp của anh chị (giữ riêng, không gửi cho khách mời):\n' + tao +
@@ -763,7 +765,7 @@ function taoThiepDungThu(d) {
   bo.put('so-thu', String(soTao + 1), 3600);
   emailDungThu(gg.email, { id: t.id, khoa: t.khoa, ten: chuRe + ' & ' + coDau, hanThu: t.hanThu });
   guiTelegram('Thiệp dùng thử mới\nGmail: ' + gg.email + '\nCô dâu chú rể: ' + chuRe + ' & ' + coDau + '\nMã thiệp: ' + t.id +
-    '\nHết hạn dùng thử: ' + ngayVN(t.hanThu) + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(t.id));
+    '\nHết hạn dùng thử: ' + ngayVN(t.hanThu) + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/' + encodeURIComponent(t.id) + '/');
   return { ok: true, id: t.id, khoa: t.khoa, hanThu: ngayIso(t.hanThu), soNgayThu: SO_NGAY_THU };
 }
 /* khách nhập mã kích hoạt trong trang sửa thiệp: thiệp dùng thử thành thiệp theo gói của mã, giữ nguyên nội dung và link */
@@ -808,7 +810,7 @@ function kichHoatNoiBo(id, ma, nguon, thanhToan) {
   var tt = thongTinGoi({ goi: mk.goi || '' });
   if (gmail) emailKichHoat(gmail, { id: id, khoa: dong.khoa, ten: String(ql.getRange(dong.dong, 3).getValue() || id), tenGoi: tt.tenGoi, han: mk.han, thanhToan: thanhToan || null });
   guiTelegram('Kích hoạt gói ' + tt.tenGoi + (nguon ? ' (' + nguon + ')' : '') + '\nMã: ' + ma + '\nThiệp: ' + id + (gmail ? '\nGmail: ' + gmail : '') +
-    (mk.han ? '\nLưu trữ đến: ' + ngayVN(mk.han) : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id));
+    (mk.han ? '\nLưu trữ đến: ' + ngayVN(mk.han) : '') + '\nXem thiệp: ' + DIA_CHI_WEB + '/t/' + encodeURIComponent(id) + '/');
   return { ok: true, goi: tt.goi, tenGoi: tt.tenGoi, han: ngayIso(mk.han), coSheet: coSheet, tinhNang: tt.tinhNang };
 }
 /* ---------- email gửi khách (mẫu chuẩn, HTML kèm bản chữ thường) ---------- */
@@ -816,7 +818,7 @@ function tenCuaHang() { return PropertiesService.getScriptProperties().getProper
 function zaloCuaHang() { return String(PropertiesService.getScriptProperties().getProperty('ZALO_CUA_HANG') || ZALO_CUA_HANG).replace(/\D/g, ''); }
 function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function linkThiepCua(id, khoa) {
-  return { sua: DIA_CHI_WEB + '/tao-thiep/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa), xem: DIA_CHI_WEB + '/t/?id=' + encodeURIComponent(id),
+  return { sua: DIA_CHI_WEB + '/tao-thiep/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa), xem: DIA_CHI_WEB + '/t/' + encodeURIComponent(id) + '/',
     ql: DIA_CHI_WEB + '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa) };
 }
 /* o = { tieuDe, moDau: [đoạn], nut: [[chữ, link, chính?]], bang: [[nhãn, giá trị]], buoc: [chữ], luuY: [chữ] } */
@@ -1141,6 +1143,7 @@ function doPost(e) {
     if (d.loai === 'taoThiep') return traVe(khachTaoThiep(d));
     if (d.loai === 'quanTri') return traVe(xuLyQuanTri(d));
     if (d.loai === 'luuThiep' || d.loai === 'taiFile') return traVe(xuLyThiep(d, id));
+    if (d.loai === 'dsChiaSe') return traVe(dsChiaSe(d));
     if (d.loai === 'lienHe') return traVe(nhanLienHe(d));
     if (d.loai === 'dangNhapGoogle') return traVe(dangNhapGoogle(d));
     if (d.loai === 'dungThu') return traVe(taoThiepDungThu(d));
@@ -1203,6 +1206,7 @@ function xuLyThiep(d, id) {
     var sh = trang(TAB.QL), du = d.duLieu || {};
     var ten = du.chuRe && du.coDau ? chongCongThuc(cat((du.chuRe.ten || '') + ' & ' + (du.coDau.ten || ''), 90)) : sh.getRange(dong.dong, 3).getValue();
     sh.getRange(dong.dong, 3, 1, 4).setValues([[ten, sh.getRange(dong.dong, 4).getValue(), json, new Date()]]);
+    baoDungLaiChiaSe(id, du);
     return { ok: true };
   }
   // taiFile: ảnh, nhạc dạng base64
@@ -1283,4 +1287,87 @@ function doGet(e) {
     }
     return traVe({ ok: true, thongTin: 'Máy chủ thiệp cưới đang hoạt động.' });
   } catch (err) { return traVe({ ok: false, loi: String(err) }); }
+}
+
+/* ---------- trang chia sẻ link riêng cho từng thiệp ----------
+ * Zalo/Facebook không chạy JavaScript nên chỉ đọc được thẻ og: tĩnh. Bản dựng GitHub Pages (.github/workflows/deploy.yml)
+ * gọi loai 'dsChiaSe' (kèm GITHUB_TOKEN của chính lần chạy để chứng minh là kho của cửa hàng) để lấy tiêu đề, mô tả, ảnh
+ * của từng thiệp rồi sinh trang /t/<mã>/ có thẻ og: riêng. Lịch chạy định kỳ cập nhật thiệp mới; nếu đặt thêm GitHub token
+ * (menu "Cài cập nhật ảnh chia sẻ link") thì mỗi khi tên/ảnh chia sẻ đổi, trang được dựng lại ngay (khoảng 1–2 phút). */
+var GH_KHO_MAC_DINH = 'thiepcuoiviet/thiepcuoiviet.github.io';
+function ghKho() { return PropertiesService.getScriptProperties().getProperty('GH_KHO') || GH_KHO_MAC_DINH; }
+function ngayChinh(du) {
+  var sk = Array.isArray(du.suKien) ? du.suKien : [], s = sk.filter(function (x) { return x && x.chinh; })[0] || sk[0];
+  var m = s && /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s.thoiGian || ''));
+  return m ? m[3] + '.' + m[2] + '.' + m[1] : '';
+}
+function ogCuaThiep(du) {
+  du = du || {};
+  var cs = du.chiaSe || {}, re = cat((du.chuRe || {}).ten, 40), dau = cat((du.coDau || {}).ten, 40);
+  if (!cs.tieuDe && !(re && dau)) return null;
+  var ngay = ngayChinh(du), anh = String(cs.anh || (du.anh || {}).bia || '');
+  if (anh && !/^https:\/\//.test(anh)) anh = ''; // chỉ nhận ảnh đã tải lên (link tuyệt đối)
+  return {
+    t: cat(cs.tieuDe || ('Thiệp mời cưới ' + re + ' & ' + dau), 120),
+    m: cat(cs.moTa || ('Trân trọng kính mời quý khách tới dự lễ thành hôn của ' + re + ' & ' + dau + (ngay ? ' ngày ' + ngay : '') + '.'), 200),
+    a: cat(anh, 300), mau: /^[a-z-]{2,20}$/.test(du.mau || '') ? du.mau : ''
+  };
+}
+function bamNgan(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, s, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('').slice(0, 16);
+}
+/* bản dựng GitHub Pages lấy danh sách thiệp để sinh trang chia sẻ; chỉ trả cho GITHUB_TOKEN của đúng kho cửa hàng */
+function dsChiaSe(d) {
+  var tk = String(d.ghToken || '');
+  if (!/^[A-Za-z0-9_.-]{20,255}$/.test(tk)) return { ok: false, loi: 'Thiếu mã xác thực.' };
+  var r = UrlFetchApp.fetch('https://api.github.com/installation/repositories', { muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  var kho = ghKho().toLowerCase();
+  if (r.getResponseCode() !== 200 || !(j.repositories || []).some(function (x) { return String(x.full_name).toLowerCase() === kho; }))
+    return { ok: false, loi: 'Mã xác thực không hợp lệ.' };
+  var sh = trang(TAB.QL), n = sh.getLastRow(), ds = [];
+  if (n < 2) return { ok: true, ds: ds };
+  var ma = sh.getRange(2, 1, n - 1, 1).getValues(), nd = sh.getRange(2, C_DU_LIEU, n - 1, 1).getValues();
+  for (var i = 0; i < ma.length; i++) {
+    var id = String(ma[i][0] || '').trim();
+    if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(id)) continue;
+    var du = null; try { du = JSON.parse(nd[i][0] || 'null'); } catch (e) {}
+    var og = ogCuaThiep(du);
+    if (og) { og.id = id; ds.push(og); }
+  }
+  return { ok: true, ds: ds };
+}
+/* gọi lại bản dựng khi tên/ảnh chia sẻ của thiệp đổi (cần GitHub token có quyền Contents: Read and write với kho) */
+function baoDungLaiChiaSe(id, du) {
+  try {
+    var pr = PropertiesService.getScriptProperties(), tk = pr.getProperty('GH_TOKEN');
+    if (!tk) return;
+    var og = du === null ? null : ogCuaThiep(du), khoa = 'OG_' + id, h = og ? bamNgan(JSON.stringify(og)) : '';
+    if ((pr.getProperty(khoa) || '') === h) return;
+    var r = UrlFetchApp.fetch('https://api.github.com/repos/' + ghKho() + '/dispatches', { method: 'post', muteHttpExceptions: true,
+      contentType: 'application/json', payload: JSON.stringify({ event_type: 'chia-se' }),
+      headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (r.getResponseCode() === 204) { if (h) pr.setProperty(khoa, h); else pr.deleteProperty(khoa); }
+    else console.warn('Không gọi được bản dựng GitHub: ' + r.getResponseCode());
+  } catch (e) { console.warn('Không gọi được bản dựng GitHub: ' + e); }
+}
+function caiChiaSeGithub() {
+  var ui = SpreadsheetApp.getUi(), pr = PropertiesService.getScriptProperties();
+  var r = ui.prompt('Cài cập nhật ảnh chia sẻ link',
+    'Khi gửi link thiệp qua Zalo/Facebook, tên và ảnh hiện theo từng thiệp. Trang chia sẻ tự cập nhật định kỳ (khoảng 15 phút);\n' +
+    'dán GitHub token để cập nhật ngay sau khi khách lưu thiệp (khoảng 1–2 phút).\n\n' +
+    'Tạo token: github.com → Settings → Developer settings → Fine-grained tokens → Generate new token;\n' +
+    'Repository access: chỉ kho ' + ghKho() + '; Permissions: Contents = Read and write.\n\n' +
+    'Dán token (để trống rồi bấm OK để tắt):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var tk = String(r.getResponseText() || '').trim();
+  if (!tk) { pr.deleteProperty('GH_TOKEN'); ui.alert('Đã tắt cập nhật ngay. Trang chia sẻ vẫn tự cập nhật định kỳ.'); return; }
+  var kq = UrlFetchApp.fetch('https://api.github.com/repos/' + ghKho() + '/dispatches', { method: 'post', muteHttpExceptions: true,
+    contentType: 'application/json', payload: JSON.stringify({ event_type: 'chia-se' }),
+    headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  if (kq.getResponseCode() !== 204) { ui.alert('Token không dùng được với kho ' + ghKho() + ' (mã lỗi ' + kq.getResponseCode() + '). Kiểm tra lại quyền Contents: Read and write.'); return; }
+  pr.setProperty('GH_TOKEN', tk);
+  ui.alert('Đã lưu. Trang chia sẻ của mọi thiệp đang được dựng lại, khoảng 1–2 phút nữa có hiệu lực.');
 }

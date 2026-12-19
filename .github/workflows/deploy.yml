@@ -1,17 +1,23 @@
 # Tự dựng và đưa trang bán hàng, các mẫu thiệp và trang tạo thiệp lên GitHub Pages mỗi khi đẩy code lên nhánh main.
 # Bật một lần: repo → Settings → Pages → Build and deployment → Source: GitHub Actions.
+# Ngoài ra dựng lại định kỳ và khi Apps Script báo (repository_dispatch "chia-se") để trang chia sẻ link /t/<mã>/
+# của thiệp khách tự làm có đúng tên, ảnh khi gửi qua Zalo/Facebook.
 name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [chia-se]
+  schedule:
+    - cron: '*/15 * * * *'
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # lần chạy định kỳ không huỷ lần đang đưa code mới lên
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,18 +26,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Dựng trang
+      - name: Địa chỉ trang
         # kho tên <tài khoản>.github.io chạy ở gốc tên miền; kho khác chạy trong thư mục /<tên kho>
+        # (lần chạy định kỳ không có github.event.repository nên lấy từ GITHUB_REPOSITORY)
         run: |
-          KHO="${{ github.event.repository.name }}"; CHU="${{ github.repository_owner }}"
-          if [ "$KHO" = "${CHU,,}.github.io" ]; then export DUONG_DAN_GOC=""; export DIA_CHI_WEB="https://$KHO";
-          else export DUONG_DAN_GOC="/$KHO"; export DIA_CHI_WEB="https://${CHU,,}.github.io/$KHO"; fi
-          node scripts/build.mjs
+          KHO="${GITHUB_REPOSITORY#*/}"; CHU="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ "${KHO,,}" = "$CHU.github.io" ]; then echo "DUONG_DAN_GOC=" >> "$GITHUB_ENV"; echo "DIA_CHI_WEB=https://${KHO,,}" >> "$GITHUB_ENV";
+          else echo "DUONG_DAN_GOC=/$KHO" >> "$GITHUB_ENV"; echo "DIA_CHI_WEB=https://$CHU.github.io/$KHO" >> "$GITHUB_ENV"; fi
+      - name: Lấy thông tin chia sẻ của thiệp online
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/lay-chia-se.mjs
+      - name: Kiểm tra có gì đổi (lần chạy định kỳ)
+        id: doi
+        run: |
+          MOI=$( [ -f du-lieu/chia-se.json ] && sha256sum du-lieu/chia-se.json | cut -c1-16 || echo khong )
+          CU=$(curl -fsS "$DIA_CHI_WEB/assets/chia-se.ver" 2>/dev/null || true)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$MOI" = "$CU" ]; then echo "bo_qua=1" >> "$GITHUB_OUTPUT"; echo "Không có thiệp mới, bỏ qua."; fi
+      - name: Dựng trang
+        if: steps.doi.outputs.bo_qua != '1'
+        run: node scripts/build.mjs
       - uses: actions/upload-pages-artifact@v3
+        if: steps.doi.outputs.bo_qua != '1'
         with:
           path: public
+    outputs:
+      bo_qua: ${{ steps.doi.outputs.bo_qua }}
   deploy:
     needs: build
+    if: needs.build.outputs.bo_qua != '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

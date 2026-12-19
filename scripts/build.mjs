@@ -2,6 +2,7 @@
 //   node scripts/build.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,7 +42,7 @@ export function build({ imLang = false } = {}) {
     (process.env.GIA_GOOGLE ? GIA_GOOGLE : ''));
 
   const v = Date.now().toString(36); // chống cache khi cập nhật
-  function khung(cfg, { duongDan, anTimKiem = true, xemTruoc = false, taiOnline = false } = {}) {
+  function khung(cfg, { duongDan, anTimKiem = true, xemTruoc = false, taiOnline = false, anh1200 = true } = {}) {
     const cs = cfg?.chiaSe || {};
     const tieuDe = cs.tieuDe || (cfg && cfg.chuRe ? `Thiệp mời cưới ${cfg.chuRe?.ten} & ${cfg.coDau?.ten}` : 'Xem trước thiệp');
     const moTa = cs.moTa || 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.';
@@ -57,7 +58,7 @@ export function build({ imLang = false } = {}) {
 ${anTimKiem ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta property="og:type" content="website">
 <meta property="og:title" content="${esc(tieuDe)}">
 <meta property="og:description" content="${esc(moTa)}">
-${anh ? `<meta property="og:image" content="${esc(anh)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n` : ''}${duongDan ? `<meta property="og:url" content="${esc(web + duongDan)}">\n` : ''}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${anh ? `<meta property="og:image" content="${esc(anh)}">\n${anh1200 ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : ''}<meta name="twitter:card" content="summary_large_image">\n` : ''}${duongDan ? `<meta property="og:url" content="${esc(web + duongDan)}">\n` : ''}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
 <link rel="stylesheet" href="/assets/thiep.css?v=${v}">
 </head>
@@ -107,12 +108,46 @@ ${duLieu}
   writeFileSync(join(RA, 'assets', 'demo', 'thiep-demo.json'), JSON.stringify(demo, null, 2));
   for (const m of dsMau) ghi(`mau/${m.id}`, khung({ ...demo, mau: m.id }, { duongDan: `/mau/${m.id}/` }));
   ghi('xem-truoc', khung(null, { xemTruoc: true }));
-  ghi('t', khung({ chiaSe: { tieuDe: 'Thiệp mời cưới', moTa: 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.', anh: '/assets/demo/chia-se.jpg' } }, { duongDan: '/t/', taiOnline: true }));
+  // trang chung /t/?id=<mã> (link cũ): Zalo/Facebook chỉ đọc thẻ tĩnh nên dùng ảnh trung tính, không có tên cô dâu chú rể
+  const ogChung = { chiaSe: { tieuDe: 'Thiệp mời cưới', moTa: 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.', anh: '/assets/chia-se-chung.jpg' } };
+  ghi('t', khung(ogChung, { duongDan: '/t/', taiOnline: true }));
+
+  // thiệp khách tự làm online: trang /t/<mã>/ có thẻ chia sẻ riêng (tên, ảnh), nội dung vẫn đọc từ máy chủ khi mở.
+  // Danh sách do bản dựng GitHub Actions lấy từ Apps Script ghi vào du-lieu/chia-se.json (không commit).
+  const dsOnline = [];
+  const fileCS = join(DL, 'chia-se.json');
+  if (existsSync(fileCS)) {
+    let ds = [];
+    try { ds = docJson(fileCS); } catch (e) { canhBao.push(`chia-se.json lỗi cú pháp — ${e.message}`); }
+    for (const og of Array.isArray(ds) ? ds : []) {
+      const id = String(og?.id || '');
+      if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(id) || dsThiep.includes(id) || !og.t) continue;
+      const anh = /^https:\/\//.test(og.a || '') ? og.a : '/assets/chia-se-chung.jpg';
+      ghi(`t/${id}`, khung({ mau: dsMau.some((m) => m.id === og.mau) ? og.mau : undefined, chiaSe: { tieuDe: og.t, moTa: og.m, anh } },
+        { duongDan: `/t/${id}/`, taiOnline: true, anh1200: !/^https:/.test(anh) }));
+      dsOnline.push(id);
+    }
+  }
+  // dấu vết danh sách để bản dựng định kỳ bỏ qua khi không có gì đổi (chỉ là chuỗi băm, không chứa dữ liệu thiệp)
+  writeFileSync(join(RA, 'assets', 'chia-se.ver'), existsSync(fileCS) ? createHash('sha256').update(readFileSync(fileCS)).digest('hex').slice(0, 16) : 'khong');
+  // link /t/<mã>/ chưa có trang riêng (thiệp vừa tạo, bản dựng chưa chạy): chuyển sang /t/?id=<mã>
+  writeFileSync(join(RA, '404.html'), `<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiệp mời cưới</title><meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Thiệp mời cưới"><meta property="og:description" content="Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.">
+<meta property="og:image" content="${esc(tuyetDoi('/assets/chia-se-chung.jpg'))}">
+<script>(function () {
+  var goc = ${JSON.stringify(GOC_WEB)}, m = location.pathname.slice(goc.length).match(/^\\/t\\/([a-z0-9][a-z0-9-]{1,59})\\/?$/);
+  if (m) location.replace(goc + '/t/?id=' + m[1] + (location.search ? '&' + location.search.slice(1) : '') + location.hash);
+})();</script>
+<style>body{font:16px/1.5 system-ui,sans-serif;color:#444;text-align:center;padding:15vh 16px}a{color:#a0526b}</style>
+</head><body><p>Không tìm thấy trang.</p><p><a href="${GOC_WEB}/">Về trang chủ</a></p></body></html>
+`);
 
   if (GOC_WEB) themGocWeb(RA, GOC_WEB);
   writeFileSync(join(RA, 'robots.txt'), 'User-agent: *\nDisallow: /t/\nDisallow: /quan-ly/\nDisallow: /xem-truoc/\nDisallow: /soan-thiep/\nDisallow: /tao-thiep/\n');
   if (!imLang) {
-    console.log(`Đã dựng ${dsThiep.length} thiệp (${dsThiep.join(', ')}) + ${dsMau.length} trang mẫu vào public/`);
+    console.log(`Đã dựng ${dsThiep.length} thiệp (${dsThiep.join(', ')}) + ${dsOnline.length} trang chia sẻ thiệp online + ${dsMau.length} trang mẫu vào public/`);
     canhBao.forEach((c) => console.warn('  ⚠ ' + c));
   }
   return canhBao;
