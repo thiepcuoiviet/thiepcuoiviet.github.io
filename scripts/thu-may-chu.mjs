@@ -331,5 +331,18 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('xoaDongTheoId gom dòng đúng', g.xoaDongTheoId('RSVP', 2, 'x') === 4 && so.RSVP.slice(1).map((x) => x[2]).join('') === 'be', so.RSVP);
 }
 
+console.log('— link webhook SePay');
+{
+  const { g, pr } = taoMoiTruong();
+  kt('chưa có khoá webhook thì không có link', g.linkWebhookSePay() === '');
+  pr.set('TT_KHOA_WEBHOOK', 'khoaThu123');
+  const l = g.linkWebhookSePay();
+  kt('link webhook dùng deployment chính, không dùng getService().getUrl()', l === g.URL_MAY_CHU_MAC_DINH + '?nguon=sepay&k=khoaThu123' && !/\/GIA\//.test(l), l);
+  pr.set('URL_MAY_CHU', 'https://script.google.com/macros/s/AKfycbMoiMoiMoiMoiMoiMoi123/exec');
+  kt('URL_MAY_CHU hợp lệ được dùng', /AKfycbMoiMoi/.test(g.linkWebhookSePay()));
+  pr.set('URL_MAY_CHU', 'https://evil.example/exec');
+  kt('URL_MAY_CHU sai dạng bị bỏ qua', g.linkWebhookSePay().startsWith(g.URL_MAY_CHU_MAC_DINH));
+}
+
 console.log((truot ? '✘' : '✔') + ' ' + dat + ' đạt, ' + truot + ' trượt');
 process.exit(truot ? 1 : 0);

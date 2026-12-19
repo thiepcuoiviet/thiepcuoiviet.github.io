@@ -101,6 +101,7 @@ function onOpen() {
     .addItem('Đặt mật khẩu trang quản trị cửa hàng', 'datMatKhauQuanTri')
     .addItem('Cài thông báo Telegram', 'caiTelegram')
     .addItem('Cài thanh toán online (SePay)', 'caiThanhToan')
+    .addItem('Xem link webhook SePay', 'xemLinkWebhook')
     .addItem('Gửi email mẫu cho tôi (xem thử, cấp quyền gửi email)', 'guiEmailMau')
     .addToUi();
 }
@@ -863,12 +864,32 @@ function caiThanhToan() { // menu: ngân hàng, số tài khoản, chủ tài kh
   if (!kt.ok) { ui.alert('Khoá API SePay không dùng được: ' + kt.loi); return; }
   pr.setProperty('TT_BANK', bank.toUpperCase()); pr.setProperty('TT_STK', stk); pr.setProperty('TT_CHU', cat(khongDauHoa(chu), 50)); pr.setProperty('SEPAY_TOKEN', tk);
   if (!pr.getProperty('TT_KHOA_WEBHOOK')) pr.setProperty('TT_KHOA_WEBHOOK', maNgauNhien(24));
-  var url = ScriptApp.getService().getUrl() + '?nguon=sepay&k=' + pr.getProperty('TT_KHOA_WEBHOOK');
+  var url = linkWebhookSePay();
   var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p><b>Đã bật thanh toán online.</b></p>' +
     '<p>Bước cuối: vào my.sepay.vn → Tích hợp WebHooks → Thêm webhook, sự kiện "Có tiền vào", dán link dưới đây vào ô "Gọi đến URL", kiểu chứng thực "Không chứng thực":</p>' +
     '<textarea style="width:100%;height:90px" onclick="this.select()">' + url + '</textarea>' +
     '<p style="color:#666">Không có webhook thì trang thanh toán vẫn tự kiểm tra mỗi vài giây, chỉ chậm hơn một chút.</p></div>').setWidth(520).setHeight(300);
   ui.showModalDialog(html, 'Thanh toán online');
+}
+/* Link máy chủ đang chạy (deployment chính, giống apiUrl trong du-lieu/cau-hinh.json). Không dùng ScriptApp.getService().getUrl():
+   chạy từ menu Google Sheet nó trả về mã máy chủ khác, link /exec đó báo 404 nên SePay không gọi được webhook.
+   Đổi deployment thì sửa hằng số này, hoặc đặt thuộc tính URL_MAY_CHU trong Project Settings → Script properties. */
+var URL_MAY_CHU_MAC_DINH = 'https://script.google.com/macros/s/AKfycbxvSLl0nnDswb0zh5WKlrK55GjMLg5VoX3skb--Hxwf4GgboyVB7SAk611WhJ4mQyVBow/exec';
+var MAU_URL_MAY_CHU = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+function urlMayChu() {
+  var u = String(PropertiesService.getScriptProperties().getProperty('URL_MAY_CHU') || '').trim();
+  return MAU_URL_MAY_CHU.test(u) ? u : URL_MAY_CHU_MAC_DINH;
+}
+function linkWebhookSePay() {
+  var k = PropertiesService.getScriptProperties().getProperty('TT_KHOA_WEBHOOK');
+  return k ? urlMayChu() + '?nguon=sepay&k=' + k : '';
+}
+function xemLinkWebhook() { // menu: hiện lại link webhook SePay đúng, không phải nhập lại thông tin thanh toán
+  var ui = SpreadsheetApp.getUi(), url = linkWebhookSePay();
+  if (!url) { ui.alert('Chưa cài thanh toán online. Chọn menu "Cài thanh toán online (SePay)" trước.'); return; }
+  var html = HtmlService.createHtmlOutput('<div style="font:14px sans-serif"><p>Link webhook SePay (my.sepay.vn → Tích hợp WebHooks → sửa webhook → ô "Gọi đến URL"):</p>' +
+    '<textarea style="width:100%;height:90px" onclick="this.select()">' + url + '</textarea></div>').setWidth(520).setHeight(240);
+  ui.showModalDialog(html, 'Link webhook SePay');
 }
 function khongDauHoa(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
 function goiSePay(tk, duong) {
