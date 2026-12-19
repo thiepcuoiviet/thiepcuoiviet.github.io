@@ -733,7 +733,7 @@
     });
     $('bang-ma').innerHTML = ds.map(function (m) {
       var st = trangThai(m), ten = [m.chuRe, m.coDau].filter(Boolean).join(' & ');
-      var thiep = m.coThiep ? '<a href="' + GOC + 't/?id=' + encodeURIComponent(m.idThiep) + '" target="_blank" rel="noopener">' + esc(m.idThiep) + '</a><span class="phu">Tạo lúc ' + ngay(m.ngayDung) + '</span>'
+      var thiep = m.coThiep ? '<a href="' + GOC + 't/' + encodeURIComponent(m.idThiep) + '/' + '" target="_blank" rel="noopener">' + esc(m.idThiep) + '</a><span class="phu">Tạo lúc ' + ngay(m.ngayDung) + '</span>'
         : (m.idThiep ? '<span class="phu">Đặt trước: ' + esc(m.idThiep) + '</span>' : TRONG);
       var thaoTac = m.coThiep
         ? nutBt(IC.link, 'Chép link thiệp', 'data-chep-link-ma')
@@ -763,7 +763,7 @@
   function linkSua(t) { return GOC + 'tao-thiep/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa); }
   function tinSua(t) {
     return 'Link sửa thiệp của anh chị (giữ riêng, không gửi cho khách mời): ' + linkSua(t) +
-      '\nLink thiệp gửi khách mời: ' + GOC + 't/?id=' + encodeURIComponent(t.id) +
+      '\nLink thiệp gửi khách mời: ' + GOC + 't/' + encodeURIComponent(t.id) + '/' +
       '\nTrang quản lý xác nhận tham dự và lời chúc: ' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) +
       '\nSau khi sửa, bấm "Lưu thiệp" để cập nhật. Khách mời mở lại link thiệp sẽ thấy nội dung mới.';
   }
@@ -776,7 +776,7 @@
   }
   function linkThiep(t) {
     return 'Link sửa thiệp (giữ riêng): ' + GOC + 'tao-thiep/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) +
-      '\nLink thiệp gửi khách mời: ' + GOC + 't/?id=' + encodeURIComponent(t.id) +
+      '\nLink thiệp gửi khách mời: ' + GOC + 't/' + encodeURIComponent(t.id) + '/' +
       '\nTrang quản lý: ' + GOC + 'quan-ly/?id=' + encodeURIComponent(t.id) + '&khoa=' + encodeURIComponent(t.khoa) +
       (t.sheetUrl ? '\nGoogle Sheet riêng: ' + t.sheetUrl : '');
   }
@@ -885,7 +885,7 @@
       return '<tr><td data-nhan="Thời gian">' + (ngay(x.thoiGian) || TRONG) + '</td><td data-nhan="Loại"><span class="nhan ' + (LOP[x.loai] || 'chua') + '">' + esc(x.loai) + '</span></td>' +
         '<td data-nhan="Số sao">' + (x.sao ? '<span class="sao-dg" aria-label="' + x.sao + ' sao">' + '★★★★★'.slice(0, x.sao) + '<i>' + '★★★★★'.slice(x.sao) + '</i></span>' : TRONG) + '</td>' +
         '<td class="nd-dg" data-nhan="Nội dung">' + (nd || TRONG) + '</td>' +
-        '<td data-nhan="Thiệp"><a href="' + GOC + 't/?id=' + encodeURIComponent(x.id) + '" target="_blank" rel="noopener">' + esc(x.id) + '</a><span class="phu">' + esc(x.goi) + (x.gmail ? ' · ' + esc(x.gmail) : '') + '</span></td></tr>';
+        '<td data-nhan="Thiệp"><a href="' + GOC + 't/' + encodeURIComponent(x.id) + '/' + '" target="_blank" rel="noopener">' + esc(x.id) + '</a><span class="phu">' + esc(x.goi) + (x.gmail ? ' · ' + esc(x.gmail) : '') + '</span></td></tr>';
     }).join('') || '<tr><td colspan="5" class="trong">' + (dg.length ? 'Không có mục phù hợp với bộ lọc.' : 'Chưa có đánh giá nào. Khách gửi đánh giá, góp ý từ trang sửa thiệp.') + '</td></tr>';
   }
   $('tim-dg').addEventListener('input', veDanhGia);
@@ -910,7 +910,7 @@
       var n = TT_NHAN[x.trangThai] || ['chua', x.trangThai];
       return '<tr><td data-nhan="Thời gian">' + (ngay(x.thoiGian) || TRONG) + (x.thoiGianTra ? '<span class="phu">Trả ' + ngay(x.thoiGianTra) + '</span>' : '') + '</td>' +
         '<td class="ma" data-nhan="Mã đơn">' + esc(x.ma) + '</td>' +
-        '<td data-nhan="Thiệp"><a href="' + GOC + 't/?id=' + encodeURIComponent(x.id) + '" target="_blank" rel="noopener">' + esc(x.id) + '</a>' + (x.gmail ? '<span class="phu">' + esc(x.gmail) + '</span>' : '') + '</td>' +
+        '<td data-nhan="Thiệp"><a href="' + GOC + 't/' + encodeURIComponent(x.id) + '/' + '" target="_blank" rel="noopener">' + esc(x.id) + '</a>' + (x.gmail ? '<span class="phu">' + esc(x.gmail) + '</span>' : '') + '</td>' +
         '<td data-nhan="Gói">' + (TEN_GOI[x.goi] || esc(x.goi)) + '</td>' +
         '<td data-nhan="Số tiền">' + tienVN(x.soTien) + (x.soTienNhan && x.soTienNhan !== x.soTien ? '<span class="phu">Nhận ' + tienVN(x.soTienNhan) + '</span>' : '') + '</td>' +
         '<td data-nhan="Trạng thái"><span class="nhan ' + n[0] + '">' + n[1] + '</span>' + (x.ghiChu ? '<span class="phu">' + esc(x.ghiChu) + '</span>' : '') + '</td>' +
@@ -923,7 +923,7 @@
     var q = $('tim-thiep').value.trim().toLowerCase();
     var ds = duLieu.thiep.filter(function (t) { return !q || (t.ten + ' ' + t.id).toLowerCase().indexOf(q) >= 0; });
     $('bang-thiep').innerHTML = ds.map(function (t) {
-      var xem = GOC + 't/?id=' + encodeURIComponent(t.id);
+      var xem = GOC + 't/' + encodeURIComponent(t.id) + '/';
       return '<tr data-id="' + esc(t.id) + '"><td data-nhan="Thiệp"><span class="ten-thiep">' + esc(t.ten || t.id) + '</span><span class="phu">' + esc(t.id) + '</span></td>' + oGoi(t) +
         '<td data-nhan="Ngày tạo">' + (ngay(t.ngayTao) || TRONG) + '</td><td data-nhan="Sửa lần cuối">' + (ngay(t.ngaySua) || TRONG) + '</td>' + oSua(t) +
         '<td class="thao-tac"><div class="nhom-nut">' +

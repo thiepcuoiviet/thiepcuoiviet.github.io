@@ -108,10 +108,9 @@
   $('tao-link').onclick = function () {
     var id = $('id').value.trim();
     if (!id) { $('tb').textContent = 'Vui lòng nhập mã thiệp.'; $('id').focus(); return; }
-    // thiệp cửa hàng dựng sẵn: /t/<mã>/ ; thiệp khách tự làm online: /t/?id=<mã>
-    var tinh = location.origin + '/t/' + encodeURIComponent(id) + '/';
-    fetch(tinh, { method: 'HEAD' }).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (coTinh) {
-      var goc = coTinh ? tinh + '?khach=' : location.origin + '/t/?id=' + encodeURIComponent(id) + '&khach=';
+    // luôn dùng /t/<mã>/ (trang có tên, ảnh chia sẻ riêng khi gửi qua Zalo/Facebook; chưa dựng thì 404.html vẫn mở được thiệp)
+    Promise.resolve(true).then(function () {
+      var goc = location.origin + '/t/' + encodeURIComponent(id) + '/?khach=';
       links = $('ds-ten').value.split('\n').map(function (s) { return s.trim().replace(/\s+/g, ' '); }).filter(Boolean)
         .map(function (t) { return { ten: t, url: goc + encodeURIComponent(t) }; });
       $('ds-link').innerHTML = links.map(function (l, i) {

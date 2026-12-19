@@ -1242,6 +1242,11 @@
   // thiệp online: /t/?id=<mã> hoặc /t/<mã>/ (trang chia sẻ riêng sinh lúc dựng, không nhúng nội dung)
   var idOnline = qs.get('id') || ((location.pathname.match(/\/t\/([a-z0-9][a-z0-9-]{1,59})\/?$/) || [])[1]) || '';
   if (!nguon && !LA_XEM_TRUOC && idOnline) taiOnline(idOnline);
+  // link cũ /t/?id=<mã>: đổi thanh địa chỉ sang /t/<mã>/ để khách sao chép lại link có ảnh, tên chia sẻ riêng
+  if (!nguon && !LA_XEM_TRUOC && qs.get('id') && /\/t\/$/.test(location.pathname) && history.replaceState) {
+    var qs2 = new URLSearchParams(location.search); qs2.delete('id');
+    history.replaceState(null, '', location.pathname + encodeURIComponent(qs.get('id')) + '/' + (qs2.toString() ? '?' + qs2 : '') + location.hash);
+  }
   function taiOnline(id) { // thiệp khách tự làm ở /tao-thiep/, đọc từ máy chủ Apps Script
     var app = document.getElementById('app'), url = apiUrl({});
     function bao(s) { app.innerHTML = '<p class="bao-tai' + (/^Đang/.test(s) ? ' dang-tai' : '') + '">' + esc(s) + '</p>'; }

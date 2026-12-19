@@ -1180,7 +1180,7 @@
           try { localStorage.setItem('tao-thiep:' + id, khoa); } catch (e) {}
           history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id)); // không để mã sửa trên thanh địa chỉ
           if (hop.open) hop.close();
-          var xem = '/t/' + encodeURIComponent(id) + '/'; // trang có ảnh, tên chia sẻ riêng; chưa dựng thì 404.html chuyển sang /t/?id=
+          var xem = '/t/' + encodeURIComponent(id) + '/'; // trang có ảnh, tên chia sẻ riêng; chưa dựng thì 404.html vẫn mở được thiệp
           $('mo-thiep').href = xem; if ($('mo-thiep-2')) $('mo-thiep-2').href = xem;
           $('link-ql').href = '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
           $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';
@@ -1268,7 +1268,7 @@
     function daTao(j, thu) {
       var goc = location.origin + location.pathname.replace(/tao-thiep\/?$/, '');
       $('link-sua').value = location.origin + location.pathname + '?id=' + encodeURIComponent(j.id) + '&khoa=' + encodeURIComponent(j.khoa);
-      $('link-xem').value = goc + 't/?id=' + encodeURIComponent(j.id);
+      $('link-xem').value = goc + 't/' + encodeURIComponent(j.id) + '/';
       try { localStorage.setItem('tao-thiep:' + j.id, j.khoa); } catch (er) {}
       $('td-luu-link').textContent = thu ? 'Đã tạo thiệp dùng thử' : 'Đã tạo thiệp';
       $('bao-thu').hidden = !thu;
