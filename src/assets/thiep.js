@@ -102,71 +102,23 @@
 
   /* ---------- trang trí theo mẫu ---------- */
   // hoa 5 cánh có khía ở đầu cánh (như hoa đào), lớp cánh trong sáng hơn, nhuỵ sợi
-  var HOA = (function () {
-    var canh = 'M60 60C45 51 40 31 49 17C53 22 57 22 60 15C63 22 67 22 71 17C80 31 75 51 60 60Z', h = '<svg viewBox="0 0 120 120" aria-hidden="true"><g class="hoa">', i;
-    for (i = 0; i < 5; i++) h += '<path d="' + canh + '" transform="rotate(' + i * 72 + ' 60 60)"/>';
-    h += '</g><g class="hoa-sang">';
-    for (i = 0; i < 5; i++) h += '<path d="' + canh + '" transform="rotate(' + (i * 72 + 36) + ' 60 60) translate(60 60) scale(.5) translate(-60 -60)"/>';
-    h += '</g><g class="nhuy-soi">';
-    for (i = 0; i < 10; i++) { var g = i * 36 * Math.PI / 180, d = i % 2 ? 13 : 17; h += '<path d="M60 60L' + (60 + Math.sin(g) * d).toFixed(1) + ' ' + (60 - Math.cos(g) * d).toFixed(1) + '"/><circle cx="' + (60 + Math.sin(g) * d).toFixed(1) + '" cy="' + (60 - Math.cos(g) * d).toFixed(1) + '" r="1.8"/>'; }
-    return h + '</g><circle class="nhuy" cx="60" cy="60" r="6"/></svg>';
-  })();
-  // cành lá: lá nhọn có gân giữa, hai sắc xanh, lá nhỏ dần về ngọn
-  var LA = (function () {
-    var h = '<svg viewBox="0 0 120 60" aria-hidden="true"><path class="cuong" d="M4 56C40 40 80 30 116 6"/>';
-    [[20, 47, -150, 1, 'la'], [30, 43, -10, .95, 'la la-dam'], [46, 37, -160, .9, 'la la-dam'], [56, 32, -15, .9, 'la'], [72, 26, -165, .8, 'la'],
-     [82, 21, -20, .78, 'la la-dam'], [96, 14, -170, .66, 'la la-dam'], [104, 11, -25, .6, 'la'], [114, 6, -45, .55, 'la']].forEach(function (p) {
-      h += '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ') scale(' + p[3] + ')"><path class="' + p[4] + '" d="M0 0C6 -8 20 -9 28 0C20 8 6 8 0 0Z"/><path class="la-gan" d="M2 0C10 -1 18 -1 25 0"/></g>';
-    });
-    return h + '</svg>';
-  })();
-  var LA_NGAN = (function () { // nhánh lá đối xứng hai bên, nụ vàng ở giữa (đường phân cách Vườn Xanh)
-    var la = 'M0 0C4 -5.5 12 -6.5 18 -1C12 3 4 3 0 0Z';
-    var nua = [[70, 17, 198, 1, 'la-dam'], [61, 16.2, 158, .95, ''], [50, 15.4, 200, .9, ''], [40, 15.2, 160, .85, 'la-dam'], [29, 15.8, 202, .75, ''], [19, 16.8, 165, .65, 'la-dam']]
-      .map(function (p) { return '<path class="la ' + p[4] + '" d="' + la + '" transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ') scale(' + p[3] + ')"/>'; }).join('');
-    var nhanh = '<path class="cuong" style="stroke-width:1.1" d="M78 18C64 17.5 50 14.8 36 15.2C26 15.5 17 17.5 8 17"/>' + nua;
-    return '<svg viewBox="0 0 160 32" aria-hidden="true">' + nhanh + '<g transform="matrix(-1 0 0 1 160 0)">' + nhanh + '</g>' +
-      '<circle cx="80" cy="18" r="3.2" fill="var(--nhan2)"/><circle cx="80" cy="18" r="1.3" fill="#f3ead2"/>' +
-      '<circle cx="74.5" cy="13" r="1.4" fill="var(--nhan2)" opacity=".7"/><circle cx="85.5" cy="13" r="1.4" fill="var(--nhan2)" opacity=".7"/></svg>';
-  })();
-  var HOA_VAN = '<svg viewBox="0 0 200 24" aria-hidden="true"><path d="M2 12 H76 M124 12 H198" class="net"/>' +
-    '<path d="M100 2 L110 12 L100 22 L90 12 Z M80 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M112 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" class="khoi"/></svg>';
-  // phân cách Cổ Điển: búp sen giữa, hai cuộn mây, đường mảnh có chấm đầu
-  var HOA_VAN_CD = '<svg viewBox="0 0 240 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M12 15H86M154 15H228"/><circle cx="7" cy="15" r="1.7" fill="currentColor" stroke="none"/><circle cx="233" cy="15" r="1.7" fill="currentColor" stroke="none"/>' +
-    '<path d="M86 15C93 15 96 9 101.5 9C106 9 107.5 14 104 15.8C101.5 17 99.5 15 101 13.4"/><path d="M154 15C147 15 144 9 138.5 9C134 9 132.5 14 136 15.8C138.5 17 140.5 15 139 13.4"/>' +
-    '<path d="M120 3.5C125.5 9 126.5 16 120 22.5C113.5 16 114.5 9 120 3.5Z" fill="currentColor" fill-opacity=".16"/>' +
-    '<path d="M120 22.5C112 21.5 107.5 17 106.5 11.5C113 12 117.5 15.5 120 22.5ZM120 22.5C128 21.5 132.5 17 133.5 11.5C127 12 122.5 15.5 120 22.5Z"/><path d="M116.5 26.5H123.5"/></svg>';
+  // bông sakura (Vecteezy 27202613), ảnh nền trong suốt
+  var HOA = '<img class="hp-hoa" src="/assets/hoa-tiet/hp-hoa-2.webp" alt="" aria-hidden="true">';
+  var HOA_2 = '<img class="hp-hoa" src="/assets/hoa-tiet/hp-hoa-1.webp" alt="" aria-hidden="true">';
   var SAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/></svg>';
 
   /* nhánh linh lan, cụm hoa hồng, vòng lá monogram — tự vẽ bằng SVG */
-  function canhLinhLan() {
-    var chuong = [[146, 64], [140, 79], [134, 94], [128, 110], [123, 126], [56, 92], [64, 106], [72, 121], [79, 137], [85, 153]].map(function (p, i) {
-      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (1.15 - (i % 5) * .05) + ')"><path class="ll-cuong" d="M0 -2q3 5 0 9"/>' +
-        '<path class="ll-chuong" d="M-6 9q6-11 12 0q-1 5-2.5 3.5q-1.2 3.5-3.5 1.2q-2.3 2.3-3.5-1.2q-1.5 1.5-2.5-3.5z"/></g>';
-    }).join('');
-    return '<svg class="canh-ll" viewBox="0 0 200 260" aria-hidden="true">' +
-      '<path class="ll-la" d="M96 250C70 190 64 120 104 28C86 110 92 180 112 250Z"/>' +
-      '<path class="ll-la ll-la2" d="M110 248C132 190 160 142 196 112C160 152 140 202 120 252Z"/>' +
-      '<path class="ll-la ll-la2" d="M92 246C70 212 40 182 6 170C44 192 66 218 84 252Z"/>' +
-      '<path class="ll-cuong" d="M104 236C104 170 116 112 150 58"/><path class="ll-cuong" d="M100 236C96 180 84 132 52 84"/>' + chuong +
+  function canhLinhLan() { // bó hai cành linh lan (hình Vecteezy, xem LILY_CAO) bắt chéo, buộc nơ hồng
+    var canh = function (lat) {
+      return '<g transform="rotate(' + (lat ? 9 : -9) + ' 100 236) translate(' + (lat ? 168 : 32) + ' 8) scale(' + (lat ? -.063 : .063) + ' .063) translate(-114 -163)"><path d="' + LILY_CAO[1] + '"/></g>';
+    };
+    return '<svg class="canh-ll" viewBox="0 0 200 260" aria-hidden="true"><g class="ll-canh" fill-rule="evenodd">' + canh(false) + canh(true) + '</g><g transform="translate(0 18)">' +
       '<path class="ll-no" d="M100 200C80 184 60 190 69 204C76 213 92 207 100 200ZM100 200C120 184 140 190 131 204C124 213 108 207 100 200Z"/>' +
       '<path class="ll-no" d="M100 200C96 220 88 236 77 253L88 248L92 257C98 238 102 220 100 200Z"/><path class="ll-no" d="M100 200C106 222 116 236 129 251L118 248L114 257C106 240 102 222 100 200Z"/>' +
-      '<circle class="ll-no-giua" cx="100" cy="201" r="5"/></svg>';
+      '<circle class="ll-no-giua" cx="100" cy="201" r="5"/></g></svg>';
   }
   /* cành hoa trắng nhỏ (Vườn Kính) */
-  function canhHoaTrang(lat) {
-    var cum = function (x, y, n, r) {
-      var h = '';
-      for (var i = 0; i < n; i++) { var g = i * 2.4, d = r * Math.sqrt((i + .5) / n); h += '<circle cx="' + (x + d * Math.cos(g)).toFixed(1) + '" cy="' + (y + d * Math.sin(g)).toFixed(1) + '" r="' + (2.2 + (i % 3) * .6) + '"/>'; }
-      return h;
-    };
-    return '<svg class="hoa-trang" viewBox="0 0 120 120" aria-hidden="true"' + (lat ? ' style="transform:scale(-1,-1)"' : '') + '>' +
-      '<g fill="none" stroke="#7d9670" stroke-width="1.1" stroke-linecap="round"><path d="M2 2C30 18 50 30 70 52M2 2C20 30 30 52 34 84M18 14C40 10 70 12 96 22M40 38C52 30 62 26 80 30M24 40C14 52 10 66 12 86"/></g>' +
-      '<g fill="#a9bf98"><ellipse cx="56" cy="36" rx="9" ry="3.2" transform="rotate(30 56 36)"/><ellipse cx="28" cy="58" rx="9" ry="3" transform="rotate(70 28 58)"/><ellipse cx="66" cy="18" rx="8" ry="2.8" transform="rotate(-8 66 18)"/></g>' +
-      '<g fill="#fff" stroke="#e7ece0" stroke-width=".6">' + cum(72, 54, 9, 9) + cum(34, 86, 8, 8) + cum(98, 23, 8, 8) + cum(82, 31, 6, 6) + cum(12, 88, 6, 6) + '</g>' +
-      '<g fill="#e9d38f">' + '<circle cx="72" cy="54" r="1.4"/><circle cx="34" cy="86" r="1.3"/><circle cx="98" cy="23" r="1.3"/>' + '</g></svg>';
-  }
+  function canhHoaTrang(lat) { return '<img class="vk-cuc' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/vk-canh-cuc.svg" alt="" aria-hidden="true">'; } // Vecteezy 16337536
   /* khung cửa vòm nhà kính đặt trên ảnh: viền ngoài + viền trong mảnh; song cửa chỉ ở ô kính chân cửa nên không cắt qua mặt người */
   function khungVom() {
     return '<svg class="khung-vom" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round">' +
@@ -175,119 +127,15 @@
       '<path class="kv-nan" d="M4 312H296M100 312V398M200 312V398"/></g></svg>';
   }
   /* cành mai và hoa lan (Mai Lan) */
-  function canhMai(lat) {
-    var bong = function (x, y, r, mau) {
-      var h = '<g transform="translate(' + x + ' ' + y + ')">';
-      for (var i = 0; i < 5; i++) h += '<ellipse cx="0" cy="' + (-r * .62) + '" rx="' + (r * .46) + '" ry="' + (r * .58) + '" fill="' + mau + '" transform="rotate(' + (i * 72) + ')"/>';
-      return h + '<circle r="' + (r * .26) + '" fill="#f6d77d"/><g stroke="#f6d77d" stroke-width=".7">' +
-        [0, 60, 120, 180, 240, 300].map(function (a) { return '<path d="M0 0L0 ' + (-r * .55) + '" transform="rotate(' + a + ')"/>'; }).join('') + '</g></g>';
-    };
-    return '<svg class="canh-mai" viewBox="0 0 170 120" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      '<g fill="none" stroke="#4b2a20" stroke-linecap="round"><path stroke-width="5" d="M-4 8C30 14 52 30 74 52S120 84 168 88"/><path stroke-width="3" d="M52 32C60 18 74 10 92 8M96 66C104 56 118 50 134 50M74 52C70 70 72 86 80 104"/><path stroke-width="1.8" d="M120 80C128 92 132 104 130 116M30 18C34 8 42 2 52 0"/></g>' +
-      bong(92, 9, 12, '#e8a1ad') + bong(56, 36, 10, '#d7677c') + bong(134, 50, 11, '#e8a1ad') + bong(80, 102, 10, '#d7677c') + bong(160, 88, 9, '#efc0c8') +
-      '<g fill="#c94a62"><circle cx="112" cy="74" r="3.6"/><circle cx="128" cy="113" r="3"/><circle cx="44" cy="4" r="3"/><circle cx="24" cy="10" r="2.6"/></g></svg>';
-  }
-  function hoaLan(lat) {
-    var canh = function (rot, rx, ry, mau) { return '<ellipse cx="0" cy="' + (-ry) + '" rx="' + rx + '" ry="' + ry + '" fill="' + mau + '" transform="rotate(' + rot + ')"/>'; };
-    var bong = function (x, y, k) {
-      return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + canh(0, 7, 17, '#d9879c') + canh(125, 7, 17, '#d9879c') + canh(235, 7, 17, '#d9879c') +
-        canh(62, 11, 15, '#c45a78') + canh(298, 11, 15, '#c45a78') + '<path d="M-7 4C-8 16 8 16 7 4C4 9-4 9-7 4Z" fill="#7d1a33"/><circle cy="-1" r="3" fill="#f3d37a"/></g>';
-    };
-    return '<svg class="hoa-lan" viewBox="0 0 130 130" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      '<g fill="#3f5a36"><path d="M122 124C94 118 64 102 40 78C70 94 100 104 124 112C129 115 129 122 122 124Z"/><path d="M124 124C110 104 99 80 96 50C108 76 119 94 127 108C130 114 129 121 124 124Z" opacity=".8"/></g>' +
-      '<path d="M122 112C112 84 96 64 74 50" fill="none" stroke="#5b6b3a" stroke-width="2"/>' +
-      bong(74, 52, 1.05) + bong(100, 76, .9) + bong(52, 34, .7) + '</svg>';
-  }
-  /* vòng hoa màu nước quanh ảnh tròn (Vòng Hoa): mẫu đơn kem, hồng tím, hồng đào, nhánh lá xanh xám */
-  var VH_MAU = { kem: ['#f6f2e4', '#ddd6bd', '#b88f74'], tim: ['#e3b5d2', '#bf86b0', '#a8698f'], dao: ['#f8e1bd', '#e6bf8e', '#d4a26b'] };
-  function vhMauDon(x, y, k, m) {
-    var c = VH_MAU[m || 'kem'], h = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k + ')">';
-    for (var i = 0; i < 8; i++) h += '<ellipse cy="-9" rx="8.5" ry="11" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".7" opacity=".93" transform="rotate(' + (i * 45 + 12) + ')"/>';
-    for (var j = 0; j < 5; j++) h += '<ellipse cy="-5" rx="5" ry="7" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".6" transform="rotate(' + (j * 72) + ')"/>';
-    return h + '<circle r="2.6" fill="' + c[2] + '" opacity=".8"/></g>';
-  }
-  function vhHong(x, y, k, m) { // hoa hồng nhìn từ trên: 5 cánh ngoài gợn mép, 3 cánh trong khum xoáy quanh nụ
-    var c = VH_MAU[m || 'tim'], i, h = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (k * .88).toFixed(3) + ')" stroke-linecap="round">';
-    for (i = 0; i < 5; i++) h += '<path d="M0 -2C-7 -4 -12 -10 -9 -16C-6 -20 -2 -18 0 -20C2 -18 6 -20 9 -16C12 -10 7 -4 0 -2Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".6" transform="rotate(' + (i * 72 + 18) + ')"/>';
-    h += '<circle r="9" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".6"/>';
-    for (i = 0; i < 3; i++) h += '<path d="M-7 1.5C-7.5 -4.5 -2.5 -8 2.5 -7.2C-1 -5.6 -3.6 -2.4 -3.4 2.6C-4.6 2.8 -6 2.4 -7 1.5Z" fill="' + c[1] + '" opacity=".55" transform="rotate(' + (i * 120) + ')"/>';
-    h += '<circle r="3.2" fill="' + c[1] + '" opacity=".75"/><path d="M-1.6 .4C-1.4 -1.2 .6 -1.8 1.6 -.6" fill="none" stroke="' + c[2] + '" stroke-width=".7" opacity=".8"/>';
-    return h + '</g>';
-  }
-  function vhLa(x, y, goc, k, mau) {
-    var h = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + goc + ') scale(' + (k || 1) + ')" fill="' + (mau || '#a7c3b8') + '" opacity=".88">' +
-      '<path d="M0 0L30 0" stroke="#8aa99d" stroke-width="1" fill="none"/>';
-    [[8, -1, -38], [8, 1, 38], [17, -1, -34], [17, 1, 34], [26, 0, 0]].forEach(function (p) {
-      h += '<ellipse cx="' + (p[0] + 4) + '" cy="' + (p[1] * 5) + '" rx="6.5" ry="2.6" transform="rotate(' + p[2] + ' ' + p[0] + ' 0)"/>';
-    });
-    return h + '</g>';
-  }
-  function vongHoa() {
-    var R = 120, d = function (g, lech) { var r = g * Math.PI / 180, rr = R + (lech || 0); return [150 + rr * Math.cos(r), 150 + rr * Math.sin(r)]; };
-    var o = '', p;
-    var ds = [ // [góc, lệch tâm, loại, cỡ, màu] — cung trên (-150°..-30°) chỉ có lá mảnh ở ngoài vòng: không che đầu người trong ảnh
-      [-128, 10, 'la', .8, 210], [-52, 10, 'la', .8, -30],
-      [-14, 10, 'la', .9, 60], [130, 8, 'la', .9, 150], [168, 12, 'la', 1, 200], [58, 10, 'la', .8, -10],
-      [-158, 8, 'hong', 1.15, 'tim'], [-142, 16, 'hong', .8, 'dao'], [-176, 6, 'don', 1.3],
-      [-30, 14, 'hong', 1, 'tim'], [-8, 8, 'don', 1.3], [14, 6, 'don', 1.45],
-      [40, 6, 'hong', 1.3, 'dao'], [62, 10, 'hong', .95, 'dao'], [86, 6, 'hong', 1.35, 'tim'],
-      [108, 6, 'don', 1.35], [126, 2, 'don', 1.05], [152, 6, 'hong', 1.1, 'dao'], [170, 4, 'don', 1.4]
-    ];
-    ds.forEach(function (f) {
-      p = d(f[0], f[1]);
-      o += f[2] === 'la' ? vhLa(p[0], p[1], f[4], f[3], f[0] % 3 ? '#a7c3b8' : '#b5c99a')
-        : f[2] === 'don' ? vhMauDon(p[0], p[1], f[3]) : vhHong(p[0], p[1], f[3], f[4]);
-    });
-    return '<svg class="vong-hoa" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="' + R + '" fill="none" stroke="#cdb9c0" stroke-width=".8"/>' + o + '</svg>';
-  }
-  function nhanhHoa(lat) { // nhánh hoa nhỏ cho đường phân cách và góc bìa
-    return '<svg class="nhanh-hoa" viewBox="0 0 120 60" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      vhLa(58, 34, 200, .9) + vhLa(62, 30, -20, 1, '#b5c99a') + vhLa(60, 36, 150, .7) +
-      vhMauDon(48, 30, .95) + vhHong(72, 30, .85, 'tim') + vhHong(60, 42, .55, 'dao') + '</svg>';
-  }
-  function cumHoaHong(lat) {
-    function hong(x, y, r, lop) { // hoa hồng nhìn từ trên: cánh ngoài, cánh giữa sáng hơn, nụ xoắn ở tâm
-      var h = '<g transform="translate(' + x + ' ' + y + ')" class="hh-' + lop + '"><circle r="' + (r * .92) + '"/>', k;
-      for (k = 0; k < 6; k++) h += '<ellipse class="hh-canh" cx="0" cy="' + (-r * .48) + '" rx="' + (r * .56) + '" ry="' + (r * .5) + '" transform="rotate(' + (k * 60 + 15) + ')"/>';
-      for (k = 0; k < 4; k++) h += '<ellipse class="hh-canh hh-giua" cx="0" cy="' + (-r * .26) + '" rx="' + (r * .4) + '" ry="' + (r * .34) + '" transform="rotate(' + (k * 90 + 40) + ')"/>';
-      var f = function (n) { return (n * r).toFixed(2); }; // nụ hồng cuộn: xoắn ốc liền nét nở dần
-      return h + '<path class="hh-xoan" d="M' + f(.03) + ' ' + f(-.02) + 'a' + f(.06) + ' ' + f(.06) + ' 0 0 1 ' + f(-.12) + ' 0a' + f(.11) + ' ' + f(.11) + ' 0 0 1 ' + f(.22) + ' 0a' + f(.17) + ' ' + f(.17) + ' 0 0 1 ' + f(-.33) + ' ' + f(.02) + 'a' + f(.24) + ' ' + f(.24) + ' 0 0 1 ' + f(.46) + ' ' + f(-.03) + 'a' + f(.3) + ' ' + f(.3) + ' 0 0 1 ' + f(-.5) + ' ' + f(.12) + '"/></g>';
-    }
-    var la = [[34, 96, -40], [70, 120, 30], [22, 60, -70], [86, 74, 50], [52, 140, 10]].map(function (p) {
-      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ')"><path class="hh-la" d="M-17 0C-9 -8 9 -8 17 0C9 8 -9 8 -17 0Z"/><path class="hh-gan" d="M-14 0H14"/></g>';
-    }).join('');
-    var qua = [[80, 20], [86, 30], [74, 30], [92, 14], [70, 12]].map(function (p) { return '<circle class="hh-qua" cx="' + p[0] + '" cy="' + p[1] + '" r="3.2"/>'; }).join('');
-    return '<svg class="cum-hong" viewBox="0 0 120 160" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      '<path class="hh-cuong" d="M58 150C56 110 64 70 82 26M64 96C72 70 84 50 92 16M60 80C54 60 60 30 70 14"/>' + qua + la +
-      hong(48, 92, 20, 'dam') + hong(76, 110, 15, 'nhat') + hong(40, 128, 13, 'dam') + hong(70, 70, 11, 'kem') + '</svg>';
-  }
+  function canhMai(lat) { return '<img class="ml-anh' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/ml-canh-mai.webp" alt="" aria-hidden="true">'; } // Vecteezy 27204994
+  function hoaLan(lat) { return '<img class="ml-lan' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/ml-hoa-lan.svg" alt="" aria-hidden="true">'; } // Vecteezy 40557377
+  /* vòng hoa màu nước quanh ảnh tròn và nhánh hoa nhỏ (Vòng Hoa) — Vecteezy 686425, ảnh WebP nền trong suốt */
+  function vongHoa() { return '<img class="vong-hoa" src="/assets/hoa-tiet/vh-vong-hoa.webp" alt="" aria-hidden="true">'; }
+  function nhanhHoa(lat) { return '<img class="nhanh-hoa' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/vh-nhanh-hoa.webp" alt="" aria-hidden="true">'; }
+  function cumHoaHong(lat) { return '<img class="dd-hong' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/dd-cum-hong.webp" alt="" aria-hidden="true">'; } // Openclipart 319002 (CC0)
   /* đôi hạc, mây lành, sợi chỉ đỏ, nút đồng tâm — tự vẽ */
   /* hạc đang bay (hướng sang phải): cánh xoè từng lông vũ xếp lớp, đầu cánh và đuôi sẫm, mào đỏ */
-  function hac(lat) {
-    function long(x, y, goc, dai, rong, lop) { // một lông vũ, gốc tại (x, y), mũi hướng lên rồi xoay theo góc
-      var d = 'M0 0C' + rong + ' ' + (-dai * .28) + ' ' + (rong * .78) + ' ' + (-dai * .86) + ' 0 ' + (-dai) +
-        'C' + (-rong * .78) + ' ' + (-dai * .86) + ' ' + (-rong) + ' ' + (-dai * .28) + ' 0 0Z';
-      return '<path class="' + lop + '" transform="translate(' + x + ' ' + y + ') rotate(' + goc + ')" d="' + d + '"/>';
-    }
-    var sau = '', truoc = '', i;
-    // cánh xa (sau thân, nhạt hơn), dựng chếch về phía trước
-    for (i = 0; i < 7; i++) sau += long(88, 55, 22 - i * 7, 44 - i * 2.6, 4.6, i < 3 ? 'hac-mut hac-xa' : 'hac-long-vu hac-xa');
-    // cánh gần dựng lên: lông bay dài, mút sẫm ở đỉnh cánh; lông ngắn dần về phía sau
-    for (i = 0; i < 10; i++) truoc += long(82, 57, 6 - i * 7.5, 66 - i * 3.8, 5.2, i < 4 ? 'hac-mut' : 'hac-long-vu');
-    // lông phủ ở vai
-    for (i = 0; i < 6; i++) truoc += long(84, 58, -8 - i * 10, 27 - i * 1.6, 6.2, 'hac-phu');
-    return '<svg class="hac-svg" viewBox="0 -14 170 134" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
-      sau +
-      '<path class="hac-chan" d="M74 70L36 96M80 71L44 101M36 96l-6 1M36 96l-4 4M44 101l-6 1M44 101l-4 4"/>' +
-      '<path class="hac-mut hac-duoi" d="M62 64C50 58 38 60 28 66C40 66 50 66 60 68ZM61 67C49 66 38 70 30 78C42 75 52 72 62 70ZM63 69C54 72 47 79 44 87C52 82 59 77 66 72Z"/>' +
-      '<path class="hac-than" d="M58 66C66 54 92 51 106 57C111 59 110 66 103 68C90 74 70 74 58 66Z"/>' +
-      truoc +
-      '<path class="hac-co" d="M103 59C114 55 120 47 124 39C127 33 131 29 137 29"/>' +
-      '<path class="hac-co-den" d="M117 51C121 46 123 42 125 37C127 33 130 30 134 29.3"/>' +
-      '<ellipse class="hac-than" cx="139" cy="29.5" rx="5.2" ry="4.4"/>' +
-      '<path class="hac-mo" d="M143.5 28.2L166 33.5L143.6 31.8Z"/>' +
-      '<circle class="hac-mao" cx="139.5" cy="25.6" r="2.6"/><circle class="hac-mat" cx="141" cy="28.6" r=".9"/></svg>';
-  }
+  function hac(lat) { return '<img class="sh-hac' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/sh-hac.webp" alt="" aria-hidden="true">'; } // Openclipart 322149 (CC0)
   /* mây lành: các đám tròn có vân xoắn, đuôi mây vắt ngang */
   function may(lat) {
     function xoan(cx, cy, r) { // vân xoắn ốc trong đám mây
@@ -301,44 +149,31 @@
       '<path class="may-duoi" d="M44 47C30 49 20 43 11 46C5 48 5 53 10 53C14 53 15 49 12 48M124 47C138 49 149 42 159 45C164 47 164 51 160 51"/>' +
       '<path class="may-nen" d="' + nen + '"/><path class="may-van" d="' + van + '"/></svg>';
   }
-  function nutDongTam() {
-    return '<g class="nut-dt"><g transform="rotate(45)"><rect x="-9" y="-9" width="18" height="18" rx="3"/><path d="M-9 -3H9M-9 3H9M-3 -9V9M3 -9V9"/></g>' +
-      '<circle cx="0" cy="-17" r="4.5"/><circle cx="17" cy="0" r="4.5"/><circle cx="-17" cy="0" r="4.5"/>' +
-      '<path d="M0 14V22M-4 22H4L5 40H-5Z" class="tua"/></g>';
-  }
+  function nutDongTam() { return '<g class="nut-dt"><image href="/assets/hoa-tiet/td-nut-dong-tam.svg" x="-24" y="-27.9" width="48" height="76"/></g>'; } // dựng lại từ Wikimedia '9crossings knot' (phạm vi công cộng)
   function soiChi(cls) {
     return '<svg class="' + (cls || 'to-chi') + '" viewBox="0 0 300 130" aria-hidden="true"><path class="chi" pathLength="1" d="M4 24C70 18 96 104 150 62C204 20 230 108 296 104"/>' +
       '<g transform="translate(150 62)">' + nutDongTam() + '</g></svg>';
   }
 
   function chuDau(ten) { var t = String(ten || '').trim().split(/\s+/).pop() || ''; return t.charAt(0).toUpperCase(); }
-  function monogram(cfg) { // vòng nguyệt quế hai nhánh gặp nhau ở chân, chữ cái đầu đặt chéo, nét mảnh ngăn giữa (không chồng chữ)
-    var R = 47;
-    function nhanh(lat) {
-      var d = function (g) { var r = g * Math.PI / 180, x = 60 + R * Math.cos(r); return [lat ? 120 - x : x, 60 + R * Math.sin(r)]; };
-      var a = d(100), b = d(-58), h = '<path class="mono-canh" d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'A' + R + ' ' + R + ' 0 0 ' + (lat ? 1 : 0) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '"/>';
-      for (var i = 0, g = 92; g > -56; g -= 15, i++) {
-        var p = d(g), huong = lat ? 270 - g : g - 90, le = i % 2 ? 1 : -1;
-        h += '<path class="mono-la" transform="translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + (huong + le * (lat ? -34 : 34)).toFixed(1) + ') scale(' + (1 - i * .035).toFixed(2) + ')" d="M0 0C3 -3.2 9 -3.4 13 0C9 3.4 3 3.2 0 0Z"/>';
-      }
-      return h;
-    }
-    return '<div class="mono" aria-hidden="true"><svg viewBox="0 0 120 120">' + nhanh(false) + nhanh(true) + '<circle class="mono-qua" cx="60" cy="108" r="1.8"/></svg>' +
+  function monogram(cfg) { // vòng nguyệt quế (Openclipart 202710, phạm vi công cộng) dưới, hai chữ cái đầu đặt chéo, nét mảnh ngăn giữa
+    return '<div class="mono" aria-hidden="true"><img class="mono-vong-anh" src="/assets/hoa-tiet/nq-vong-' + cfg.mau + '.svg" alt="">' +
       '<span class="mono-1">' + esc(chuDau(cfg.chuRe.ten)) + '</span><span class="mono-2">' + esc(chuDau(cfg.coDau.ten)) + '</span></div>';
   }
+
 
   function ngan(mau) { // đường phân cách giữa các phần
     switch (mau) {
       case 'song-hy': return '<div class="ngan"><span class="hy">囍</span></div>';
       case 'hoa-pastel': return '<div class="ngan ngan-hoa">' + HOA + '</div>';
-      case 'vuon-xanh': return '<div class="ngan ngan-la">' + LA_NGAN + '</div>';
+      case 'vuon-xanh': return '<div class="ngan ngan-la"><img class="vx-ngan" src="/assets/hoa-tiet/vx-la-ngan.svg" alt="" aria-hidden="true"></div>'; // Vecteezy 16119882
       case 'dem-sao': return '<div class="ngan ngan-sao">' + SAO + SAO + SAO + '</div>';
-      case 'co-dien': return '<div class="ngan ngan-cd">' + HOA_VAN_CD + '</div>';
-      case 'linh-lan': case 'xanh-reu': return '<div class="ngan ngan-van">' + HOA_VAN + '</div>';
+      case 'co-dien': return '<div class="ngan ngan-cd"><img src="/assets/hoa-tiet/pc-van-co-dien.svg" alt="" aria-hidden="true"></div>'; // Vecteezy 77696351
+      case 'linh-lan': case 'xanh-reu': return '<div class="ngan ngan-van"><img src="/assets/hoa-tiet/pc-van-' + mau + '.svg" alt="" aria-hidden="true"></div>'; // Vecteezy 48110910
       case 'do-do': return '<div class="ngan ngan-tim"><span></span>♥<span></span></div>';
       case 'song-hac': return '<div class="ngan ngan-may">' + may() + '</div>';
       case 'to-duyen': return '<div class="ngan ngan-chi"><svg viewBox="0 0 200 40" aria-hidden="true"><path class="chi" pathLength="1" d="M4 22C40 6 70 36 100 20C130 4 160 34 196 18"/><g transform="translate(100 20) scale(.55)">' + nutDongTam() + '</g></svg></div>';
-      case 'vuon-kinh': return '<div class="ngan ngan-vk"><span></span>' + canhHoaTrang() + '<span></span></div>';
+      case 'vuon-kinh': return '<div class="ngan ngan-vk"><span></span><img class="vk-cuc-don" src="/assets/hoa-tiet/vk-cuc-don.svg" alt="" aria-hidden="true"><span></span></div>';
       case 'mai-lan': return '<div class="ngan ngan-ml"><span></span><svg viewBox="-12 -12 24 24" aria-hidden="true">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cy="-6" rx="4.4" ry="5.6" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="2.6" fill="#f6d77d"/></svg><span></span></div>';
       case 'vong-hoa': return '<div class="ngan ngan-vh"><span></span>' + nhanhHoa() + '<span></span></div>';
       case 'thu-moi': return '<div class="ngan ngan-tm"><span></span>' + lilyNgang() + '<span></span></div>';
@@ -349,8 +184,9 @@
   function trangTriBia(mau) {
     switch (mau) {
       case 'song-hy': return '<div class="tt-goc tt-tl"></div><div class="tt-goc tt-tr"></div><div class="tt-goc tt-bl"></div><div class="tt-goc tt-br"></div><div class="tt-hy">囍</div>';
-      case 'hoa-pastel': return '<div class="tt-hoa tt-hoa1">' + HOA + '</div><div class="tt-hoa tt-hoa2">' + HOA + '</div><div class="tt-hoa tt-hoa3">' + HOA + '</div>';
-      case 'vuon-xanh': return '<div class="tt-la tt-la1">' + LA + '</div><div class="tt-la tt-la2">' + LA + '</div>';
+      case 'hoa-pastel': return '<div class="tt-hoa tt-hoa1">' + HOA + '</div><div class="tt-hoa tt-hoa2">' + HOA_2 + '</div><div class="tt-hoa tt-hoa3">' + HOA_2 + '</div>';
+      case 'vuon-xanh': return '<div class="tt-la tt-la1"><img class="vx-la" src="/assets/hoa-tiet/vx-bach-dan.svg" alt="" aria-hidden="true"></div>' + // Vecteezy 78140409
+        '<div class="tt-la tt-la2"><img class="vx-la" src="/assets/hoa-tiet/vx-bach-dan-nhat.svg" alt="" aria-hidden="true"></div>';
       case 'dem-sao': return '<div class="tt-sao">' + new Array(14).join(SAO) + '</div>';
       case 'co-dien': return '<div class="tt-khung"></div>';
       case 'han-quoc': return '<div class="tt-vom"></div>';

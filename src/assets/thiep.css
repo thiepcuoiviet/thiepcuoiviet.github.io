@@ -1595,3 +1595,72 @@ body:has(.xem-anh:not([hidden])) { overflow: hidden; }
 .tm-hoa .lily, .tm-goc .lily { display: block; width: 100%; height: auto; }
 .tm-goc { width: 64px; }
 .ngan-tm .lily-ngang { width: 36px; height: 54px; color: #8f8168; }
+.ll-canh { fill: #6f8a63; } /* cành linh lan Vecteezy trong mẫu Linh Lan */
+/* hoạ tiết tải về (src/assets/hoa-tiet): phân cách hoa văn, vòng nguyệt quế monogram */
+.ngan-van img { display: block; width: 200px; max-width: 70%; height: auto; margin: 0 auto; }
+.ngan-cd img { display: block; width: 210px; max-width: 72%; height: auto; margin: 0 auto; }
+.mono-vong-anh { position: absolute; left: -8%; top: 0; width: 116%; max-width: none; height: auto; opacity: .9; }
+/* Mai Lan: cành mai (Vecteezy 27204994), hoa lan (Vecteezy 40557377) */
+.ml-anh { display: block; width: 100%; height: auto; pointer-events: none; }
+.ml-anh.lat { transform: scaleX(-1); }
+.ml-lan { display: block; width: 100%; height: auto; pointer-events: none; transform: rotate(-28deg); transform-origin: 60% 100%; }
+.ml-lan.lat { transform: scaleX(-1) rotate(-28deg); }
+.ml-khung .ml-anh, .ml-khung .ml-lan { width: 100%; height: auto; object-fit: contain; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.ml-mai { opacity: .5; }
+.ml-khung-mai { left: -18%; top: -11%; width: 46%; }
+.ml-khung-lan { right: -10%; bottom: -13%; width: 27%; }
+[data-mau=mai-lan] .ml-goc-tren { left: -20px; top: -18px; width: 44%; }
+.ml-goc-duoi { right: -6px; bottom: -18px; width: 17%; }
+/* Hoa Pastel: bông sakura (Vecteezy 27202613) */
+.hp-hoa { display: block; width: 100%; height: auto; pointer-events: none; }
+.tt-hoa { opacity: .9; }
+.tt-hoa1 { top: -34px; left: -34px; width: 170px; transform: rotate(-12deg); }
+.tt-hoa1 .hp-hoa { filter: hue-rotate(-8deg); }
+.tt-hoa2 { bottom: -44px; right: -36px; width: 200px; }
+.tt-hoa2 .hp-hoa { filter: hue-rotate(-55deg) saturate(.8); }
+.tt-hoa3 { top: 18%; right: -24px; width: 84px; transform: rotate(20deg); }
+.tt-hoa3 .hp-hoa { filter: hue-rotate(28deg) saturate(1.1); }
+.ngan-hoa .hp-hoa { width: 52px; margin: 0 auto; }
+.dau-hoa-trong .hp-hoa { width: 100%; }
+/* Vườn Xanh: cành bạch đàn (Vecteezy 78140409), nhánh phân cách (Vecteezy 16119882) */
+.tt-la { position: absolute; width: 240px; } .tt-la .vx-la { display: block; width: 100%; height: auto; }
+.tt-la1 { top: -34px; left: -52px; transform: rotate(24deg); }
+.tt-la2 { bottom: -34px; right: -52px; transform: rotate(204deg); }
+@media (max-height: 720px) { .tt-la { width: 180px; } .tt-la1 { top: -40px; left: -48px; } .tt-la2 { bottom: -40px; right: -48px; } }
+.ngan-la .vx-ngan { width: 140px; height: auto; display: block; margin: 0 auto; }
+/* Vườn Kính: cành cúc trắng (Vecteezy 16337536) */
+.vk-cuc { display: block; width: 100%; height: auto; transform: rotate(90deg); filter: drop-shadow(0 1px 1.5px rgba(40,70,40,.4)); }
+.vk-cuc.lat { transform: rotate(-90deg); }
+.vk-khung .vk-cuc { position: static; inset: auto; height: auto; object-fit: fill; border-radius: 0; background: none; }
+.vk-goc { position: absolute; width: 24%; pointer-events: none; } .vk-goc-tren { left: -4px; top: -2px; } .vk-goc-duoi { right: -4px; bottom: -2px; }
+.vk-dau { position: absolute; left: 50%; top: 12px; width: 46px; transform: translateX(-50%) rotate(-90deg); opacity: .9; }
+.vk-hoa { position: absolute; width: 36%; pointer-events: none; } .vk-hoa-trai { left: -14%; bottom: -4%; transform: rotate(-90deg); } .vk-hoa-phai { right: -17%; top: 38%; }
+.ngan-vk { gap: 10px; } .ngan-vk span:empty { width: 56px; }
+.ngan-vk .vk-cuc-don { width: 22px; height: auto; transform: rotate(62deg); margin: 0 20px; filter: drop-shadow(0 1px 1.5px rgba(40,70,40,.4)); }
+/* Vòng Hoa: vòng hoa màu nước và nhánh hoa (Vecteezy 686425) */
+.vh-khung .vong-hoa { position: absolute; inset: -5%; width: 110%; height: 110%; max-width: none; z-index: 2; pointer-events: none; }
+.vh-mono .vong-hoa { position: absolute; inset: -8%; width: 116%; height: 116%; max-width: none; }
+.nhanh-hoa { display: block; height: auto; }
+.nhanh-hoa.lat { transform: scaleX(-1); }
+.vh-goc-the { position: absolute; width: 84px; pointer-events: none; z-index: 0; }
+.vh-goc-the .nhanh-hoa { width: 100%; }
+.vh-goc-the-tren { left: -22px; top: -26px; transform: rotate(-100deg); }
+.vh-goc-the-duoi { right: -22px; bottom: -24px; transform: rotate(80deg); }
+.ngan-vh .nhanh-hoa { width: 46px; height: auto; display: block; }
+/* Song Hạc: hạc (Openclipart 322149, CC0) */
+.sh-hac { display: block; width: 100%; height: auto; }
+.sh-hac.lat { transform: scaleX(-1); }
+.tt-hac { top: 7%; width: 168px; } .tt-hac-trai { left: calc(50% - 176px); } .tt-hac-phai { left: calc(50% + 8px); }
+.hac-o { width: 124px; } .hac-hy { margin-bottom: 22px; }
+@media (max-width: 400px) { .tt-hac { width: 140px; } .tt-hac-trai { left: calc(50% - 146px); } .hac-o { width: 104px; } }
+@media (max-height: 720px) {
+  [data-mau=song-hac] .tt-hac { width: 124px; top: 5%; }
+  [data-mau=song-hac] .tt-hac-trai { left: calc(50% - 130px); }
+  [data-mau=to-duyen] .bia-the { padding-bottom: 76px; }
+}
+/* Đỏ Đô: bó hồng (Openclipart 319002, CC0) */
+.dd-hong { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 5px rgba(40,0,10,.35)); }
+.dd-hong.lat { transform: scaleX(-1); }
+.pb-hoa { left: -12%; top: 20%; width: 38%; transform: rotate(-8deg); }
+/* Tơ Duyên: nút đồng tâm mới cao hơn */
+.to-vong-nut { bottom: -26px; width: 56px; }
