@@ -1676,3 +1676,8 @@ body:has(.xem-anh:not([hidden])) { overflow: hidden; }
 .tt-may { width: 40%; }
 @media (max-height: 720px) { [data-mau=song-hac] .tt-may { width: 30%; } }
 .ml-dau img { display: block; width: 100%; height: 100%; } .ml-dau:has(img) { background: none; border: 0; box-shadow: none; } /* huy hiệu song hỷ (Vecteezy 29737851) */
+/* Song Hạc: hạc vàng (hình cửa hàng cung cấp, khung gần vuông, bay chéo lên) */
+.tt-hac { top: 2%; width: 128px; } .tt-hac-trai { left: calc(50% - 146px); } .tt-hac-phai { left: calc(50% + 18px); }
+.hac-o { width: 92px; }
+@media (max-width: 400px) { .tt-hac { width: 112px; } .tt-hac-trai { left: calc(50% - 126px); } .tt-hac-phai { left: calc(50% + 14px); } .hac-o { width: 80px; } }
+@media (max-height: 720px) { [data-mau=song-hac] .tt-hac { width: 96px; top: 2%; } [data-mau=song-hac] .tt-hac-trai { left: calc(50% - 112px); } [data-mau=song-hac] .tt-hac-phai { left: calc(50% + 16px); } }

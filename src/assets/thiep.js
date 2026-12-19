@@ -136,7 +136,7 @@
   function cumHoaHong(lat) { return '<img class="dd-hong' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/dd-cum-hong.webp" alt="" aria-hidden="true">'; } // Openclipart 319002 (CC0)
   /* đôi hạc, mây lành, sợi chỉ đỏ, nút đồng tâm — tự vẽ */
   /* hạc đang bay (hướng sang phải): cánh xoè từng lông vũ xếp lớp, đầu cánh và đuôi sẫm, mào đỏ */
-  function hac(lat) { return '<img class="sh-hac' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/sh-hac.webp" alt="" aria-hidden="true">'; } // Openclipart 322149 (CC0)
+  function hac(lat) { return '<img class="sh-hac' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/sh-hac-vang.webp" alt="" aria-hidden="true">'; } // hạc vàng do cửa hàng cung cấp
   /* mây lành (Vecteezy 66639377): vàng kim trên nền đỏ; dam = vàng đậm cho nền giấy (phân cách) */
   function may(lat, dam) { return '<img class="may-anh' + (lat ? ' lat' : '') + '" src="/assets/hoa-tiet/may-lanh' + (dam ? '-dam' : '') + '.svg" alt="" aria-hidden="true">'; }
   function nutDongTam() { return '<g class="nut-dt"><image href="/assets/hoa-tiet/td-nut-dong-tam.svg" x="-24" y="-27.9" width="48" height="76"/></g>'; } // dựng lại từ Wikimedia '9crossings knot' (phạm vi công cộng)
