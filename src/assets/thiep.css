@@ -1664,3 +1664,15 @@ body:has(.xem-anh:not([hidden])) { overflow: hidden; }
 .pb-hoa { left: -12%; top: 20%; width: 38%; transform: rotate(-8deg); }
 /* Tơ Duyên: nút đồng tâm mới cao hơn */
 .to-vong-nut { bottom: -26px; width: 56px; }
+/* Song Hỷ / Song Hạc / Đêm Sao: mây lành (Vecteezy 66639377), chữ song hỷ (Vecteezy 29737851), sao lấp lánh (Vecteezy 11914658) */
+.may-anh { display: block; width: 100%; height: auto; }
+.may-anh.lat { transform: scaleX(-1); }
+.hac-may .may-anh { flex: 0 1 40%; max-width: 210px; min-width: 0; }
+.ngan-may .may-anh { width: 104px; }
+[data-mau=song-hy] .ngan .hy img { display: block; width: 1.2em; height: auto; }
+.hac-hy img { display: block; width: 1.15em; height: auto; filter: drop-shadow(0 1px 2px rgba(60,0,0,.35)); }
+.tt-hy img { display: block; width: min(78vw, 320px); height: auto; opacity: .07; }
+.ngan-sao svg:nth-child(2) { width: 18px; }
+.tt-may { width: 40%; }
+@media (max-height: 720px) { [data-mau=song-hac] .tt-may { width: 30%; } }
+.ml-dau img { display: block; width: 100%; height: 100%; } .ml-dau:has(img) { background: none; border: 0; box-shadow: none; } /* huy hiệu song hỷ (Vecteezy 29737851) */
