@@ -597,9 +597,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .al-polaroid .album-o:nth-child(4n+3) { transform: rotate(2deg); } .al-polaroid .album-o:nth-child(4n) { transform: rotate(-2deg); }
 .al-polaroid .album-o:hover img { transform: none; }
 /* so le */
-.al-so-le { display: block; columns: 2; column-gap: 8px; }
-.al-so-le .album-o, .al-so-le .album-o:first-child { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; }
-.al-so-le .album-o:nth-child(3n+1) img { aspect-ratio: 3/4; } .al-so-le .album-o:nth-child(3n+2) img { aspect-ratio: 1; } .al-so-le .album-o:nth-child(3n) img { aspect-ratio: 4/5; }
+.al-so-le { display: grid; grid-template-columns: repeat(var(--so-cot, 2), 1fr); gap: 8px; align-items: stretch; }
+.al-so-le .al-cot { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.al-so-le .album-o, .al-so-le .album-o:first-child { display: flex; flex-direction: column; width: 100%; margin: 0; grid-column: auto; }
+.al-so-le .album-o img { width: 100%; flex: 1 0 auto; object-fit: cover; }
+.al-so-le .al-ti-0 img { aspect-ratio: 3/4; } .al-so-le .al-ti-1 img { aspect-ratio: 1; } .al-so-le .al-ti-2 img { aspect-ratio: 4/5; }
+.al-so-le .album-o { flex: 1 0 auto; } /* cột thấp hơn: mọi ảnh trong cột cùng giãn một chút cho các cột cao bằng nhau */
 
 /* ===== thích ứng mọi màn hình ===== */
 :root { --tl-ten: 1; }
@@ -656,7 +659,6 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   .album-luoi.al-luoi .album-o:first-child:nth-last-child(3n+4) img { position: static; height: auto; aspect-ratio: 2 / 1; }
   .album-luoi.al-luoi .album-o:last-child:nth-child(3n+2) { grid-column: span 2; position: relative; }
   .album-luoi.al-luoi .album-o:last-child:nth-child(3n+2) img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
-  .al-so-le { columns: 3; }
   .al-san { aspect-ratio: 1.9; } .cf-o { width: 38%; }
   .al-3d, .al-phim { margin: 0 -56px; }
   .phim-o { flex-basis: 34%; }
@@ -1222,8 +1224,11 @@ body:has(.dai-thu) .nut-nhac { bottom: 62px; }
 .album-luoi[data-aa=noi-len] .album-o.al-cho:not(.al-vao) { translate: 0 70px; }
 .album-luoi[data-aa=phong-to] .album-o.al-cho:not(.al-vao) { scale: .72; translate: none; }
 .album-luoi[data-aa=xoay] .album-o.al-cho:not(.al-vao) { translate: calc(var(--le, 1) * 28px) -46px; rotate: calc(var(--le, 1) * 14deg); scale: 1.12; }
-.album-luoi[data-aa=man-che] .album-o.al-cho { clip-path: inset(0 0 0 0); }
-.album-luoi[data-aa=man-che] .album-o.al-cho:not(.al-vao) { opacity: 1; translate: none; scale: none; clip-path: inset(100% 0 0 0); }
+/* Mở màn: cắt ảnh bên trong, không cắt khung (khung bị cắt hết thì IntersectionObserver không bao giờ báo lọt vào màn hình) */
+.album-luoi[data-aa=man-che] .album-o.al-cho:not(.al-vao) { opacity: 1; translate: none; scale: none; }
+.album-luoi[data-aa=man-che] .album-o.al-cho img { clip-path: inset(0 0 0 0); transition: clip-path 1.1s cubic-bezier(.65,0,.25,1); transition-delay: var(--tre, 0ms); }
+.album-luoi[data-aa=man-che] .album-o.al-cho:not(.al-vao) img { clip-path: inset(100% 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .album-luoi[data-aa=man-che] .album-o.al-cho img { clip-path: none !important; } }
 .album-luoi[data-aa=lat] { perspective: 1000px; }
 .album-luoi[data-aa=lat] .album-o.al-cho:not(.al-vao) { translate: none; scale: none; rotate: y calc(var(--le, 1) * 80deg); }
 
@@ -1462,8 +1467,6 @@ body:has(.dai-thu) .nut-nhac { bottom: 62px; }
 .al-lech .album-o.al-cuoi { grid-column: 1 / -1; }
 .al-lech .album-o.al-cuoi img { aspect-ratio: 3 / 2; }
 @media (max-width: 599px) {
-  .al-so-le .album-o:last-child:nth-child(odd) { column-span: all; }
-  .al-so-le .album-o:last-child:nth-child(odd) img { aspect-ratio: 16 / 9; }
 }
 /* Chuyện tình trục giữa trên điện thoại: bỏ trục chạy suốt (lộ ô nền đặc trên nền gradient), nối mốc bằng đoạn nét đứt */
 @media (max-width: 599px) {

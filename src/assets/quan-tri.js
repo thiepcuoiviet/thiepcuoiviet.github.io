@@ -87,7 +87,8 @@
     ] },
     { ma: 'chia-se', nhom: 'Khi gửi link qua Zalo/Facebook', luoi: true, truong: [
       { p: 'chiaSe.anh', n: 'Ảnh hiện khi gửi link (ảnh ngang)', loai: 'anh', tien: 'chia-se', ngang: true, nutTao: true, rong: true },
-      { p: 'chiaSe.tieuDe', n: 'Tiêu đề hiển thị', ph: 'Thiệp mời cưới Minh Khang & Ngọc Hân' }, { p: 'chiaSe.moTa', n: 'Mô tả ngắn', ph: 'Trân trọng kính mời quý khách…' }
+      { p: 'chiaSe.tieuDe', n: 'Tiêu đề hiển thị', loai: 'dai', dong: 2, rong: true, ph: 'Thiệp mời cưới Minh Khang & Ngọc Hân' },
+      { p: 'chiaSe.moTa', n: 'Mô tả ngắn', loai: 'dai', dong: 4, rong: true, ph: 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.' }
     ] },
     { ma: 'gui', nhom: 'Gửi thiệp cho khách mời', kieu: 'gui' },
     { ma: 'nang-cao', nhom: 'Nâng cao', truong: [
@@ -466,6 +467,51 @@
   });
 
   form.addEventListener('click', function (e) { var b = e.target.closest('[data-mo-nhom]'); if (b && laManHep()) moPhan(b.dataset.moNhom); });
+
+  /* bấm ảnh đã tải lên (ảnh bìa, ảnh chia sẻ, mã QR, ảnh chuyện tình, ảnh album) để xem ảnh gốc cỡ lớn */
+  var hopXem = null, xemDs = [], xemI = 0, xemTen = '';
+  function moXemAnh(ds, i, ten) {
+    if (!hopXem) {
+      hopXem = document.createElement('dialog'); hopXem.className = 'hop-xem-anh'; hopXem.setAttribute('aria-label', 'Xem ảnh');
+      hopXem.innerHTML = '<button type="button" class="xa-dong" data-xa="dong" aria-label="Đóng">×</button>' +
+        '<button type="button" class="xa-nut xa-truoc" data-xa="truoc" aria-label="Ảnh trước">‹</button><img alt=""><button type="button" class="xa-nut xa-sau" data-xa="sau" aria-label="Ảnh sau">›</button>' +
+        '<div class="xa-chan"><span class="xa-dem"></span><button type="button" class="nut nut-nho" data-xa="doi">Chọn ảnh khác</button><button type="button" class="nut nut-nho" data-xa="xoa">Xoá ảnh này</button></div>';
+      document.body.appendChild(hopXem);
+      hopXem.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-xa]');
+        if (!b) { if (e.target === hopXem) hopXem.close(); return; }
+        var v = b.dataset.xa;
+        if (v === 'dong') hopXem.close();
+        else if (v === 'truoc' || v === 'sau') { xemI = (xemI + (v === 'sau' ? 1 : -1) + xemDs.length) % xemDs.length; veXem(); }
+        else if (v === 'doi') { hopXem.close(); var t = form.querySelector('[data-tai-anh="' + xemTen + '"]'); if (t) t.click(); }
+        else if (v === 'xoa') { hopXem.close(); var x = form.querySelector('[data-album="xoa"][data-i="' + xemI + '"]'); if (x) x.click(); }
+      });
+      hopXem.addEventListener('keydown', function (e) { if (xemDs.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { xemI = (xemI + (e.key === 'ArrowRight' ? 1 : -1) + xemDs.length) % xemDs.length; veXem(); } });
+    }
+    xemDs = ds; xemI = i; xemTen = ten || ''; veXem();
+    if (!hopXem.open) hopXem.showModal();
+  }
+  function veXem() {
+    hopXem.querySelector('img').src = xemDs[xemI];
+    var nhieu = xemDs.length > 1, album = !xemTen;
+    hopXem.querySelectorAll('.xa-nut').forEach(function (b) { b.hidden = !nhieu; });
+    hopXem.querySelector('.xa-dem').textContent = nhieu ? 'Ảnh ' + (xemI + 1) + ' / ' + xemDs.length : '';
+    hopXem.querySelector('[data-xa="doi"]').hidden = album || !form.querySelector('[data-tai-anh="' + xemTen + '"]');
+    hopXem.querySelector('[data-xa="xoa"]').hidden = !album;
+  }
+  form.addEventListener('click', function (e) {
+    var xa = e.target.closest('.o-anh .xem-anh');
+    if (xa) {
+      var o = xa.closest('[data-o-anh]'), ten = o.dataset.oAnh, url = lay(duLieu, ten);
+      if (url) moXemAnh([url], 0, ten);
+      return;
+    }
+    var im = e.target.closest('.luoi-album .album-o > img');
+    if (im) {
+      var ds = lay(duLieu, 'anh.album') || [], i = [].indexOf.call(im.closest('.luoi-album').children, im.parentNode);
+      if (ds.length && i >= 0) moXemAnh(ds, i, '');
+    }
+  });
   $('muc-luc').addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a) return; e.preventDefault(); moPhan(a.getAttribute('href').replace('#phan-', ''), true);
   });

@@ -401,6 +401,15 @@
         '</div><div class="al-cot al-cot-2">' + dsChan.map(function (a, i) { return i % 2 ? o(a, i) : ''; }).join('') + '</div>' : '') +
         (chan < ds.length ? o(ds[chan], chan, ' al-cuoi') : '') + '</div>';
     }
+    else if (kieu === 'so-le') { // chia sẵn vào cột thấp hơn; ảnh cuối mỗi cột giãn cho các cột bằng nhau, không hở khoảng trống
+      var soCot = window.innerWidth >= 600 ? 3 : 2, cao = [], cot = [], TI = [4 / 3, 1, 5 / 4];
+      for (var c = 0; c < soCot; c++) { cao.push(0); cot.push([]); }
+      ds.forEach(function (a, i) {
+        var k = cao.indexOf(Math.min.apply(null, cao));
+        cot[k].push(o(a, i, ' al-ti-' + (i % 3))); cao[k] += TI[i % 3];
+      });
+      than = '<div class="album-luoi al-so-le" style="--so-cot:' + soCot + '">' + cot.map(function (c) { return c.length ? '<div class="al-cot">' + c.join('') + '</div>' : ''; }).join('') + '</div>';
+    }
     else if (kieu === 'phim') than = '<div class="al-phim"><div class="al-cuon">' + ds.map(function (a, i) { return o(a, i, ' phim-o'); }).join('') + '</div></div><p class="al-goi-y">Vuốt ngang để xem thêm</p>';
     else than = '<div class="album-luoi al-' + kieu + '">' + ds.map(function (a, i) { return o(a, i); }).join('') + '</div>';
     return '<section class="phan album hien-dan"><h3 class="tieu-de">Album ảnh cưới</h3>' + than + '</section>';
@@ -749,6 +758,20 @@
   /* Gắn lớp theo tỉ lệ thật của ảnh lên khung chứa để CSS chọn khung hợp: ảnh ngang không bị ép khung dọc rồi cắt mất người hai bên,
      ảnh dọc trong khung ngang (chuyện tình) được khung dọc để không mất mặt. --nen = chính ảnh đó, làm nền mờ cho album trình chiếu. */
   var KHUNG_ANH = '.dau-anh, .vk-khung, .vh-anh, .album-o, .tg-khung';
+  /* Lưới so le: khi biết ảnh nào ngang, chia lại ảnh vào các cột theo chiều cao thật (giữ thứ tự ảnh) */
+  var henSL = 0;
+  function henCanSoLe() { clearTimeout(henSL); henSL = setTimeout(canSoLe, 120); }
+  function canSoLe() {
+    var khung = document.querySelector('.al-so-le'); if (!khung) return;
+    var cotS = [].slice.call(khung.querySelectorAll('.al-cot')), n = cotS.length; if (n < 2) return;
+    var oS = [].slice.call(khung.querySelectorAll('.album-o')).sort(function (a, b) { return a.dataset.i - b.dataset.i; });
+    var TI = [4 / 3, 1, 5 / 4], cao = cotS.map(function () { return 0; });
+    oS.forEach(function (o) {
+      var k = cao.indexOf(Math.min.apply(null, cao));
+      cotS[k].appendChild(o);
+      cao[k] += o.classList.contains('anh-ngang') ? .75 : TI[o.dataset.i % 3];
+    });
+  }
   function ganHuongAnh(goc) {
     goc.querySelectorAll('.dau-anh img, .vk-khung img, .vh-anh img, .album-o img, .tg-khung img').forEach(function (im) {
       function xet() {
@@ -759,6 +782,7 @@
         o.classList.toggle('anh-doc', r < .87);
         o.style.setProperty('--nen', 'url("' + (im.currentSrc || im.src).replace(/"/g, '%22') + '")');
         o.style.setProperty('--r', Math.max(.5, Math.min(2.4, r)).toFixed(3)); // tỉ lệ thật, dùng cho album theo tỉ lệ ảnh
+        if (o.closest('.al-so-le')) henCanSoLe();
       }
       if (im.complete) xet(); else im.addEventListener('load', xet, { once: true });
     });
