@@ -200,6 +200,11 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('chưa cài: cauHinhTT tắt', get({ action: 'cauHinhTT' }).bat === false);
   kt('chưa cài: không tạo đơn', /chưa bật/.test(post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'nang-cao' }).loi));
   [['SEPAY_TOKEN', 'SP-DUNG'], ['TT_BANK', 'MB'], ['TT_STK', '0123456789'], ['TT_CHU', 'NGUYEN VAN A'], ['TT_KHOA_WEBHOOK', 'kw'], ['TG_TOKEN', 'TK-DUNG'], ['TG_CHAT', '1']].forEach(([k, v]) => pr.set(k, v));
+  const ch0 = get({ action: 'cauHinhTT' });
+  kt('giá mặc định: chỉ bán gói Cao Cấp 245.000đ, lưu trữ 12 tháng', ch0.gia['cao-cap'] === 245000 && !(ch0.gia['co-ban'] > 0) && !(ch0.gia['nang-cao'] > 0) && ch0.thang['cao-cap'] === 12, ch0);
+  kt('giá mặc định: gói không bán thì không tạo đơn', !post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'co-ban' }).ok);
+  kt('giá mặc định: tạo đơn gói Cao Cấp đúng số tiền', post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'cao-cap' }).soTien === 245000);
+  pr.set('GIA_GOI', JSON.stringify({ 'co-ban': 199000, 'nang-cao': 349000, 'cao-cap': 499000 })); // các test sau dùng bảng giá ba gói đặt bằng Script Properties
   const ch = get({ action: 'cauHinhTT' });
   kt('đã cài: cauHinhTT bật, có giá', ch.bat === true && ch.gia['nang-cao'] === 349000, ch);
   let d = post({ loai: 'taoDonTT', id: t.id, khoa: t.khoa, goi: 'nang-cao' });
@@ -269,7 +274,7 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   const ma = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'capMa', duLieu: { goi: 'nang-cao' } }).ma;
   post({ loai: 'kichHoat', id: t.id, khoa: t.khoa, ma });
   kt('nhập mã: gửi email xác nhận kích hoạt', thu().length === 2 && /Xác nhận kích hoạt gói Nâng Cao/.test(cuoi().subject) && /Trang quản lý khách mời/.test(cuoi().htmlBody) && cuoi().htmlBody.indexOf('/quan-ly/?id=' + t.id) > 0 && !/Số tiền đã nhận/.test(cuoi().htmlBody), cuoi().subject);
-  [['SEPAY_TOKEN', 'SP-DUNG'], ['TT_BANK', 'MB'], ['TT_STK', '0123456789'], ['TT_CHU', 'NGUYEN VAN A']].forEach(([k, v]) => pr.set(k, v));
+  [['SEPAY_TOKEN', 'SP-DUNG'], ['TT_BANK', 'MB'], ['TT_STK', '0123456789'], ['TT_CHU', 'NGUYEN VAN A'], ['GIA_GOI', JSON.stringify({ 'co-ban': 199000, 'nang-cao': 349000, 'cao-cap': 499000 })]].forEach(([k, v]) => pr.set(k, v));
   const t2 = post({ loai: 'dungThu', token: maGoogle('khach.mail@gmail.com') });
   const d = post({ loai: 'taoDonTT', id: t2.id, khoa: t2.khoa, goi: 'co-ban' });
   kt('đơn có thời điểm hết hạn sau 24 giờ', Math.abs(d.hetHanMs - Date.now() - 24 * 3600e3) < 60e3, d.hetHanMs);

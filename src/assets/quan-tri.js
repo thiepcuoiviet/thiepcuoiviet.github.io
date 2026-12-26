@@ -1054,7 +1054,9 @@
   }
   function veGoiTT() {
     var THANG = (cauHinhTT && cauHinhTT.thang) || {}, gia = cauHinhTT.gia || {};
-    $('tt-goi').innerHTML = [['co-ban', 'Cơ Bản'], ['nang-cao', 'Nâng Cao'], ['cao-cap', 'Cao Cấp']].filter(function (g) { return gia[g[0]] > 0; }).map(function (g) {
+    var ban = [['co-ban', 'Cơ Bản'], ['nang-cao', 'Nâng Cao'], ['cao-cap', 'Cao Cấp']].filter(function (g) { return gia[g[0]] > 0; });
+    if (ban.length && !(gia[goiTT] > 0)) goiTT = ban[ban.length - 1][0]; // gói chọn sẵn không còn bán thì chọn gói đang bán
+    $('tt-goi').innerHTML = ban.map(function (g) {
       return '<label class="tt-the"><input type="radio" name="tt-goi" value="' + g[0] + '"' + (g[0] === goiTT ? ' checked' : '') + '><span><b>' + g[1] + '</b><em>' + tienVN(gia[g[0]]) + '</em>' +
         (THANG[g[0]] ? '<small>Lưu trữ ' + THANG[g[0]] + ' tháng</small>' : '') + '</span></label>';
     }).join('');

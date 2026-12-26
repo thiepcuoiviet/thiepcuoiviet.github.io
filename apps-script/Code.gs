@@ -50,8 +50,9 @@ var GOI = { 'co-ban': 'Cơ Bản', 'nang-cao': 'Nâng Cao', 'cao-cap': 'Cao Cấ
 
 var TAB = { QL: 'QuanLy', RSVP: 'RSVP', LB: 'LuuBut', MK: 'MaKhach', LH: 'LienHe', DG: 'DanhGia', TT: 'ThanhToan', XOA: 'NhatKyXoa' };
 /* thanh toán online: giá (đồng) và thời hạn lưu trữ (tháng) của từng gói; đổi giá ở đây hoặc Script Properties GIA_GOI (JSON) */
-var GIA_GOI = { 'co-ban': 199000, 'nang-cao': 349000, 'cao-cap': 499000 };
-var THANG_GOI = { 'co-ban': 6, 'nang-cao': 12, 'cao-cap': 24 };
+/* hiện chỉ bán gói Cao Cấp; giá 0 = gói không bán online (trang thanh toán ẩn, không tạo đơn) */
+var GIA_GOI = { 'co-ban': 0, 'nang-cao': 0, 'cao-cap': 245000 };
+var THANG_GOI = { 'co-ban': 6, 'nang-cao': 12, 'cao-cap': 12 };
 var GIO_GIU_DON = 24; // đơn chưa trả sau 24 giờ thì hết hạn
 var COT = {
   QuanLy: ['id', 'khoa', 'ten_thiep', 'ngay_tao', 'du_lieu', 'ngay_sua', 'sheet', 'goi', 'gmail_chu', 'han_thu'],
