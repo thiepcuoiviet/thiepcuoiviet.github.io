@@ -357,6 +357,15 @@ console.log('— cấu hình sản phẩm');
     tinhNang: { 'co-ban': { album: true, soAnh: 3, chuyenTinh: false, rsvp: false, luuBut: false, mungCuoi: false, nhac: false, tuyChinh: false }, 'la': { rsvp: false } } } });
   kt('lưu cấu hình: lọc mẫu trùng/sai, bỏ gói lạ', r.ok && r.cauHinh.mauAn.join() === 'vuon-kinh,song-hy' && !r.cauHinh.tinhNang.la && r.cauHinh.tinhNang['nang-cao'].rsvp, r.cauHinh);
   kt('sai mật khẩu không lưu được cấu hình', !post({ loai: 'quanTri', matKhau: 'sai', viec: 'luuCauHinhSP', cauHinh: {} }).ok);
+  kt('chưa cấu hình nhạc: trả null (trang sửa thiệp dùng danh sách mặc định)', r.cauHinh.nhac === null && get({ action: 'cauHinhSP' }).nhac === null, r.cauHinh);
+  r = qt('luuCauHinhSP', { cauHinh: { ...r.cauHinh, nhac: [
+    { ten: '  Bài   một <b> ', url: 'https://youtu.be/abcdefghijk?t=3' }, { ten: 'Trùng', url: 'https://www.youtube.com/watch?v=abcdefghijk' },
+    { ten: 'Không phải YouTube', url: 'https://example.com/a.mp3' }, { ten: '', url: 'https://youtu.be/bbbbbbbbbbb' },
+    { ten: 'Bài hai', url: 'https://m.youtube.com/watch?feature=x&v=ccccccccccc' }] } });
+  kt('lưu nhạc: chuẩn hoá link, lọc trùng, sai link, thiếu tên', r.ok && r.cauHinh.nhac.length === 2 && r.cauHinh.nhac[0].ten === 'Bài một b' &&
+    r.cauHinh.nhac[0].url === 'https://www.youtube.com/watch?v=abcdefghijk' && r.cauHinh.nhac[1].url === 'https://www.youtube.com/watch?v=ccccccccccc', r.cauHinh.nhac);
+  kt('trang tạo thiệp đọc được thư viện nhạc', get({ action: 'cauHinhSP' }).nhac.length === 2);
+  kt('cấu hình cũ giữ nguyên khi lưu nhạc', r.cauHinh.mauAn.join() === 'vuon-kinh,song-hy' && r.cauHinh.tinhNang['co-ban'].soAnh === 3, r.cauHinh);
   r = get({ action: 'thiep', id: t.id });
   const x = r.duLieu;
   kt('khách mời xem: ẩn phần gói không có, album còn 3 ảnh', x.anh.album.length === 3 && x.chuyenTinhYeu.length === 0 && x.rsvp.bat === false && x.luuBut.bat === false &&
@@ -364,7 +373,7 @@ console.log('— cấu hình sản phẩm');
   r = get({ action: 'thiep', id: t.id, khoa: t.khoa });
   kt('trang sửa thiệp (có mã sửa) vẫn nhận đủ nội dung', r.duLieu.anh.album.length === 5 && r.duLieu.rsvp.bat === true && r.duLieu.nhac, r.duLieu);
   r = get({ action: 'kiemtra', id: t.id, khoa: t.khoa });
-  kt('kiểm tra mã sửa trả chức năng của gói và mẫu ẩn', r.tinhNang && r.tinhNang.rsvp === false && r.tinhNang.soAnh === 3 && r.mauAn.includes('vuon-kinh'), r);
+  kt('kiểm tra mã sửa trả chức năng của gói, mẫu ẩn và thư viện nhạc', r.tinhNang && r.tinhNang.rsvp === false && r.tinhNang.soAnh === 3 && r.mauAn.includes('vuon-kinh') && r.nhac.length === 2, r);
   r = post({ loai: 'rsvp', id: t.id, ten: 'Khách', thamDu: 'co' });
   kt('gói tắt xác nhận tham dự: máy chủ không nhận', !r.ok && /xác nhận/.test(r.loi), r);
   r = post({ loai: 'luubut', id: t.id, ten: 'Khách', loiChuc: 'Chúc mừng' });

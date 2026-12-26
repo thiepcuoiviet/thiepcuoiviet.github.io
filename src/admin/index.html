@@ -265,6 +265,28 @@
   .ma-tran .o-so { width: 100%; min-width: 76px; max-width: 132px; min-height: 34px; padding: 4px 6px; border: 1px solid var(--vien); border-radius: var(--bo-nho); background: #fff; text-align: center; font-variant-numeric: tabular-nums; }
   .ma-tran .o-so:disabled { background: var(--mat); color: #b5a89f; }
   .ma-tran .o-so::placeholder { color: #a89b93; font-size: .72rem; }
+  .nhac-them { display: grid; gap: 10px; align-items: end; }
+  @media (min-width: 760px) { .nhac-them { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; } }
+  .nhac-o { display: grid; gap: 5px; font-size: .82rem; font-weight: 500; color: var(--phu); }
+  .nhac-them .nut { min-height: 42px; }
+  .loi-nhac { margin: 6px 0 0; min-height: 1.2em; color: #b3261e; font-size: .84rem; }
+  .ds-nhac-ch { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--vien-nhat); border-radius: var(--bo-nho); overflow: hidden; }
+  .ds-nhac-ch:empty { display: none; }
+  .ds-nhac-ch li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; border-top: 1px solid var(--vien-nhat); background: #fff; }
+  .ds-nhac-ch li:first-child { border-top: 0; }
+  .ds-nhac-ch li.moi { background: #fbf6ee; }
+  .ds-nhac-ch .stt { color: var(--phu); font-size: .8rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .ds-nhac-ch .ten-bai { min-width: 0; }
+  .ds-nhac-ch .ten-bai b { display: block; font-weight: 500; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-nhac-ch .ten-bai a { font-size: .78rem; color: var(--phu); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .ds-nhac-ch .ten-bai a:hover { color: var(--nhan); text-decoration: underline; }
+  .ds-nhac-ch .thao-tac { display: flex; gap: 4px; }
+  .nut-vuong { width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--vien); border-radius: var(--bo-nho); background: #fff; color: var(--chu); cursor: pointer; }
+  .nut-vuong:hover:not(:disabled) { background: var(--mat); }
+  .nut-vuong:disabled { opacity: .35; cursor: default; }
+  .nut-vuong.xoa:hover { color: #b3261e; border-color: #e8b4af; background: #fdf1f0; }
+  .nut-vuong svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ds-nhac-trong { margin: 8px 0 0; padding: 18px; text-align: center; color: var(--phu); font-size: .86rem; border: 1px dashed var(--vien); border-radius: var(--bo-nho); }
   .ch-luu { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--vien); background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-radius: 0 0 var(--bo) var(--bo); }
   @media (max-width: 1023px) { .ch-luu { bottom: calc(64px + env(safe-area-inset-bottom)); } }
   @media (min-width: 720px) { .ch-luu { padding: 12px 22px; } }
@@ -440,6 +462,19 @@
           <div><h2>Chức năng theo gói</h2><p>Tắt chức năng không xoá nội dung khách đã nhập: phần đó tạm ẩn trên thiệp và bị khoá ở trang sửa thiệp, bật lại thì hiện lại. Thiệp tạo bằng mã cũ (không gắn gói) luôn đủ chức năng.</p></div>
         </div>
         <div class="tran-cuon"><table class="ma-tran" id="ch-tn"></table></div>
+      </div>
+      <div class="ch-phan">
+        <div class="ch-dau">
+          <div><h2>Thư viện nhạc</h2><p>Danh sách bài hát khách chọn làm nhạc nền ở trang sửa thiệp, theo đúng thứ tự dưới đây. Chỉ nhận link YouTube. Xoá bài khỏi danh sách không làm đổi nhạc của thiệp đang dùng bài đó.</p></div>
+          <div class="ch-dem"><span id="ch-dem-nhac"></span></div>
+        </div>
+        <form class="nhac-them" id="ch-them-nhac" novalidate>
+          <label class="nhac-o"><span>Tên bài hát</span><input name="ten" maxlength="100" placeholder="Ví dụ: Lễ Đường – Kai Đinh" autocomplete="off" required></label>
+          <label class="nhac-o"><span>Link YouTube</span><input name="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" required></label>
+          <button type="submit" class="nut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm bài</button>
+        </form>
+        <p class="loi-nhac" id="ch-loi-nhac" role="alert"></p>
+        <ol class="ds-nhac-ch" id="ch-nhac"></ol>
       </div>
       <div class="ch-luu" id="ch-luu">
         <span id="ch-trang-thai" role="status">Chưa có thay đổi.</span>
@@ -1050,11 +1085,58 @@
   var GOI_CH = [['thu', 'Dùng thử'], ['co-ban', 'Cơ Bản'], ['nang-cao', 'Nâng Cao'], ['cao-cap', 'Cao Cấp']];
   var chGoc = null, chSua = null, dsTN = [];
   function saoChep(o) { return JSON.parse(JSON.stringify(o)); }
+  var coNhacSP = true; // máy chủ (Code.gs) đã hỗ trợ thư viện nhạc
+  function nhacMacDinh() { return ((window.CAU_HINH || {}).thuVienYouTube || []).map(function (b) { return { ten: b.ten, url: b.url }; }); }
+  function chuanBiCH(x) { x = saoChep(x); if (!Array.isArray(x.nhac)) x.nhac = nhacMacDinh(); return x; } // chưa cấu hình nhạc: bắt đầu từ danh sách mặc định
   function napCauHinh(j) {
     if (!j.cauHinhSP) { $('ch-mau').innerHTML = '<p class="trong">Máy chủ chưa hỗ trợ cấu hình. Vui lòng triển khai bản Code.gs mới.</p>'; return; }
     if (chSua && chGoc && JSON.stringify(chSua) !== JSON.stringify(chGoc)) return; // đang sửa dở: giữ thay đổi
-    dsTN = j.dsTinhNang || []; chGoc = saoChep(j.cauHinhSP); chSua = saoChep(j.cauHinhSP); veCauHinh();
+    coNhacSP = j.cauHinhSP.hasOwnProperty('nhac');
+    dsTN = j.dsTinhNang || []; chGoc = chuanBiCH(j.cauHinhSP); chSua = chuanBiCH(j.cauHinhSP); veCauHinh();
   }
+  var nhacMoi = '';
+  function idYT(u) {
+    var m = String(u || '').trim().match(/^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  function veNhac() {
+    var ds = chSua.nhac, f = $('ch-them-nhac');
+    [].forEach.call(f.elements, function (el) { el.disabled = !coNhacSP; });
+    $('ch-dem-nhac').innerHTML = coNhacSP ? '<b>' + ds.length + '</b> bài hát' : '';
+    if (!coNhacSP) { $('ch-nhac').innerHTML = ''; $('ch-loi-nhac').textContent = 'Máy chủ chưa hỗ trợ thư viện nhạc. Vui lòng triển khai bản Code.gs mới.'; return; }
+    var trong = $('ch-nhac-trong');
+    if (!ds.length) { if (!trong) { trong = document.createElement('p'); trong.id = 'ch-nhac-trong'; trong.className = 'ds-nhac-trong'; $('ch-nhac').after(trong); } trong.textContent = 'Chưa có bài hát. Trang sửa thiệp chỉ còn lựa chọn tải nhạc lên hoặc không dùng nhạc.'; }
+    else if (trong) trong.remove();
+    var IC = { len: '<path d="M6 15l6-6 6 6"/>', xuong: '<path d="M6 9l6 6 6-6"/>', xoa: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>' };
+    var nutV = function (loai, i, nhan, tat) { return '<button type="button" class="nut-vuong' + (loai === 'xoa' ? ' xoa' : '') + '" data-nhac="' + loai + '" data-i="' + i + '" aria-label="' + esc(nhan) + '" title="' + esc(nhan) + '"' + (tat ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[loai] + '</svg></button>'; };
+    $('ch-nhac').innerHTML = ds.map(function (b, i) {
+      return '<li' + (b.url === nhacMoi ? ' class="moi"' : '') + '><span class="stt">' + (i + 1) + '</span><div class="ten-bai"><b title="' + esc(b.ten) + '">' + esc(b.ten) + '</b>' +
+        '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.url.replace(/^https:\/\/(www\.)?/, '')) + '</a></div><div class="thao-tac">' +
+        nutV('len', i, 'Đưa "' + b.ten + '" lên trên', !i) + nutV('xuong', i, 'Đưa "' + b.ten + '" xuống dưới', i === ds.length - 1) + nutV('xoa', i, 'Xoá "' + b.ten + '"') + '</div></li>';
+    }).join('');
+  }
+  $('ch-them-nhac').addEventListener('submit', function (e) {
+    e.preventDefault(); if (!chSua || !coNhacSP) return;
+    var f = this, ten = f.ten.value.replace(/\s+/g, ' ').trim(), id = idYT(f.url.value), loi = $('ch-loi-nhac');
+    loi.textContent = '';
+    if (!ten) { loi.textContent = 'Nhập tên bài hát.'; f.ten.focus(); return; }
+    if (!id) { loi.textContent = 'Link YouTube không hợp lệ. Ví dụ: https://www.youtube.com/watch?v=XqgyD0yadH0'; f.url.focus(); return; }
+    var url = 'https://www.youtube.com/watch?v=' + id;
+    var trung = chSua.nhac.filter(function (b) { return idYT(b.url) === id; })[0];
+    if (trung) { loi.textContent = 'Bài này đã có trong danh sách: ' + trung.ten + '.'; f.url.focus(); return; }
+    if (chSua.nhac.length >= 60) { loi.textContent = 'Thư viện nhạc tối đa 60 bài.'; return; }
+    chSua.nhac.push({ ten: ten.slice(0, 100), url: url }); nhacMoi = url;
+    f.reset(); f.ten.focus(); veNhac(); capNhatLuuCH();
+  });
+  $('ch-nhac').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nhac]'); if (!b || !chSua) return;
+    var ds = chSua.nhac, i = +b.dataset.i, loai = b.dataset.nhac;
+    if (loai === 'xoa') { var bo = ds.splice(i, 1)[0]; thongBao('Đã xoá "' + bo.ten + '". Bấm Lưu cấu hình để áp dụng.'); }
+    else { var j = loai === 'len' ? i - 1 : i + 1; if (j < 0 || j >= ds.length) return; ds.splice(j, 0, ds.splice(i, 1)[0]); }
+    nhacMoi = ''; veNhac(); capNhatLuuCH();
+    var nut = $('ch-nhac').querySelector('[data-nhac="' + loai + '"][data-i="' + (loai === 'len' ? i - 1 : loai === 'xuong' ? i + 1 : Math.min(i, ds.length - 1)) + '"]:not(:disabled)');
+    if (nut) nut.focus();
+  });
   function veCauHinh() {
     var ds = window.DS_MAU || [], an = chSua.mauAn;
     $('ch-mau').innerHTML = ds.map(function (m) {
@@ -1080,6 +1162,7 @@
         }).join('') + '</tr>';
         return h;
       }).join('') + '</tbody>';
+    veNhac();
     capNhatLuuCH();
   }
   function capNhatLuuCH() {
@@ -1109,11 +1192,13 @@
   });
   $('tab-cau-hinh').addEventListener('input', function (e) { if (e.target.dataset.chSo) { var n = parseInt(e.target.value, 10); chSua.tinhNang[e.target.dataset.chSo].soAnh = n > 0 ? Math.min(n, 200) : 0; capNhatLuuCH(); } });
   $('ch-hien-het').onclick = function () { chSua.mauAn = []; veCauHinh(); };
-  $('ch-huy').onclick = function () { chSua = saoChep(chGoc); veCauHinh(); };
+  $('ch-huy').onclick = function () { chSua = saoChep(chGoc); nhacMoi = ''; $('ch-loi-nhac').textContent = ''; veCauHinh(); };
   $('ch-nut-luu').onclick = function () {
     var nut = this; dangTai(nut, true); nut.disabled = true;
     goi('luuCauHinhSP', { cauHinh: chSua }).then(function (j) {
-      chGoc = saoChep(j.cauHinh); chSua = saoChep(j.cauHinh); veCauHinh(); thongBao('Đã lưu cấu hình. Thay đổi có hiệu lực ngay.');
+      var mat = !j.cauHinh.hasOwnProperty('nhac'); if (mat) coNhacSP = false;
+      chGoc = chuanBiCH(j.cauHinh); chSua = chuanBiCH(j.cauHinh); nhacMoi = ''; veCauHinh();
+      thongBao(mat ? 'Đã lưu cấu hình, nhưng máy chủ chưa hỗ trợ thư viện nhạc. Vui lòng triển khai bản Code.gs mới.' : 'Đã lưu cấu hình. Thay đổi có hiệu lực ngay.', mat ? 'loi' : '');
     }).catch(function (e) { thongBao('Không lưu được cấu hình: ' + e.message, 'loi'); capNhatLuuCH(); })
       .then(function () { dangTai(nut, false); capNhatLuuCH(); });
   };

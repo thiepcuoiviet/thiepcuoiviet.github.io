@@ -128,8 +128,8 @@
       .then(function (j) { if (!j.ok) throw new Error(j.loi || 'Máy chủ báo lỗi.'); return j; });
   }
   /* cấu hình của cửa hàng (trang quản trị → Cấu hình): mẫu đang ẩn, chức năng theo gói (máy chủ cũng kiểm tra) */
-  var cauHinhSP = { mauAn: [] };
-  if (ONLINE && API_WEB) docWeb('action=cauHinhSP').then(function (j) { cauHinhSP.mauAn = j.mauAn || []; }).catch(function () {});
+  var cauHinhSP = { mauAn: [], nhac: null }; // nhac: thư viện nhạc do quản trị cấu hình; null = dùng danh sách trong cau-hinh.json
+  if (ONLINE && API_WEB) docWeb('action=cauHinhSP').then(function (j) { cauHinhSP.mauAn = j.mauAn || []; if (Array.isArray(j.nhac)) cauHinhSP.nhac = j.nhac; }).catch(function () {});
   function dsMauHien(dangDung) { return DS_MAU.filter(function (m) { return m.id === dangDung || cauHinhSP.mauAn.indexOf(m.id) < 0; }); }
   function mauMacDinh() { var ds = dsMauHien(); return ds.some(function (m) { return m.id === 'song-hy'; }) || !ds.length ? 'song-hy' : ds[0].id; }
   function tinhNangGoi() { return ONLINE && typeof goiHienTai !== 'undefined' && goiHienTai && goiHienTai.tinhNang || null; }
@@ -211,29 +211,32 @@
           return '<button type="button" class="o-mau' + (m.id === giaTri ? ' chon' : '') + '" data-chon-mau="' + m.id + '"><img src="/assets/mau/' + m.id + '-bia.jpg" alt="" loading="lazy">' + esc(m.ten) + '</button>';
         }).join('') + '</div>';
       case 'anh':
+        var cho = anhDangCho(ten), nenA = cho ? nenAnhCss(cho.url) : giaTri ? nenAnhCss(giaTri, nenTam[giaTri]) : '';
         return '<div class="o-anh' + (t.qr ? ' qr' : '') + (t.ngang ? ' ngang' : '') + '" data-o-anh="' + ten + '">' +
-          '<div class="xem-anh" style="' + (giaTri ? 'background-image:url(&quot;' + esc(giaTri) + '&quot;)' : '') + '">' + (giaTri ? '' : 'Chưa có ảnh') + '</div>' +
+          '<div class="xem-anh' + (cho ? ' dang-tai-anh' : '') + '" style="' + nenA + '">' + (giaTri || cho ? '' : 'Chưa có ảnh') + '</div>' +
           '<div><div class="ten-o">' + esc(t.n) + (laManHep() ? '' : ' <span class="goi-y">(có thể kéo thả ảnh vào)</span>') + '</div><div class="hang-nut" style="justify-content:flex-start">' +
-          '<button type="button" class="nut nut-nho" data-tai-anh="' + ten + '" data-tien="' + t.tien + '"' + (t.qr ? ' data-qr' : '') + '>Chọn ảnh</button>' +
+          '<button type="button" class="nut nut-nho" data-tai-anh="' + ten + '" data-tien="' + t.tien + '"' + (t.qr ? ' data-qr' : '') + (cho ? ' disabled' : '') + '>Chọn ảnh</button>' +
           (t.nutTao ? '<button type="button" class="nut nut-nho" id="nut-tao-chia-se">Tạo từ ảnh bìa</button>' : '') +
-          (giaTri ? '<button type="button" class="nut nut-nho" data-bo-anh="' + ten + '">Bỏ ảnh</button>' : '') + '</div>' +
+          (giaTri && !cho ? '<button type="button" class="nut nut-nho" data-bo-anh="' + ten + '">Bỏ ảnh</button>' : '') + '</div>' +
           (ONLINE ? '<input type="hidden" data-ten="' + ten + '" value="' + esc(giaTri) + '">' // khách không cần thấy đường dẫn ảnh
-            : '<input type="text" data-ten="' + ten + '" value="' + esc(giaTri) + '" placeholder="/anh/ma-thiep/ten-file.jpg" aria-label="Đường dẫn ảnh">') + '<p class="tien-trinh"></p></div></div>' +
-          (t.tieuDiem && giaTri ? oChonDiem(t, giaTri, ten) : '');
+            : '<input type="text" data-ten="' + ten + '" value="' + esc(giaTri) + '" placeholder="/anh/ma-thiep/ten-file.jpg" aria-label="Đường dẫn ảnh">') + (cho ? '<p class="tien-trinh dang-tai">Đang tải ảnh lên…</p>' : '<p class="tien-trinh"></p>') + '</div></div>' +
+          (t.tieuDiem && giaTri && !cho ? oChonDiem(t, giaTri, ten) : '');
       case 'album':
-        var ds = giaTri || [];
-        var duAnh = gioiHanAlbum() && ds.length >= gioiHanAlbum();
+        var ds = giaTri || [], dsCho = albumCho.filter(function (c) { return c.goc === duLieu; });
+        var duAnh = gioiHanAlbum() && ds.length + dsCho.length >= gioiHanAlbum();
         return '<div class="o"><span>' + esc(t.n) + '</span></div>' +
           (duAnh ? '<div class="vung-tha du" id="vung-album" aria-disabled="true">Đã đủ ' + gioiHanAlbum() + ' ảnh album của ' + esc(tenGoiHienTai()) + '. Xoá bớt ảnh để thêm ảnh khác.</div>'
             : '<div class="vung-tha" id="vung-album" tabindex="0" role="button">' + (laManHep() ? '<b>Chọn ảnh từ điện thoại</b> (chọn được nhiều ảnh)' : '<b>Kéo thả ảnh vào đây</b> hoặc bấm để chọn nhiều ảnh') + '</div>') +
           (ds.length > 1 ? '<p class="goi-y">Bấm số thứ tự trên ảnh để chuyển ảnh tới vị trí khác.</p>' : '') +
           '<div class="luoi-album">' + ds.map(function (a, i) {
-            return '<div class="album-o"><img src="' + esc(a) + '" alt="" loading="lazy">' +
+            return '<div class="album-o"' + (nenTam[a] ? ' style="' + nenAnhCss(nenTam[a]) + '"' : '') + '><img src="' + esc(a) + '" alt="" loading="lazy">' +
               '<button type="button" class="so" data-album="vi-tri" data-i="' + i + '" aria-label="Đổi vị trí ảnh ' + (i + 1) + '">' + (i + 1) + '</button>' +
               '<button type="button" class="xoa-anh" data-album="xoa" data-i="' + i + '" aria-label="Xoá ảnh ' + (i + 1) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="cc">' +
               '<button type="button" data-album="trai" data-i="' + i + '" aria-label="Đưa lên trước"' + (i ? '' : ' disabled') + '>‹</button>' +
               '<button type="button" data-album="phai" data-i="' + i + '" aria-label="Đưa ra sau"' + (i < ds.length - 1 ? '' : ' disabled') + '>›</button></div></div>';
-          }).join('') + '</div><p class="dem-anh" id="dem-album">' + (gioiHanAlbum() ? ds.length + ' / ' + gioiHanAlbum() + ' ảnh · ' + tenGoiHienTai() + ' tải được tối đa ' + gioiHanAlbum() + ' ảnh album' +
+          }).join('') + dsCho.map(function (c) {
+            return '<div class="album-o album-cho' + (c.duongDan ? ' xong' : '') + '" data-cho="' + c.id + '"><img src="' + c.url + '" alt=""><span class="vong" role="img" aria-label="' + (c.duongDan ? 'Đã tải xong' : 'Đang tải ảnh lên') + '"></span></div>';
+          }).join('') + '</div><p class="dem-anh' + (dsCho.length ? ' dang-tai' : '') + '" id="dem-album">' + (dsCho.length ? 'Đang tải ' + albumDem.xong + '/' + albumDem.tong + ' ảnh…' : gioiHanAlbum() ? ds.length + ' / ' + gioiHanAlbum() + ' ảnh · ' + tenGoiHienTai() + ' tải được tối đa ' + gioiHanAlbum() + ' ảnh album' +
             (ds.length > gioiHanAlbum() ? ', thiệp chỉ hiện ' + gioiHanAlbum() + ' ảnh đầu' : '') : ds.length + ' ảnh') + '</p>';
       case 'nhac':
         var coTrongDs = !giaTri || dsNhac.some(function (b) { return b.duongDan === giaTri; });
@@ -305,7 +308,11 @@
   }
   function ganXem(html, t) { return t.xem ? html.replace(/^<(\w+) class="/, '<$1 data-xem="' + t.xem + '" class="') : html; }
   function dungForm() {
-    var y = window.scrollY;
+    var y = window.scrollY, dang = document.activeElement, tenDang = '', chonDang = null;
+    if (dang && form.contains(dang)) {
+      tenDang = dang.getAttribute('data-ten') || '';
+      try { if (dang.selectionStart != null) chonDang = [dang.selectionStart, dang.selectionEnd]; } catch (e) {}
+    }
     form.innerHTML = SCHEMA.map(function (g, gi) {
       var khoaNhom = !coTN(g.tn), daBao = {}, mo = !!moNhom[g.ma], tt = khoaNhom ? 'Không có trong gói' : tomTat(g);
       var lop = (g.kieu || '') + (khoaNhom ? ' bi-khoa-goi' : '') + (mo ? ' mo' : '');
@@ -340,6 +347,10 @@
     $('bao-demo').hidden = idHienTai !== 'demo';
     capNhatNutNghe();
     window.scrollTo(0, y);
+    if (tenDang) { // dựng lại form (ảnh tải xong…) không làm mất ô đang gõ
+      var moi = form.querySelector('[data-ten="' + tenDang.replace(/["\\]/g, '') + '"]');
+      if (moi) { moi.focus({ preventScroll: true }); if (chonDang) try { moi.setSelectionRange(chonDang[0], chonDang[1]); } catch (e) {} }
+    }
   }
   function linkThiep() { var a = $('mo-thiep'); return a && idHienTai ? new URL(a.getAttribute('href'), location.href).href : ''; }
   function oGuiThiep() {
@@ -364,6 +375,61 @@
     if (hoanTac) b.querySelector('button').onclick = function () { b.hidden = true; hoanTac(); };
     clearTimeout(henBao); henBao = setTimeout(function () { b.hidden = true; }, hoanTac ? 6000 : 2600);
   }
+  /* hộp thoại riêng thay cho alert / confirm / prompt của trình duyệt; trả về Promise
+     o: { tieuDe, noiDung, nutOk, nutHuy, nguy (nút đỏ), nhap: { nhan, giaTri, kieu, min, max } } */
+  var hopTB = null, xongTB = null;
+  function hopThoai(o) {
+    if (xongTB) { var cu = xongTB; xongTB = null; cu(o.nhap ? null : false); }
+    if (!hopTB) {
+      hopTB = document.createElement('dialog'); hopTB.className = 'hop-tb'; hopTB.setAttribute('aria-labelledby', 'td-tb'); hopTB.setAttribute('aria-describedby', 'nd-tb');
+      document.body.appendChild(hopTB);
+      hopTB.addEventListener('cancel', function (e) { e.preventDefault(); traTB(false); });
+      hopTB.addEventListener('click', function (e) { if (e.target === hopTB || e.target.closest('[data-tb-huy]')) traTB(false); });
+      hopTB.addEventListener('submit', function (e) { e.preventDefault(); traTB(true); });
+    }
+    hopTB.dataset.nhap = o.nhap ? '1' : '';
+    hopTB.innerHTML = '<form class="hop" novalidate><button type="button" class="dong-hop" data-tb-huy aria-label="Đóng" title="Đóng">×</button>' +
+      '<h2 id="td-tb"></h2><p class="tb-noi-dung" id="nd-tb"></p>' +
+      (o.nhap ? '<label class="o"><span class="nhan"></span><input name="gt" required></label><p class="loi" id="loi-tb"></p>' : '') +
+      '<div class="hang-nut">' + (o.nutHuy ? '<button type="button" class="nut" data-tb-huy></button>' : '') +
+      '<button type="submit" class="nut nut-chinh' + (o.nguy ? ' nut-nguy' : '') + '"></button></div></form>';
+    hopTB.querySelector('h2').textContent = o.tieuDe || 'Thông báo';
+    hopTB.querySelector('.tb-noi-dung').textContent = o.noiDung || '';
+    hopTB.querySelector('.tb-noi-dung').hidden = !o.noiDung;
+    hopTB.querySelector('[type=submit]').textContent = o.nutOk || 'Đóng';
+    var nh = hopTB.querySelector('.hang-nut [data-tb-huy]'); if (nh) nh.textContent = o.nutHuy;
+    var inp = hopTB.querySelector('input[name=gt]');
+    if (inp) {
+      hopTB.querySelector('.o .nhan').textContent = o.nhap.nhan || '';
+      inp.type = o.nhap.kieu || 'text'; inp.value = o.nhap.giaTri == null ? '' : o.nhap.giaTri;
+      if (o.nhap.min != null) inp.min = o.nhap.min; if (o.nhap.max != null) inp.max = o.nhap.max;
+      if (inp.type === 'number') inp.inputMode = 'numeric';
+    }
+    return new Promise(function (ok) {
+      xongTB = ok;
+      if (!hopTB.open) hopTB.showModal();
+      var dau = inp || (o.nguy && nh) || hopTB.querySelector('[type=submit]');
+      dau.focus(); if (inp && inp.select) inp.select();
+    });
+  }
+  function traTB(dongY) {
+    var inp = hopTB.querySelector('input[name=gt]'), v = dongY;
+    if (inp) {
+      if (dongY && !inp.checkValidity()) {
+        var l = $('loi-tb'); if (l) l.textContent = inp.type === 'number' ? 'Nhập số từ ' + inp.min + ' đến ' + inp.max + '.' : 'Vui lòng nhập giá trị.';
+        inp.focus(); return;
+      }
+      v = dongY ? inp.value : null;
+    }
+    var ok = xongTB; xongTB = null; hopTB.close();
+    if (ok) ok(v);
+  }
+  function thongBao(noiDung, tieuDe) { return hopThoai({ tieuDe: tieuDe || 'Thông báo', noiDung: noiDung, nutOk: 'Đã hiểu' }); }
+  function xacNhan(noiDung, o) {
+    o = o || {};
+    return hopThoai({ tieuDe: o.tieuDe || 'Xác nhận', noiDung: noiDung, nutOk: o.nutOk || 'Đồng ý', nutHuy: o.nutHuy || 'Huỷ', nguy: o.nguy });
+  }
+
   function laManHep() { return !window.matchMedia('(min-width: 1100px)').matches; }
   function moPhan(ma, cuon) { // điện thoại: mở một phần, đóng các phần khác
     var dangMo = !!moNhom[ma];
@@ -391,7 +457,7 @@
     var el = e.target;
     if (el.id === 'o-youtube') {
       var v = el.value.trim();
-      if (!v || /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(v)) { dat(duLieu, 'nhac.src', v || undefined); dat(duLieu, 'nhac.tenBai', undefined); thayDoi(); }
+      if (!v || /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(v)) { dat(duLieu, 'nhac.src', v || undefined); dat(duLieu, 'nhac.tenBai', undefined); thayDoi(true); }
       return;
     }
     if (el.name === 'chon-nhac') {
@@ -411,7 +477,7 @@
     }
     var o = el.closest('[data-o-anh]');
     if (o) capNhatOAnh(o, el.value);
-    thayDoi();
+    thayDoi(laOGo(el));
   });
 
   form.addEventListener('click', function (e) {
@@ -422,18 +488,26 @@
     } else if (b.dataset.xoa) {
       var gx = SCHEMA.filter(function (x) { return x.mang === b.dataset.xoa; })[0], ix = +b.dataset.i, mx = duLieu[b.dataset.xoa][ix] || {};
       var tenX = mx.ten || mx.tieuDe || mx.ben || mx.moc || (gx.tenMuc + ' ' + (ix + 1));
-      if (!confirm('Xoá ' + gx.tenMuc.toLowerCase() + ' "' + tenX + '"?')) return;
-      var boX = duLieu[b.dataset.xoa].splice(ix, 1)[0], mangX = b.dataset.xoa; dungForm(); thayDoi();
-      baoHoanTac('Đã xoá ' + gx.tenMuc.toLowerCase() + ' "' + tenX + '".', function () { duLieu[mangX].splice(ix, 0, boX); dungForm(); thayDoi(); });
+      var mangX = b.dataset.xoa;
+      xacNhan('Xoá ' + gx.tenMuc.toLowerCase() + ' "' + tenX + '" khỏi thiệp?', { tieuDe: 'Xoá ' + gx.tenMuc.toLowerCase(), nutOk: 'Xoá', nguy: true }).then(function (c) {
+        if (!c) return;
+        var dsX = duLieu[mangX] || [], iX = dsX.indexOf(mx); if (iX < 0) return; // mục đã bị xoá hoặc đã đổi thiệp
+        var boX = dsX.splice(iX, 1)[0]; dungForm(); thayDoi();
+        baoHoanTac('Đã xoá ' + gx.tenMuc.toLowerCase() + ' "' + tenX + '".', function () { (duLieu[mangX] = duLieu[mangX] || []).splice(iX, 0, boX); dungForm(); thayDoi(); });
+      });
     } else if (b.dataset.dich) {
       var dm = duLieu[b.dataset.dich], di = +b.dataset.i, dj = di + (+b.dataset.huong);
       if (!dm || dj < 0 || dj >= dm.length) return;
       dm.splice(dj, 0, dm.splice(di, 1)[0]); dungForm(); thayDoi();
     } else if (b.id === 'nut-chep-link' || b.id === 'nut-chia-se') {
       var url = linkThiep(); if (!url) return;
-      if (coThayDoi && !confirm('Thiệp có thay đổi chưa lưu, khách mời sẽ chưa thấy các thay đổi này. Tiếp tục?')) return;
-      if (b.id === 'nut-chia-se' && navigator.share) { navigator.share({ title: lay(duLieu, 'chiaSe.tieuDe') || 'Thiệp mời cưới', url: url }).catch(function () {}); return; }
-      chepChu(url).then(function () { baoHoanTac('Đã sao chép link thiệp.'); }, function () { $('o-link-gui').select(); baoHoanTac('Không sao chép được, vui lòng chép tay.'); });
+      var guiLink = function () {
+        if (b.id === 'nut-chia-se' && navigator.share) { navigator.share({ title: lay(duLieu, 'chiaSe.tieuDe') || 'Thiệp mời cưới', url: url }).catch(function () {}); return; }
+        chepChu(url).then(function () { baoHoanTac('Đã sao chép link thiệp.'); }, function () { $('o-link-gui').select(); baoHoanTac('Không sao chép được, vui lòng chép tay.'); });
+      };
+      if (!coThayDoi) return guiLink();
+      xacNhan('Thiệp có thay đổi chưa lưu, khách mời sẽ chưa thấy các thay đổi này. Nên bấm Lưu thiệp trước khi gửi link.', { tieuDe: 'Thiệp chưa lưu', nutOk: 'Vẫn gửi link', nutHuy: 'Quay lại' })
+        .then(function (c) { if (c) guiLink(); });
     } else if (b.dataset.the) {
       dat(duLieu, b.dataset.the, b.dataset.giaTri);
       b.parentNode.querySelectorAll('.the').forEach(function (x) { x.classList.toggle('chon', x === b); x.setAttribute('aria-checked', String(x === b)); });
@@ -456,9 +530,14 @@
         baoHoanTac('Đã xoá ảnh ' + (i + 1) + '.', function () { var d2 = lay(duLieu, 'anh.album') || []; d2.splice(i, 0, boDi); dat(duLieu, 'anh.album', d2); dungForm(); thayDoi(); });
       } else if (b.dataset.album === 'vi-tri') {
         if (ds.length < 2) return;
-        var moi = parseInt(prompt('Chuyển ảnh ' + (i + 1) + ' tới vị trí (1–' + ds.length + '):', i ? '1' : String(ds.length)), 10);
-        if (!(moi >= 1 && moi <= ds.length) || moi === i + 1) return;
-        ds.splice(moi - 1, 0, ds.splice(i, 1)[0]);
+        var anhDoi = ds[i];
+        hopThoai({ tieuDe: 'Đổi vị trí ảnh ' + (i + 1), nutOk: 'Chuyển', nutHuy: 'Huỷ', nhap: { nhan: 'Vị trí mới (1–' + ds.length + ')', kieu: 'number', min: 1, max: ds.length, giaTri: i ? 1 : ds.length } })
+          .then(function (v) {
+            var d2 = lay(duLieu, 'anh.album') || [], cu = d2.indexOf(anhDoi), moi = parseInt(v, 10);
+            if (v == null || cu < 0 || !(moi >= 1 && moi <= d2.length) || moi === cu + 1) return;
+            d2.splice(moi - 1, 0, d2.splice(cu, 1)[0]); dat(duLieu, 'anh.album', d2); dungForm(); thayDoi();
+          });
+        return;
       } else { var j = b.dataset.album === 'trai' ? i - 1 : i + 1; if (j < 0 || j >= ds.length) return; ds.splice(j, 0, ds.splice(i, 1)[0]); }
       dat(duLieu, 'anh.album', ds); dungForm(); thayDoi();
     } else if (b.dataset.nghe) { e.preventDefault(); ngheThu(b); }
@@ -506,7 +585,7 @@
       if (url) moXemAnh([url], 0, ten);
       return;
     }
-    var im = e.target.closest('.luoi-album .album-o > img');
+    var im = e.target.closest('.luoi-album .album-o:not(.album-cho) > img');
     if (im) {
       var ds = lay(duLieu, 'anh.album') || [], i = [].indexOf.call(im.closest('.luoi-album').children, im.parentNode);
       if (ds.length && i >= 0) moXemAnh(ds, i, '');
@@ -567,8 +646,8 @@
     });
   }
   function canMaThiep() {
-    if (!coApi && !ONLINE) { alert('Cần chạy npm run dev trên máy để tải ảnh, nhạc lên.'); return false; }
-    if (!idHienTai) { alert('Hãy tạo thiệp mới trước khi tải ảnh.'); return false; }
+    if (!coApi && !ONLINE) { thongBao('Cần chạy npm run dev trên máy để tải ảnh, nhạc lên.'); return false; }
+    if (!idHienTai) { thongBao('Hãy tạo thiệp mới trước khi tải ảnh.'); return false; }
     return true;
   }
   function nenAnh(file, canh, png) {
@@ -617,29 +696,61 @@
   var TOI_DA_THU = 8;
   function laThu() { return ONLINE && typeof goiHienTai !== 'undefined' && goiHienTai && goiHienTai.thu; }
   function soAnhChuyenTinh(boQua) { return (duLieu.chuyenTinhYeu || []).filter(function (c, i) { return c && c.anh && i !== boQua; }).length; }
+  /* ảnh đang tải lên: ghi theo đối tượng (không theo số thứ tự) nên thêm, xoá, đổi chỗ cột mốc hoặc dựng lại form
+     trong lúc tải vẫn giữ ảnh xem trước + vòng xoay, tải xong ảnh vào đúng cột mốc */
+  var anhCho = [], albumCho = [], albumDem = { xong: 0, tong: 0 }, soCho = 0;
+  var nenTam = {}; // ảnh trên máy chủ -> ảnh tạm trong máy: hiện bên dưới trong lúc ảnh thật còn đang tải về
+  function nenAnhCss(url, duoi) {
+    var u = function (x) { return 'url(&quot;' + esc(String(x).replace(/"/g, '')) + '&quot;)'; };
+    return 'background-image:' + u(url) + (duoi ? ',' + u(duoi) : '');
+  }
+  function giuNenTam(duongDan, tam) { // giữ ảnh tạm tới khi ảnh thật tải về xong
+    nenTam[duongDan] = tam;
+    var im = new Image();
+    im.onload = im.onerror = function () { setTimeout(function () { delete nenTam[duongDan]; URL.revokeObjectURL(tam); }, 4000); };
+    im.src = duongDan;
+  }
+  function viTriAnh(ten) {
+    var ks = ten.split('.');
+    if (/^\d+$/.test(ks[1] || '')) return { muc: (duLieu[ks[0]] || [])[+ks[1]], k: ks.slice(2).join('.') };
+    return { muc: duLieu, k: ten };
+  }
+  function anhDangCho(ten) {
+    var v = viTriAnh(ten); if (!v.muc) return null;
+    return anhCho.filter(function (c) { return c.muc === v.muc && c.k === v.k; })[0] || null;
+  }
+  function tenHienTai(c) { // đường dẫn hiện tại của ô ảnh; null nếu cột mốc đã bị xoá hoặc đã mở thiệp khác
+    if (c.muc === duLieu) return c.k;
+    for (var m in duLieu) if (Array.isArray(duLieu[m])) { var i = duLieu[m].indexOf(c.muc); if (i >= 0) return m + '.' + i + '.' + c.k; }
+    return null;
+  }
   function taiAnhVao(ten, file, tien, qr) {
-    if (!canMaThiep()) return;
+    if (!canMaThiep() || anhDangCho(ten)) return;
     var mCt = /^chuyenTinhYeu\.(\d+)\.anh$/.exec(ten);
-    if (laThu() && mCt && soAnhChuyenTinh(+mCt[1]) >= TOI_DA_THU) {
-      alert('Bản dùng thử tải được tối đa ' + TOI_DA_THU + ' ảnh cho chuyện tình yêu. Kích hoạt gói để thêm ảnh.'); return;
+    var soCtCho = anhCho.filter(function (c) { return c.k === 'anh' && c.muc !== duLieu; }).length;
+    if (laThu() && mCt && soAnhChuyenTinh(+mCt[1]) + soCtCho >= TOI_DA_THU) {
+      thongBao('Bản dùng thử tải được tối đa ' + TOI_DA_THU + ' ảnh cho chuyện tình yêu. Kích hoạt gói để thêm ảnh.'); return;
     }
-    var o = form.querySelector('[data-o-anh="' + ten + '"]'), tt = o && o.querySelector('.tien-trinh');
-    var xem = o && o.querySelector('.xem-anh'), nut = o && o.querySelector('[data-tai-anh]'), cu = xem ? xem.style.backgroundImage : '';
-    var tam = URL.createObjectURL(file);
-    // hiện ảnh vừa chọn ngay lập tức, phủ vòng xoay trong lúc nén và tải lên
-    if (xem) { xem.style.backgroundImage = 'url("' + tam + '")'; xem.textContent = ''; xem.classList.add('dang-tai-anh'); }
-    if (nut) nut.disabled = true;
-    if (tt) { tt.textContent = 'Đang tải ảnh lên…'; dangTai(tt, true); }
-    soAnhDangTai++; capNhatNutLuu();
+    var vt = viTriAnh(ten); if (!vt.muc) return;
+    var cho = { muc: vt.muc, k: vt.k, url: URL.createObjectURL(file) };
+    anhCho.push(cho); soAnhDangTai++;
+    dungForm(); capNhatNutLuu(); // hiện ảnh vừa chọn ngay, phủ vòng xoay trong lúc nén và tải lên
+    var bo = function () { anhCho.splice(anhCho.indexOf(cho), 1); soAnhDangTai--; };
     nenAnh(file, qr ? 1000 : 1600, qr).then(function (blob) { return guiFile(blob, tenNgauNhien(tien, qr ? '.png' : '.jpg')); })
-      .then(function (duongDan) { datTheoTen(ten, duongDan); if (ten === 'anh.bia') datTheoTen('anh.viTriBia', undefined); else if (/^chuyenTinhYeu\.\d+\.anh$/.test(ten)) datTheoTen(ten.replace(/anh$/, 'viTri'), undefined); soAnhDangTai--; dungForm(); thayDoi(); })
-      .catch(function (e) {
-        soAnhDangTai--; capNhatNutLuu();
-        if (xem) { xem.classList.remove('dang-tai-anh'); xem.style.backgroundImage = cu; if (!cu) xem.textContent = 'Chưa có ảnh'; }
-        if (nut) nut.disabled = false;
-        dangTai(tt, false); if (tt) tt.textContent = e.message; else alert(e.message);
+      .then(function (duongDan) {
+        bo(); var t = tenHienTai(cho);
+        if (!t) { URL.revokeObjectURL(cho.url); capNhatNutLuu(); return; }
+        giuNenTam(duongDan, cho.url);
+        datTheoTen(t, duongDan);
+        if (t === 'anh.bia') datTheoTen('anh.viTriBia', undefined); else if (/^chuyenTinhYeu\.\d+\.anh$/.test(t)) datTheoTen(t.replace(/anh$/, 'viTri'), undefined);
+        dungForm(); thayDoi();
       })
-      .then(function () { URL.revokeObjectURL(tam); });
+      .catch(function (e) {
+        bo(); URL.revokeObjectURL(cho.url); var t = tenHienTai(cho);
+        dungForm(); capNhatNutLuu();
+        var tt = t && form.querySelector('[data-o-anh="' + t + '"] .tien-trinh');
+        if (tt) { tt.textContent = e.message; tt.classList.add('loi-tai'); } else thongBao(e.message, 'Không tải được ảnh');
+      });
   }
   function gioiHanAlbum() { // 0 = không giới hạn
     var g = soAnhGoi(); if (laThu()) return g ? Math.min(g, TOI_DA_THU) : TOI_DA_THU;
@@ -647,24 +758,49 @@
   }
   function themVaoAlbum(files) {
     if (!files.length || !canMaThiep()) return;
-    var toiDa = gioiHanAlbum();
+    var toiDa = gioiHanAlbum(), goc = duLieu;
     if (toiDa) {
-      var con = toiDa - (lay(duLieu, 'anh.album') || []).length, cuoi = laThu() ? ' Kích hoạt gói để thêm ảnh.' : ' Liên hệ cửa hàng để nâng cấp gói.';
+      var dangCho = albumCho.filter(function (c) { return c.goc === duLieu; }).length;
+      var con = toiDa - (lay(duLieu, 'anh.album') || []).length - dangCho, cuoi = laThu() ? ' Kích hoạt gói để thêm ảnh.' : ' Liên hệ cửa hàng để nâng cấp gói.';
       var ten = laThu() ? 'Bản dùng thử' : 'Gói ' + goiHienTai.tenGoi;
-      if (con <= 0) { alert(ten + ' tải được tối đa ' + toiDa + ' ảnh album.' + cuoi); return; }
-      if (files.length > con) { alert(ten + ' còn thêm được ' + con + ' ảnh album; chỉ tải ' + con + ' ảnh đầu.' + cuoi); files = files.slice(0, con); }
+      if (con <= 0) { thongBao(ten + ' tải được tối đa ' + toiDa + ' ảnh album.' + cuoi, 'Đã đủ ảnh album'); return; }
+      if (files.length > con) { thongBao(ten + ' còn thêm được ' + con + ' ảnh album; chỉ tải ' + con + ' ảnh đầu.' + cuoi, 'Giới hạn ảnh album'); files = files.slice(0, con); }
     }
-    var dem = $('dem-album'), xong = 0, loi = [];
-    dangTai(dem, true); soAnhDangTai++; capNhatNutLuu();
-    var chay = files.reduce(function (p, f) {
-      return p.then(function () {
-        dem.textContent = 'Đang tải ' + (xong + 1) + '/' + files.length + '…';
-        return nenAnh(f, 1600, false).then(function (b) { return guiFile(b, tenNgauNhien('album', '.jpg')); })
-          .then(function (d) { var ds = lay(duLieu, 'anh.album') || []; ds.push(d); dat(duLieu, 'anh.album', ds); xong++; })
-          .catch(function (e) { loi.push(e.message); });
-      });
-    }, Promise.resolve());
-    chay.then(function () { soAnhDangTai--; dangTai(dem, false); dungForm(); thayDoi(); if (loi.length) alert(loi.join('\n')); });
+    // mỗi ảnh hiện ngay trong lưới với vòng xoay; ảnh nào tải xong sáng lên ngay, ghi vào album đúng thứ tự đã chọn
+    var lo = files.map(function (f) { var c = { id: ++soCho, f: f, url: URL.createObjectURL(f), goc: goc }; albumCho.push(c); return c; });
+    if (!albumCho.some(function (c) { return lo.indexOf(c) < 0; })) albumDem = { xong: 0, tong: 0 };
+    albumDem.tong += lo.length; soAnhDangTai++;
+    var loi = [], hang = lo.slice(), dangChay = 0, xongDau = false;
+    dungForm(); capNhatNutLuu();
+    function capDem() { var d = $('dem-album'); if (d && albumCho.length) d.textContent = 'Đang tải ' + albumDem.xong + '/' + albumDem.tong + ' ảnh…'; }
+    function ghi() { // ghi các ảnh đã xong ở đầu hàng vào album
+      var doi = false;
+      while (lo.length && (lo[0].duongDan || lo[0].loi)) {
+        var c = lo.shift(); albumCho.splice(albumCho.indexOf(c), 1);
+        if (c.duongDan && c.goc === duLieu) { var ds = lay(duLieu, 'anh.album') || []; ds.push(c.duongDan); dat(duLieu, 'anh.album', ds); giuNenTam(c.duongDan, c.url); doi = true; }
+        else URL.revokeObjectURL(c.url);
+      }
+      if (doi) { dungForm(); thayDoi(); }
+    }
+    function chay(c) {
+      dangChay++;
+      nenAnh(c.f, 1600, false).then(function (b) { return guiFile(b, tenNgauNhien('album', '.jpg')); })
+        .then(function (d) {
+          c.duongDan = d;
+          var el = form.querySelector('[data-cho="' + c.id + '"]'); if (el) { el.classList.add('xong'); var v = el.querySelector('.vong'); if (v) v.setAttribute('aria-label', 'Đã tải xong'); }
+        })
+        .catch(function (e) { c.loi = e.message; loi.push(e.message); var el = form.querySelector('[data-cho="' + c.id + '"]'); if (el) el.remove(); })
+        .then(function () { dangChay--; xongDau = true; albumDem.xong++; ghi(); capDem(); tiep(); });
+    }
+    function tiep() {
+      // ảnh đầu tải một mình (máy chủ tạo thư mục thiệp lần đầu), sau đó tải song song 3 ảnh
+      while (hang.length && dangChay < (xongDau ? 3 : 1)) chay(hang.shift());
+      if (!hang.length && !dangChay) {
+        soAnhDangTai--; dungForm(); capNhatNutLuu();
+        if (loi.length) thongBao(loi.join('\n'), loi.length === 1 ? 'Không tải được 1 ảnh' : 'Không tải được ' + loi.length + ' ảnh');
+      }
+    }
+    tiep();
   }
   function capNhatOAnh(o, v) {
     var x = o.querySelector('.xem-anh'); x.style.backgroundImage = v ? 'url("' + v.replace(/"/g, '') + '")' : ''; x.textContent = v ? '' : 'Chưa có ảnh';
@@ -722,7 +858,8 @@
     bar.hidden = false; dangNghe = src; capNhatNutNghe();
   }
   function dsYouTube() {
-    return ((window.CAU_HINH || {}).thuVienYouTube || []).map(function (b) { return { ten: b.ten, duongDan: b.url, yt: true }; });
+    var ds = Array.isArray(cauHinhSP.nhac) ? cauHinhSP.nhac : (window.CAU_HINH || {}).thuVienYouTube || [];
+    return ds.map(function (b) { return { ten: b.ten, duongDan: b.url, yt: true }; });
   }
   function taiDsNhac() {
     if (ONLINE) { dsNhac = dsYouTube().concat([{ ten: 'Nhạc demo (không lời)', duongDan: '/assets/demo/nhac-demo.wav' }]); return Promise.resolve(); }
@@ -732,7 +869,7 @@
   function taiNhacLen() {
     chonFile('audio/*,.mp3,.m4a,.wav,.ogg', false).then(function (fs) {
       var f = fs[0]; if (!f) return;
-      if (f.size > 25e6) return alert('File nhạc lớn hơn 25 MB. Hãy dùng file mp3 nhỏ hơn.');
+      if (f.size > 25e6) return thongBao('File nhạc lớn hơn 25 MB. Hãy dùng file mp3 nhỏ hơn.');
       var tt = $('tien-trinh-nhac'); tt.textContent = 'Đang tải lên…'; dangTai(tt, true);
       var loiNhac = function (s) { dangTai(tt, false); tt.textContent = s; };
       if (ONLINE) {
@@ -753,7 +890,7 @@
   /* ---------- ảnh chia sẻ ---------- */
   function taoAnhChiaSe() {
     var bia = lay(duLieu, 'anh.bia');
-    if (!bia) return alert('Hãy tải ảnh bìa trước.');
+    if (!bia) return thongBao('Hãy tải ảnh bìa trước.');
     if (!canMaThiep()) return;
     var img = new Image();
     if (/^https?:/i.test(bia)) img.crossOrigin = 'anonymous';
@@ -771,18 +908,18 @@
         if (sk && /^\d{4}-\d{2}-\d{2}/.test(sk.thoiGian || '')) { var m = sk.thoiGian.split('T')[0].split('-'); ngay = ' · ' + m[2] + '.' + m[1] + '.' + m[0]; }
         g.font = "500 28px 'Be Vietnam Pro', sans-serif"; g.fillStyle = '#ffeedd';
         g.fillText('Trân trọng kính mời' + ngay, 600, 545);
-        try { c.toBlob(function () {}, 'image/jpeg'); } catch (er) { alert('Không tạo được ảnh chia sẻ từ ảnh bìa này. Hãy tải lại ảnh bìa rồi thử lại.'); return; }
+        try { c.toBlob(function () {}, 'image/jpeg'); } catch (er) { thongBao('Không tạo được ảnh chia sẻ từ ảnh bìa này. Hãy tải lại ảnh bìa rồi thử lại.'); return; }
         c.toBlob(function (blob) {
           guiFile(blob, tenNgauNhien('chia-se', '.jpg')).then(function (d) {
             dat(duLieu, 'chiaSe.anh', d);
             if (!lay(duLieu, 'chiaSe.tieuDe')) dat(duLieu, 'chiaSe.tieuDe', 'Thiệp mời cưới ' + lay(duLieu, 'chuRe.ten') + ' & ' + lay(duLieu, 'coDau.ten'));
             if (!lay(duLieu, 'chiaSe.moTa')) dat(duLieu, 'chiaSe.moTa', 'Trân trọng kính mời quý khách tới dự lễ thành hôn' + (ngay ? ' ngày' + ngay.replace(' ·', '') : '') + '.');
             dungForm(); thayDoi();
-          }).catch(function (e) { alert(e.message); });
+          }).catch(function (e) { thongBao(e.message); });
         }, 'image/jpeg', 0.85);
       });
     };
-    img.onerror = function () { alert('Không đọc được ảnh bìa.'); };
+    img.onerror = function () { thongBao('Không đọc được ảnh bìa.'); };
     img.src = bia;
   }
 
@@ -831,9 +968,12 @@
       if (g && o && !b.closest('.bi-khoa-goi')) o.textContent = tomTat(g);
     });
   }
-  function thayDoi() {
+  /* cham = đang gõ chữ: khung xem trước chờ 3 giây sau lần gõ cuối mới vẽ lại, tránh nháy liên tục */
+  var TRE_GO = 3000;
+  function laOGo(el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|tel|url|number)$/.test(el.type) && !el.readOnly)); }
+  function thayDoi(cham) {
     capNhatTomTat();
-    clearTimeout(henXem); henXem = setTimeout(guiXem, 200);
+    clearTimeout(henXem); henXem = setTimeout(guiXem, cham === true ? TRE_GO : 200);
     if ((!coApi && !ONLINE) || !idHienTai) return;
     if (ONLINE) { // trực tuyến: bấm nút Lưu thiệp; giữ bản nháp trong máy phòng khi đóng tab
       coThayDoi = true; trangThai('Chưa lưu'); capNhatNutLuu();
@@ -952,7 +1092,7 @@
       mungCuoi: [{ ben: 'Mừng cưới chú rể' }, { ben: 'Mừng cưới cô dâu' }]
     };
   }
-  $('nut-moi').onclick = function () { if (!coApi) return alert('Cần chạy npm run dev trên máy để tạo thiệp.'); moHopMoi(null); };
+  $('nut-moi').onclick = function () { if (!coApi) return thongBao('Cần chạy npm run dev trên máy để tạo thiệp.'); moHopMoi(null); };
   $('nut-nhan-ban').onclick = function () { if (!coApi || !idHienTai) return; moHopMoi(duLieu); };
 
   /* ---------- file JSON ---------- */
@@ -966,9 +1106,9 @@
     var f = this.files[0]; this.value = ''; if (!f) return;
     f.text().then(function (t) {
       var d = JSON.parse(t);
-      if ((coApi || ONLINE) && idHienTai && !confirm('Nội dung thiệp hiện tại sẽ được thay bằng nội dung trong file ' + f.name + '. Tiếp tục?')) return;
-      duLieu = d; delete duLieu.id; dungForm(); thayDoi();
-    }).catch(function () { alert('File không đúng định dạng JSON.'); });
+      var hoi = (coApi || ONLINE) && idHienTai ? xacNhan('Nội dung thiệp hiện tại sẽ được thay bằng nội dung trong file ' + f.name + '.', { tieuDe: 'Mở file thiệp', nutOk: 'Thay nội dung' }) : Promise.resolve(true);
+      return hoi.then(function (c) { if (!c) return; duLieu = d; delete duLieu.id; dungForm(); thayDoi(); });
+    }).catch(function () { thongBao('File không đúng định dạng JSON.'); });
   };
 
   /* ---------- giao diện ---------- */
@@ -1221,10 +1361,13 @@
         .then(function (j) {
           idHienTai = id; khoaSua = khoa; duLieu = j.duLieu || {}; delete duLieu.id;
           var nhap = null; try { nhap = JSON.parse(localStorage.getItem('nhap:' + id) || 'null'); } catch (e) {}
-          if (nhap && nhap.d && confirm('Có thay đổi chưa lưu từ lần sửa trước (' + new Date(nhap.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '). Khôi phục các thay đổi này?')) { duLieu = nhap.d; delete duLieu.id; var khoiPhuc = true; }
+          var hoiNhap = nhap && nhap.d ? xacNhan('Có thay đổi chưa lưu từ lần sửa trước (' + new Date(nhap.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + '). Khôi phục các thay đổi này?', { tieuDe: 'Khôi phục thay đổi', nutOk: 'Khôi phục', nutHuy: 'Bỏ qua' }) : Promise.resolve(false);
+          return hoiNhap.then(function (khoiPhuc) {
+          if (khoiPhuc) { duLieu = nhap.d; delete duLieu.id; }
           else { try { localStorage.removeItem('nhap:' + id); } catch (e) {} }
           goiHienTai = kt.goi !== undefined ? kt : null; daLuuLanDau = false; veGoi();
           if (Array.isArray(kt.mauAn)) cauHinhSP.mauAn = kt.mauAn;
+          if (Array.isArray(kt.nhac)) cauHinhSP.nhac = kt.nhac;
           try { localStorage.setItem('tao-thiep:' + id, khoa); } catch (e) {}
           history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id)); // không để mã sửa trên thanh địa chỉ
           if (hop.open) hop.close();
@@ -1236,6 +1379,7 @@
           return taiDsNhac().then(function () {
             dungForm(); guiXem(); coThayDoi = !!khoiPhuc; capNhatNutLuu(); if ($('nut-luu')) $('nut-luu').hidden = false; trangThai(khoiPhuc ? 'Đã khôi phục thay đổi chưa lưu' : 'Đã mở thiệp');
             if (goiHienTai && goiHienTai.hetHanThu) setTimeout(function () { hoiTuDong('ly-do'); }, 900);
+          });
           });
         })
         .catch(function (e) { if (!hop.open) hop.showModal(); hop.querySelector('[data-vao="mo"]').click(); $('loi-vao').textContent = e.message; })

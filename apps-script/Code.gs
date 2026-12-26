@@ -454,6 +454,23 @@ function chuanTinhNang(x) {
   var n = parseInt(x.soAnh, 10); o.soAnh = n > 0 ? Math.min(n, TOI_DA_SO_ANH) : 0;
   return o;
 }
+/* thư viện nhạc YouTube khách chọn ở trang sửa thiệp; null = chưa cấu hình, trang sửa thiệp dùng danh sách trong cau-hinh.json */
+var TOI_DA_BAI_NHAC = 60;
+function idYouTube(u) {
+  var m = String(u || '').match(/^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function chuanNhacSP(ds) {
+  if (!Array.isArray(ds)) return null;
+  var daCo = {}, ra = [];
+  ds.forEach(function (b) {
+    if (!b || typeof b !== 'object' || ra.length >= TOI_DA_BAI_NHAC) return;
+    var ten = cat(String(b.ten || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim(), 100), id = idYouTube(b.url);
+    if (!ten || !id || daCo[id]) return;
+    daCo[id] = 1; ra.push({ ten: ten, url: 'https://www.youtube.com/watch?v=' + id });
+  });
+  return ra;
+}
 function chuanCauHinhSP(x) {
   x = x && typeof x === 'object' ? x : {};
   var tn = {}, daCo = {};
@@ -461,7 +478,7 @@ function chuanCauHinhSP(x) {
   var an = (Array.isArray(x.mauAn) ? x.mauAn : []).map(String).filter(function (m) {
     if (!/^[a-z0-9-]{2,30}$/.test(m) || daCo[m]) return false; daCo[m] = 1; return true;
   }).slice(0, 100);
-  return { mauAn: an, tinhNang: tn };
+  return { mauAn: an, tinhNang: tn, nhac: chuanNhacSP(x.nhac) };
 }
 function cauHinhSP() {
   var x = {};
@@ -1244,14 +1261,14 @@ function doGet(e) {
       return traVe({ ok: true, duLieu: du, thu: tt.thu, hanThu: tt.hanThu });
     }
     if (p.action === 'donTT') return traVe(trangThaiDonTT(p));
-    if (p.action === 'cauHinhSP') { var chS = cauHinhSP(); return traVe({ ok: true, mauAn: chS.mauAn, tinhNang: chS.tinhNang, dsTinhNang: TINH_NANG }); }
+    if (p.action === 'cauHinhSP') { var chS = cauHinhSP(); return traVe({ ok: true, mauAn: chS.mauAn, tinhNang: chS.tinhNang, nhac: chS.nhac, dsTinhNang: TINH_NANG }); }
     if (p.action === 'cauHinhTT') { var c = cauHinhTT(); return traVe({ ok: true, bat: batTT(c), gia: c.gia, thang: THANG_GOI }); }
     if (p.action === 'kiemtra') { // trang tạo thiệp kiểm tra mã sửa
       var dk = dungKhoa(id, p.khoa);
       if (!dk) return traVe({ ok: false, loi: 'Sai mã thiệp hoặc mã sửa.' });
       var khoaK = loiKhoaThiep(id);
       if (khoaK) return traVe({ ok: false, loi: khoaK });
-      var kq = thongTinGoi(dk); kq.ok = true; kq.soNgayThu = SO_NGAY_THU; kq.mauAn = cauHinhSP().mauAn;
+      var kq = thongTinGoi(dk); kq.ok = true; kq.soNgayThu = SO_NGAY_THU; var chK = cauHinhSP(); kq.mauAn = chK.mauAn; kq.nhac = chK.nhac;
       return traVe(kq);
     }
     if (p.action === 'luubut') { // công khai: lời chúc đang hiện của một thiệp

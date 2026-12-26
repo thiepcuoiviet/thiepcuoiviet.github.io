@@ -540,3 +540,24 @@ dialog.hop-xem-anh { width: min(960px, 96vw); max-height: 94vh; background: #1d1
 .hop-xem-anh .xa-chan { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; min-height: 34px; }
 .hop-xem-anh .xa-dem { margin-right: auto; color: #d8cfca; font-size: .875rem; }
 .hop-xem-anh .xa-chan .nut { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.25); }
+
+/* hộp thoại thông báo / xác nhận (thay alert, confirm của trình duyệt) */
+dialog.hop-tb { width: min(440px, 92vw); }
+.hop-tb .hop { padding: 22px 22px 18px; }
+.hop-tb h2 { margin: 0 40px 10px 0; font-size: 1.22rem; line-height: 1.35; }
+.hop-tb .tb-noi-dung { margin: 0 0 18px; color: #4a3f3b; line-height: 1.55; white-space: pre-line; }
+.hop-tb .o { margin-bottom: 4px; }
+.hop-tb .loi { margin-bottom: 8px; }
+.hop-tb .hang-nut { margin-top: 4px; }
+.hop-tb .hang-nut .nut { min-width: 96px; }
+.nut-nguy, .nut-chinh.nut-nguy { background: #b3261e; border-color: #b3261e; color: #fff; }
+@media (max-width: 520px) { .hop-tb .hang-nut { flex-direction: column-reverse; } .hop-tb .hang-nut .nut { width: 100%; min-height: 42px; } }
+
+/* ảnh album đang tải lên: hiện mờ với vòng xoay, tải xong thì sáng lên */
+.album-o { background-position: center; background-size: cover; background-repeat: no-repeat; }
+.album-cho img { opacity: .45; filter: grayscale(.35); transition: opacity .45s ease, filter .45s ease; }
+.album-cho .vong { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 3px solid #fff; border-right-color: transparent; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.08); animation: xoay .8s linear infinite; transition: opacity .3s ease; }
+.album-cho.xong img { opacity: 1; filter: none; }
+.album-cho.xong .vong { opacity: 0; animation: none; }
+.tien-trinh.loi-tai { color: #b3261e; }
+@media (prefers-reduced-motion: reduce) { .album-cho .vong { animation-duration: 2.4s; } .album-cho img { transition: none; } }
