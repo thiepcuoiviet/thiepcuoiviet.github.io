@@ -71,3 +71,7 @@
 @media (prefers-reduced-motion: reduce) {
   .bg *, .bg *::before, .bg *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
+
+/* chỉ bán một gói: một thiệp đứng giữa */
+@media (min-width: 900px) { .bg-luoi--mot { grid-template-columns: minmax(0, 460px); justify-content: center; } .bg-luoi--mot .bg-goi--noi-bat { --nang: 0px; } .bg-luoi--mot .bg-goi--noi-bat:hover, .bg-luoi--mot .bg-goi--noi-bat:focus-within { --nang: -8px; } }
+.bg-goi[hidden], .dh-goi-the[hidden] { display: none !important; }

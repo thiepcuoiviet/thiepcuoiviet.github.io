@@ -131,3 +131,6 @@
   .dh-goi-noi i { font-size: .54rem; padding: 1px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .dh-goi-noi { transition: none; } }
+
+/* chỉ bán một gói */
+.dh-goi-chon--mot { grid-template-columns: minmax(0, 220px); }
