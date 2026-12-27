@@ -354,6 +354,34 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
 }
 
 // ---------- cấu hình sản phẩm: ẩn mẫu, chức năng theo gói ----------
+console.log('— mật khẩu quản trị: độ mạnh và khoá tăng dần');
+{
+  const { post, g, pr } = taoMoiTruong();
+  const yeu = (m) => g.loiMatKhauYeu(m);
+  kt('mật khẩu ngắn bị từ chối', /12 ký tự/.test(yeu('Ab1!xyz')));
+  kt('mật khẩu thiếu loại ký tự bị từ chối', /3 trong 4/.test(yeu('chiconchuthuongthoi')));
+  kt('mật khẩu chứa cụm phổ biến bị từ chối', /phổ biến/.test(yeu('MatKhau@Shop99')) && /phổ biến/.test(yeu('Admin#Cua.Hang7')));
+  kt('mật khẩu có dãy liên tiếp bị từ chối', /liên tiếp/.test(yeu('Hoa.Sen#1234x')));
+  kt('mật khẩu lặp ký tự bị từ chối', /lặp lại/.test(yeu('Zaaaa#Shop2026')));
+  kt('mật khẩu mạnh được nhận', yeu('Hoa.Sen#Mua7Cuoi') === '', yeu('Hoa.Sen#Mua7Cuoi'));
+
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'Hoa.Sen#Mua7Cuoi'));
+  const dn = (mk) => post({ loai: 'quanTri', matKhau: mk, viec: 'dangNhap' });
+  const cache = g.CacheService.getScriptCache();
+  let r; for (let i = 0; i < 4; i++) r = dn('sai-' + i);
+  kt('gõ sai 4 lần chưa bị khoá', r.saiMatKhau && !/khoá/.test(r.loi) && dn('Hoa.Sen#Mua7Cuoi').ok, r);
+  kt('đăng nhập đúng xoá đếm sai', !cache.get('qt-sai') || cache.get('qt-sai') === '0');
+  for (let i = 0; i < 5; i++) r = dn('sai-' + i);
+  kt('sai lần thứ 5 thì khoá 1 phút', /Tạm khoá 1 phút/.test(r.loi), r);
+  r = dn('Hoa.Sen#Mua7Cuoi');
+  kt('đang khoá: mật khẩu đúng cũng phải chờ', !r.ok && /thử lại sau 1 phút/.test(r.loi), r);
+  for (let i = 0; i < 3; i++) { cache.put('qt-khoa-den', '0', 1); r = dn('sai-x' + i); } // kẻ dò chờ hết từng lần khoá
+  kt('dò tiếp thì khoá lâu hơn (5 phút)', /Tạm khoá 5 phút/.test(r.loi), r);
+  kt('mức khoá tăng dần 0 → 1 → 5 → 15 → 30 phút', [4, 5, 8, 11, 14, 40].map(g.phutKhoaQT).join() === '0,1,5,15,30,30');
+  cache.put('qt-khoa-den', '0', 1);
+  kt('hết khoá thì đăng nhập đúng được ngay', dn('Hoa.Sen#Mua7Cuoi').ok);
+}
+
 console.log('— cấu hình sản phẩm');
 {
   const { post, get, g, pr, maGoogle } = taoMoiTruong();

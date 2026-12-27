@@ -214,15 +214,30 @@ function capMa(o) {
 /* ---------- trang quản trị cửa hàng (/admin/) ---------- */
 function datMatKhauQuanTri() {
   var ui = SpreadsheetApp.getUi();
-  var r = ui.prompt('Mật khẩu trang quản trị', 'Đặt mật khẩu để đăng nhập trang ' + DIA_CHI_WEB + '/admin/ (ít nhất 8 ký tự).\n' +
+  var r = ui.prompt('Mật khẩu trang quản trị', 'Đặt mật khẩu để đăng nhập trang ' + DIA_CHI_WEB + '/admin/.\n' +
+    'Ít nhất 12 ký tự, có ít nhất 3 trong 4 loại: chữ thường, chữ hoa, số, ký tự đặc biệt.\n' +
     'Để trống rồi bấm OK để tắt trang quản trị.', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   var mk = String(r.getResponseText() || ''), pr = PropertiesService.getScriptProperties();
   if (!mk) { pr.deleteProperty('MK_QUAN_TRI'); ui.alert('Đã tắt trang quản trị.'); return; }
-  if (mk.length < 8) { ui.alert('Mật khẩu phải có ít nhất 8 ký tự.'); return; }
+  var yeu = loiMatKhauYeu(mk); if (yeu) { ui.alert(yeu); return; }
   var muoi = maNgauNhien(16);
   pr.setProperty('MK_QUAN_TRI', muoi + ':' + bam(muoi + mk));
   ui.alert('Đã đặt mật khẩu. Đăng nhập tại ' + DIA_CHI_WEB + '/admin/');
+}
+/* mật khẩu quản trị: đủ dài, đủ loại ký tự, không chứa cụm phổ biến (trang quản trị chỉ có một lớp mật khẩu) */
+var MK_PHO_BIEN = ['matkhau', 'password', 'passw0rd', 'admin', 'quantri', 'thiepcuoi', 'thiephy', 'qwerty', 'asdfgh', 'abc123', '123456', '654321', '000000', '111111', '123123', 'iloveyou', 'anhyeuem', 'emyeuanh'];
+function loiMatKhauYeu(mk) {
+  mk = String(mk || '');
+  if (mk.length < 12) return 'Mật khẩu phải có ít nhất 12 ký tự.';
+  if (mk.length > 128) return 'Mật khẩu tối đa 128 ký tự.';
+  var loai = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/].filter(function (r) { return r.test(mk); }).length;
+  if (loai < 3) return 'Mật khẩu cần có ít nhất 3 trong 4 loại: chữ thường, chữ hoa, số, ký tự đặc biệt.';
+  var thuong = khongDau(mk).replace(/-/g, '') || mk.toLowerCase();
+  for (var i = 0; i < MK_PHO_BIEN.length; i++) if (thuong.indexOf(MK_PHO_BIEN[i]) >= 0) return 'Mật khẩu chứa cụm quá phổ biến (' + MK_PHO_BIEN[i] + '). Vui lòng chọn mật khẩu khác.';
+  if (/(.)\1{3,}/.test(mk)) return 'Mật khẩu không được có một ký tự lặp lại từ 4 lần liền nhau.';
+  if (/0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef/i.test(mk)) return 'Mật khẩu không được chứa dãy ký tự liên tiếp (1234, abcd…).';
+  return '';
 }
 function bam(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
@@ -234,12 +249,21 @@ function dungMatKhau(mk) {
   var p = luu.split(':');
   return bam(p[0] + String(mk)) === p[1];
 }
+/* khoá tăng dần: gõ nhầm vài lần không bị khoá; dò mật khẩu liên tục thì khoá lâu dần (1, 5, 15, 30 phút) */
+function phutKhoaQT(sai) { return sai < 5 ? 0 : sai < 8 ? 1 : sai < 11 ? 5 : sai < 14 ? 15 : 30; }
 function ngayIso(v) { var d = docNgay(v); return d ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd') : ''; }
 function xuLyQuanTri(d) {
-  var bo = CacheService.getScriptCache(), sai = parseInt(bo.get('sai-qt') || '0', 10);
-  if (sai >= 10) return { ok: false, loi: 'Nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau 30 phút.' };
+  var bo = CacheService.getScriptCache(), nay = Date.now(), khoaDen = parseInt(bo.get('qt-khoa-den') || '0', 10);
+  if (khoaDen > nay) return { ok: false, loi: 'Nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau ' + Math.ceil((khoaDen - nay) / 60000) + ' phút.' };
   if (!PropertiesService.getScriptProperties().getProperty('MK_QUAN_TRI')) return { ok: false, loi: 'Chưa đặt mật khẩu quản trị. Mở Google Sheet → Thiệp cưới → Đặt mật khẩu trang quản trị cửa hàng.' };
-  if (!dungMatKhau(d.matKhau)) { bo.put('sai-qt', String(sai + 1), 1800); Utilities.sleep(800); return { ok: false, loi: 'Sai mật khẩu.', saiMatKhau: true }; }
+  if (!dungMatKhau(d.matKhau)) {
+    var sai = parseInt(bo.get('qt-sai') || '0', 10) + 1, phut = phutKhoaQT(sai);
+    bo.put('qt-sai', String(sai), 21600); // nhớ số lần sai trong 6 giờ
+    if (phut) bo.put('qt-khoa-den', String(nay + phut * 60000), phut * 60 + 30);
+    Utilities.sleep(800);
+    return { ok: false, loi: 'Sai mật khẩu.' + (phut ? ' Tạm khoá ' + phut + ' phút do nhập sai nhiều lần.' : ''), saiMatKhau: true };
+  }
+  if (bo.get('qt-sai')) { bo.put('qt-sai', '0', 1); bo.put('qt-khoa-den', '0', 1); } // đăng nhập đúng: xoá đếm sai
   var viec = String(d.viec || '');
   if (viec === 'dangNhap') return { ok: true };
   if (viec === 'ds') { try { donThuHetHan(TOI_DA_DON_THU); } catch (e) {} return dsQuanTri(); }
