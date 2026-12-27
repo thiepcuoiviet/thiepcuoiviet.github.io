@@ -1155,9 +1155,9 @@
     if (!g.thu) return;
     var con = soNgayCon(g.hanThu);
     $('bao-goi-chu').innerHTML = g.hetHanThu
-      ? '<b>Bản dùng thử đã hết hạn ngày ' + esc(ngayVN(g.hanThu)) + '.</b> Khách mời không mở được thiệp.<span class="goi-chi-tiet"> Nhập mã kích hoạt để tiếp tục sử dụng; nội dung thiệp vẫn được giữ nguyên.</span>'
+      ? '<b>Bản dùng thử đã hết hạn ngày ' + esc(ngayVN(g.hanThu)) + '.</b> Khách mời không mở được thiệp, ảnh và nhạc tạm ẩn.<span class="goi-chi-tiet"> Kích hoạt gói để tiếp tục sử dụng; nội dung, ảnh và nhạc vẫn được giữ nguyên và hiện lại ngay.</span>'
       : '<b>Bản dùng thử, ' + (con > 0 ? 'còn ' + con + ' ngày' : 'hết hạn trong hôm nay') + '</b><span class="goi-ngay"> (đến hết ngày ' + esc(ngayVN(g.hanThu)) + ').</span>' +
-        '<span class="goi-chi-tiet"> Link thiệp có dải "Bản xem thử" và chưa dùng được link mời theo tên khách.</span>';
+        '<span class="goi-chi-tiet"> Link thiệp có dải "Bản xem thử". Hết hạn dùng thử thì khách mời không mở được thiệp, ảnh và nhạc tạm ẩn.</span>';
   }
   // hộp kích hoạt gói
   var hk = $('hop-kich-hoat'), fk = $('form-kich-hoat');

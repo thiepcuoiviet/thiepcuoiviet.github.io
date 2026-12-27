@@ -171,6 +171,10 @@
   .dg-dong { display: block; font-size: .84rem; } .dg-dong + .dg-dong { margin-top: 3px; }
   .dg-dong em { font-style: normal; color: var(--phu); }
   .dg-loi { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bao-ma-chung { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f0c9c4; border-radius: var(--bo); background: var(--do-nhat); color: #7a1c1c; font-size: .86rem; }
+  .bao-ma-chung[hidden] { display: none; }
+  .bao-ma-chung > .ic { flex: none; width: 20px; height: 20px; }
+  .bao-ma-chung p { flex: 1 1 260px; margin: 0; }
   .bao-tt { margin: 12px 12px 0; padding: 10px 14px; border-radius: 10px; background: var(--vang-nhat); color: #6b4a00; font-size: .88rem; }
   @media (min-width: 720px) { .bao-tt { margin: 16px 16px 0; } }
   .goi-ma { font-weight: 500; }
@@ -412,6 +416,11 @@
       <button type="button" class="nut" id="nut-cap-ma"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Cấp mã mới</button>
     </header>
     <div class="tong" id="tong" aria-label="Số liệu tổng quan"></div>
+    <div class="bao-ma-chung" id="bao-ma-chung" role="alert" hidden>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>
+      <p><b>Mã cửa hàng đang bật.</b> Ai biết mã này đều tạo được thiệp đủ tính năng mà không cần thanh toán. Nếu không dùng, nên tắt. Mã kích hoạt riêng của từng khách vẫn dùng bình thường.</p>
+      <button type="button" class="nut nho" id="tat-ma-chung">Tắt mã cửa hàng</button>
+    </div>
     <div class="khoi">
     <section id="tab-ma">
       <div class="cong-cu">
@@ -930,9 +939,18 @@
   var TT_NHAN = { 'cho': ['chua', 'Chờ thanh toán'], 'da-tra': ['dung', 'Đã thanh toán'], 'thieu': ['khoa', 'Chuyển thiếu'], 'het-han': ['chua', 'Hết hạn'],
     'dang-kich-hoat': ['sap', 'Đang kích hoạt'], 'da-tra-chua-kich-hoat': ['khoa', 'Đã trả, chưa kích hoạt'] };
   function tienVN(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+  $('tat-ma-chung').onclick = function () {
+    var nut = this; dangTai(nut, true); nut.disabled = true;
+    goi('tatMaCuaHang').then(function () {
+      duLieu.coMaCuaHang = false; $('bao-ma-chung').hidden = true;
+      thongBao('Đã tắt mã cửa hàng. Muốn bật lại: Google Sheet → Thiệp cưới → Đặt mã cửa hàng.');
+    }).catch(function (e) { thongBao('Không tắt được mã cửa hàng: ' + e.message, 'loi'); })
+      .then(function () { dangTai(nut, false); nut.disabled = false; });
+  };
   function veThanhToan() {
     var ds = duLieu.donTT || [], da = ds.filter(function (x) { return x.trangThai === 'da-tra'; }), thang = new Date().toISOString().slice(0, 7);
-    $('bao-tt').hidden = !!duLieu.batTT; $('dem-tt').textContent = ds.length;
+    $('bao-tt').hidden = !!duLieu.batTT;
+    $('bao-ma-chung').hidden = !duLieu.coMaCuaHang; $('dem-tt').textContent = ds.length;
     var tong = function (a) { return a.reduce(function (t, x) { return t + (x.soTienNhan || x.soTien); }, 0); };
     var o = [
       ['Đã thanh toán', da.length, tienVN(tong(da)), 'xanh'],

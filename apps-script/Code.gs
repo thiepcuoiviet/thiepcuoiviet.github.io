@@ -99,6 +99,7 @@ function onOpen() {
     .addItem('Google Sheet riêng của thiệp đang chọn', 'sheetDongDangChon')
     .addSeparator()
     .addItem('Đặt mã cửa hàng (để khách tự tạo thiệp)', 'datMaCuaHang')
+    .addItem('Tắt chia sẻ ảnh của thiệp dùng thử hết hạn', 'donThuHetHanMenu')
     .addItem('Đặt mật khẩu trang quản trị cửa hàng', 'datMatKhauQuanTri')
     .addItem('Cài thông báo Telegram', 'caiTelegram')
     .addItem('Cài thanh toán online (SePay)', 'caiThanhToan')
@@ -241,7 +242,8 @@ function xuLyQuanTri(d) {
   if (!dungMatKhau(d.matKhau)) { bo.put('sai-qt', String(sai + 1), 1800); Utilities.sleep(800); return { ok: false, loi: 'Sai mật khẩu.', saiMatKhau: true }; }
   var viec = String(d.viec || '');
   if (viec === 'dangNhap') return { ok: true };
-  if (viec === 'ds') return dsQuanTri();
+  if (viec === 'ds') { try { donThuHetHan(TOI_DA_DON_THU); } catch (e) {} return dsQuanTri(); }
+  if (viec === 'tatMaCuaHang') { PropertiesService.getScriptProperties().deleteProperty('MA_CUA_HANG'); return { ok: true }; }
   if (viec === 'capMa') return capMa(d.duLieu || {});
   if (viec === 'suaMa') return suaMa(String(d.ma || '').trim().toUpperCase(), d.duLieu || {});
   if (viec === 'capLaiMa') return capLaiMa(String(d.ma || '').trim().toUpperCase());
@@ -283,6 +285,7 @@ function dsQuanTri() {
   for (var q = Math.max(1, vt.length - 300); q < vt.length; q++) if (vt[q][1]) don.push({ thoiGian: gio(vt[q][0]), ma: String(vt[q][1]), id: String(vt[q][2]), goi: String(vt[q][3]),
     soTien: Number(vt[q][4]) || 0, trangThai: String(vt[q][5]), thoiGianTra: gio(vt[q][6]), soTienNhan: Number(vt[q][8]) || 0, gmail: String(vt[q][9] || ''), maKichHoat: String(vt[q][10] || ''), ghiChu: String(vt[q][11] || '') });
   return { ok: true, ma: ma.reverse(), thiep: the.reverse(), danhGia: dg.reverse(), donTT: don.reverse(), batTT: batTT(), diaChiWeb: DIA_CHI_WEB, soNgayThu: SO_NGAY_THU,
+    coMaCuaHang: !!PropertiesService.getScriptProperties().getProperty('MA_CUA_HANG'),
     cauHinhSP: cauHinhSP(), dsTinhNang: TINH_NANG };
 }
 /* xoá hẳn một thiệp: thư mục Drive (ảnh, nhạc, Google Sheet riêng) vào thùng rác, xoá dòng QuanLy và dữ liệu khách mời
@@ -585,10 +588,11 @@ function hienLoiChuc(x) { return !(x === false || String(x).toUpperCase() === 'F
 function datMaCuaHang() {
   var ui = SpreadsheetApp.getUi();
   var r = ui.prompt('Đặt mã cửa hàng', 'Khách nhập đúng mã này ở trang /tao-thiep/ mới tạo được thiệp mới (4–30 ký tự).\n' +
-    'Nên dùng mã dài, khó đoán và đổi định kỳ. Để trống rồi bấm OK để tắt việc khách tự tạo thiệp.', ui.ButtonSet.OK_CANCEL);
+    'Ai biết mã này đều tạo được thiệp đủ tính năng mà không cần thanh toán. Chỉ bật khi thật cần, dùng mã dài, khó đoán và đổi định kỳ.\n' +
+    'Để trống rồi bấm OK để tắt mã cửa hàng (mã kích hoạt riêng của từng khách vẫn dùng được).', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   var ma = String(r.getResponseText() || '').trim(), pr = PropertiesService.getScriptProperties();
-  if (!ma) { pr.deleteProperty('MA_CUA_HANG'); ui.alert('Đã tắt việc khách tự tạo thiệp.'); return; }
+  if (!ma) { pr.deleteProperty('MA_CUA_HANG'); ui.alert('Đã tắt mã cửa hàng. Mã kích hoạt riêng của từng khách vẫn dùng được.'); return; }
   if (ma.length < 4 || ma.length > 30) { ui.alert('Mã phải dài từ 4 đến 30 ký tự.'); return; }
   pr.setProperty('MA_CUA_HANG', ma);
   ui.alert('Đã đặt mã cửa hàng. Khách tạo thiệp tại ' + DIA_CHI_WEB + '/tao-thiep/');
@@ -820,6 +824,7 @@ function kichHoatNoiBo(id, ma, nguon, thanhToan) {
     ql.getRange(dong.dong, C_GOI).setValue(mk.goi || '');
     ql.getRange(dong.dong, C_HAN_THU).setValue('');
   } finally { lock.releaseLock(); }
+  moLaiChiaSeThu(id);
   var coSheet = false;
   try {
     var ss = sheetRieng(id) || taoSheetRieng(id, String(ql.getRange(dong.dong, 3).getValue() || id));
@@ -1080,6 +1085,44 @@ function xuLyGiaoDich(g) {
   return true;
 }
 /* quản trị gia hạn dùng thử cho một thiệp (khách xin thêm thời gian) */
+/* ---------- thiệp dùng thử hết hạn: tắt chia sẻ ảnh, nhạc trên Drive ----------
+   Không ai còn tải được ảnh, kể cả bản thiệp bị chép ra trang khác. Kích hoạt gói hoặc gia hạn dùng thử thì mở chia sẻ lại.
+   Chạy khi quản trị mở trang quản trị (mỗi lần tối đa TOI_DA_DON_THU thiệp) và từ menu Google Sheet. Đánh dấu ở Script Properties "TK_<mã thiệp>". */
+var TOI_DA_DON_THU = 15;
+function doiChiaSeThu(id, mo) {
+  var it = DriveApp.getFoldersByName(THU_MUC_GOC); if (!it.hasNext()) return 0;
+  var tm = it.next().getFoldersByName(id); if (!tm.hasNext()) return 0;
+  var fs = tm.next().getFiles(), so = 0;
+  while (fs.hasNext()) {
+    var f = fs.next();
+    if (mo) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    else f.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+    so++;
+  }
+  return so;
+}
+function moLaiChiaSeThu(id) { // kích hoạt gói, gia hạn: mở lại nếu đã tắt
+  var pr = PropertiesService.getScriptProperties();
+  if (!pr.getProperty('TK_' + id)) return;
+  try { doiChiaSeThu(id, true); pr.deleteProperty('TK_' + id); } catch (e) {}
+}
+function donThuHetHan(toiDa) {
+  var sh = trang(TAB.QL), n = sh.getLastRow(); if (n < 2) return { so: 0, con: 0 };
+  var ids = sh.getRange(1, 1, n, 1).getValues(), g = sh.getRange(1, C_GOI, n, 1).getValues(), h = sh.getRange(1, C_HAN_THU, n, 1).getValues();
+  var pr = PropertiesService.getScriptProperties(), daDanh = pr.getKeys().filter(function (k) { return k.indexOf('TK_') === 0; }), so = 0, con = 0, bd = Date.now();
+  for (var i = 1; i < n; i++) {
+    var id = String(ids[i][0] || '').trim();
+    if (!id || daDanh.indexOf('TK_' + id) >= 0 || !hetHanThu({ goi: String(g[i][0] || '').trim(), hanThu: h[i][0] })) continue;
+    if (so >= toiDa || Date.now() - bd > 20000) { con++; continue; }
+    try { doiChiaSeThu(id, false); pr.setProperty('TK_' + id, ngayIso(new Date())); so++; } catch (e) { con++; }
+  }
+  return { so: so, con: con };
+}
+function donThuHetHanMenu() {
+  var ui = SpreadsheetApp.getUi(), tong = 0, kq;
+  do { kq = donThuHetHan(50); tong += kq.so; } while (kq.con && kq.so);
+  ui.alert('Đã tắt chia sẻ ảnh, nhạc của ' + tong + ' thiệp dùng thử hết hạn.' + (kq.con ? ' Còn ' + kq.con + ' thiệp chưa xử lý xong, vui lòng chạy lại.' : ''));
+}
 function giaHanThu(id, soNgay) {
   var dong = timDong(id);
   if (!dong) return { ok: false, loi: 'Không tìm thấy thiệp.' };
@@ -1088,6 +1131,7 @@ function giaHanThu(id, soNgay) {
   var tu = docNgay(dong.hanThu), nay = new Date(); if (!tu || tu < nay) tu = nay;
   var han = new Date(tu); han.setDate(han.getDate() + soNgay); han.setHours(23, 59, 59, 0);
   trang(TAB.QL).getRange(dong.dong, C_HAN_THU).setValue(han).setNumberFormat('dd/mm/yyyy');
+  moLaiChiaSeThu(id);
   return { ok: true, hanThu: ngayIso(han) };
 }
 /* đánh giá, góp ý, lý do chưa mua: chỉ nhận từ trang sửa thiệp (cần mã sửa), tối đa 10 lần mỗi giờ cho một thiệp */

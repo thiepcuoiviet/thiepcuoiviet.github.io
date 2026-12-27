@@ -53,20 +53,20 @@ export function taoMoiTruong() {
     DriveApp: (() => { // Drive giả có trạng thái: thư mục theo tên, file theo id, cờ thùng rác
       const tep = {}, thuMuc = [];
       const lap = (ds) => { const a = ds.slice(); return { hasNext: () => a.length > 0, next: () => a.shift() }; };
-      const mkTep = (id, cha) => (tep[id] = tep[id] || { id, cha, trashed: false, getId: () => id, moveTo(f) { this.cha = f; }, setTrashed(v) { this.trashed = !!v; }, isTrashed() { return this.trashed || !!(this.cha && this.cha.trashed); } });
+      const mkTep = (id, cha) => (tep[id] = tep[id] || { id, cha, trashed: false, chiaSe: 'ANYONE_WITH_LINK', getId: () => id, setSharing(a) { this.chiaSe = a; }, moveTo(f) { this.cha = f; }, setTrashed(v) { this.trashed = !!v; }, isTrashed() { return this.trashed || !!(this.cha && this.cha.trashed); } });
       const mkThuMuc = (ten, cha) => { const f = { ten, cha, trashed: false, getName: () => ten, setTrashed(v) { f.trashed = !!v; }, isTrashed: () => f.trashed,
         getFoldersByName: (t) => lap(thuMuc.filter((x) => x.cha === f && x.ten === t && !x.trashed)), createFolder: (t) => mkThuMuc(t, f),
         getFiles: () => lap(Object.values(tep).filter((x) => x.cha === f && !x.trashed)),
-        createFile: (b) => { const x = mkTep('tep' + Object.keys(tep).length, f); x.ten = b && b.ten; return Object.assign(x, { setSharing() {}, getUrl: () => 'https://drive/' + x.id }); } };
+        createFile: (b) => { const x = mkTep('tep' + Object.keys(tep).length, f); x.ten = b && b.ten; return Object.assign(x, { getUrl: () => 'https://drive/' + x.id }); } };
         thuMuc.push(f); return f; };
-      return { tep, thuMuc, getFileById: (id) => mkTep(id, null),
+      return { tep, thuMuc, Access: { PRIVATE: 'PRIVATE', ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' }, Permission: { NONE: 'NONE', VIEW: 'VIEW' }, getFileById: (id) => mkTep(id, null),
         getFoldersByName: (t) => lap(thuMuc.filter((x) => !x.cha && x.ten === t && !x.trashed)), createFolder: (t) => mkThuMuc(t, null) };
     })(),
     CacheService: { getScriptCache: () => ({ // có hạn như Google: put(k, v, giây)
       get: (k) => { const x = bo.get(k); if (!x) return null; if (x.het && x.het < Date.now()) { bo.delete(k); return null; } return x.v; },
       put: (k, v, giay) => bo.set(k, { v: String(v), het: giay ? Date.now() + giay * 1000 : 0 }) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (pr.has(k) ? pr.get(k) : null), setProperty: (k, v) => pr.set(k, v), deleteProperty: (k) => pr.delete(k) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (pr.has(k) ? pr.get(k) : null), setProperty: (k, v) => pr.set(k, v), deleteProperty: (k) => pr.delete(k), getKeys: () => [...pr.keys()] }) },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (_a, s) => [...createHash('sha256').update(String(s)).digest()].map((b) => (b > 127 ? b - 256 : b)),

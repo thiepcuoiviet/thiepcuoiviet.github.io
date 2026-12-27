@@ -58,12 +58,29 @@ function kt(ten, dk, chiTiet) { if (dk) { dat++; } else { truot++; console.log('
   kt('hết hạn: không nhận xác nhận tham dự', !post({ loai: 'rsvp', id: t1.id, ten: 'Khách', thamDu: 'co' }).ok);
   kt('hết hạn: lời chúc trả rỗng', get({ action: 'luubut', id: t1.id }).duLieu.length === 0);
 
+  // hết hạn: quản trị mở trang quản trị thì tắt chia sẻ ảnh, nhạc trên Drive
+  const tmGoc = g.DriveApp.getFoldersByName('Thiep cuoi online').hasNext() ? g.DriveApp.getFoldersByName('Thiep cuoi online').next() : g.DriveApp.createFolder('Thiep cuoi online');
+  const tmT1 = tmGoc.getFoldersByName(t1.id).hasNext() ? tmGoc.getFoldersByName(t1.id).next() : tmGoc.createFolder(t1.id);
+  const anhT1 = [tmT1.createFile({ ten: 'bia.jpg' }), tmT1.createFile({ ten: 'nhac.mp3' })];
+  const tmKhac = tmGoc.createFolder('thiep-con-han'), anhKhac = tmKhac.createFile({ ten: 'a.jpg' });
+  pr.set('MK_QUAN_TRI', 'm:' + g.bam('m' + 'matkhau123'));
+  r = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'ds' });
+  kt('hết hạn: mở trang quản trị thì ảnh, nhạc thôi chia sẻ', r.ok && anhT1.every((f) => f.chiaSe === 'PRIVATE') && pr.has('TK_' + t1.id), anhT1.map((f) => f.chiaSe));
+  kt('thiệp khác không bị tắt chia sẻ', anhKhac.chiaSe === 'ANYONE_WITH_LINK');
+  anhT1[0].chiaSe = 'X'; post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'ds' });
+  kt('đã đánh dấu thì không xử lý lại', anhT1[0].chiaSe === 'X'); anhT1[0].chiaSe = 'PRIVATE';
+  kt('quản trị biết mã cửa hàng đang tắt', r.coMaCuaHang === false, r.coMaCuaHang);
+
   // gia hạn ở trang quản trị
   g.datMatKhauQuanTri = undefined;
   const muoi = 'muoi1234'; pr.set('MK_QUAN_TRI', muoi + ':' + g.bam(muoi + 'matkhau123'));
   r = post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'giaHanThu', id: t1.id, soNgay: 5 });
   kt('quản trị gia hạn dùng thử', r.ok && r.hanThu, r);
   kt('gia hạn xong khách mời mở lại được', get({ action: 'thiep', id: t1.id }).ok);
+  kt('gia hạn xong ảnh, nhạc chia sẻ lại', anhT1.every((f) => f.chiaSe === 'ANYONE_WITH_LINK') && !pr.has('TK_' + t1.id), anhT1.map((f) => f.chiaSe));
+  pr.set('MA_CUA_HANG', 'MA-CHUNG-123');
+  kt('quản trị thấy mã cửa hàng đang bật', post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'ds' }).coMaCuaHang === true);
+  kt('quản trị tắt mã cửa hàng', post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'tatMaCuaHang' }).ok && !pr.has('MA_CUA_HANG'));
   kt('gia hạn sai số ngày', !post({ loai: 'quanTri', matKhau: 'matkhau123', viec: 'giaHanThu', id: t1.id, soNgay: 0 }).ok);
 
   // kích hoạt gói
